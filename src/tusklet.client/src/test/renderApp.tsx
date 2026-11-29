@@ -14,8 +14,7 @@ vi.mock("../features/tasks/TaskRealtimeProvider", () => ({
   default: ({ children }: { children: ReactNode }) => children,
 }));
 
-export function renderApp(path = "/") {
-  const queryClient = new QueryClient();
+export function renderApp(path = "/", queryClient = new QueryClient()) {
   return render(
     <ThemeProvider theme={theme} defaultMode="system" storageManager={null}>
       <QueryClientProvider client={queryClient}>
