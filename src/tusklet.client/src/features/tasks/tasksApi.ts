@@ -55,6 +55,8 @@ export type TaskLink = {
   applicationName: string | null;
 };
 
+export type TaskStep = { id: string; title: string; isCompleted: boolean };
+
 export type TaskItem = {
   id: string;
   listId: string;
@@ -69,6 +71,7 @@ export type TaskItem = {
   reminderEnabled: boolean | null;
   recurrence: TaskRecurrence | null;
   links: TaskLink[];
+  steps: TaskStep[];
 };
 
 export type CreateTaskInput = {
@@ -147,6 +150,72 @@ export async function setTaskCompletion(
     method: "PUT",
     headers: mutationHeaders(request, true),
     body: JSON.stringify({ isCompleted }),
+  });
+  if (!response.ok) {
+    throw new Error(String(response.status));
+  }
+}
+
+export async function createTaskStep(
+  taskId: string,
+  title: string,
+  request: TaskRequest,
+): Promise<TaskStep> {
+  const response = await fetch(`/api/tasks/${taskId}/steps`, {
+    method: "POST",
+    headers: mutationHeaders(request, true),
+    body: JSON.stringify({ title }),
+  });
+  if (!response.ok) {
+    throw new Error(String(response.status));
+  }
+  return response.json();
+}
+
+export async function setTaskStepCompletion(
+  taskId: string,
+  stepId: string,
+  isCompleted: boolean,
+  request: TaskRequest,
+): Promise<{ taskCompleted: boolean }> {
+  const response = await fetch(
+    `/api/tasks/${taskId}/steps/${stepId}/completion`,
+    {
+      method: "PUT",
+      headers: mutationHeaders(request, true),
+      body: JSON.stringify({ isCompleted }),
+    },
+  );
+  if (!response.ok) {
+    throw new Error(String(response.status));
+  }
+  return response.json();
+}
+
+export async function renameTaskStep(
+  taskId: string,
+  stepId: string,
+  title: string,
+  request: TaskRequest,
+): Promise<void> {
+  const response = await fetch(`/api/tasks/${taskId}/steps/${stepId}`, {
+    method: "PATCH",
+    headers: mutationHeaders(request, true),
+    body: JSON.stringify({ title }),
+  });
+  if (!response.ok) {
+    throw new Error(String(response.status));
+  }
+}
+
+export async function deleteTaskStep(
+  taskId: string,
+  stepId: string,
+  request: TaskRequest,
+): Promise<void> {
+  const response = await fetch(`/api/tasks/${taskId}/steps/${stepId}`, {
+    method: "DELETE",
+    headers: mutationHeaders(request),
   });
   if (!response.ok) {
     throw new Error(String(response.status));

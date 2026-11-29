@@ -37,6 +37,7 @@ test("uses workspace shortcuts, skips group headings and requires confirmation f
     reminderEnabled: null,
     recurrence: null,
     links: [],
+    steps: [],
   };
   let tasks = [
     openTask,

@@ -1,0 +1,124 @@
+import { useMutation, useQueryClient } from "@tanstack/react-query";
+import { useState } from "react";
+import {
+  createTaskStep,
+  deleteTaskStep,
+  renameTaskStep,
+  setTaskStepCompletion,
+  taskItemsKey,
+  type TaskItem,
+} from "./tasksApi";
+import useTaskRequest from "./useTaskRequest";
+
+type StepChange =
+  | { type: "add"; title: string }
+  | { type: "complete"; stepId: string; isCompleted: boolean }
+  | { type: "rename"; stepId: string; title: string }
+  | { type: "remove"; stepId: string };
+
+type UpdateTask = (task: TaskItem) => TaskItem;
+
+type ChecklistMutation = { change: StepChange; onApplied?: () => void };
+type PendingChange = { change: StepChange; showProgress: boolean };
+
+const progressDelayMs = 200;
+
+export default function useTaskChecklist(
+  taskId: string,
+  ownerId: string,
+  requestToken: string,
+) {
+  const queryClient = useQueryClient();
+  const taskRequest = useTaskRequest(requestToken);
+  const queryKey = [...taskItemsKey, ownerId];
+  const [pendingChanges, setPendingChanges] = useState<PendingChange[]>([]);
+  const [hasError, setHasError] = useState(false);
+
+  const mutation = useMutation({
+    scope: { id: `task-steps:${taskId}` },
+    onMutate: ({ change }: ChecklistMutation) => {
+      setHasError(false);
+      setPendingChanges((current) => [
+        ...current,
+        { change, showProgress: false },
+      ]);
+      if (change.type === "complete") {
+        return window.setTimeout(() => {
+          setPendingChanges((current) =>
+            current.map((item) =>
+              item.change === change ? { ...item, showProgress: true } : item,
+            ),
+          );
+        }, progressDelayMs);
+      }
+    },
+    mutationFn: async ({ change }: ChecklistMutation): Promise<UpdateTask> => {
+      const request = taskRequest();
+      switch (change.type) {
+        case "add": {
+          const step = await createTaskStep(taskId, change.title, request);
+          return (task) =>
+            task.steps.some(({ id }) => id === step.id)
+              ? task
+              : { ...task, steps: [...task.steps, step] };
+        }
+        case "complete": {
+          const { taskCompleted } = await setTaskStepCompletion(
+            taskId,
+            change.stepId,
+            change.isCompleted,
+            request,
+          );
+          return (task) => ({
+            ...task,
+            isCompleted: task.isCompleted || taskCompleted,
+            steps: task.steps.map((step) =>
+              step.id === change.stepId
+                ? { ...step, isCompleted: change.isCompleted }
+                : step,
+            ),
+          });
+        }
+        case "rename":
+          await renameTaskStep(taskId, change.stepId, change.title, request);
+          return (task) => ({
+            ...task,
+            steps: task.steps.map((step) =>
+              step.id === change.stepId
+                ? { ...step, title: change.title }
+                : step,
+            ),
+          });
+        case "remove":
+          await deleteTaskStep(taskId, change.stepId, request);
+          return (task) => ({
+            ...task,
+            steps: task.steps.filter(({ id }) => id !== change.stepId),
+          });
+      }
+    },
+    onSuccess: async (update, { onApplied }) => {
+      await queryClient.cancelQueries({ queryKey });
+      queryClient.setQueriesData<TaskItem[]>({ queryKey }, (items) =>
+        items?.map((item) => (item.id === taskId ? update(item) : item)),
+      );
+      void queryClient.invalidateQueries({ queryKey });
+      onApplied?.();
+    },
+    onError: () => setHasError(true),
+    onSettled: (_update, _error, { change }, progressTimer) => {
+      window.clearTimeout(progressTimer);
+      setPendingChanges((current) =>
+        current.filter((item) => item.change !== change),
+      );
+    },
+  });
+
+  return {
+    mutate: (change: StepChange, onApplied?: () => void) =>
+      mutation.mutate({ change, onApplied }),
+    pendingChanges,
+    hasError,
+    dismissError: () => setHasError(false),
+  };
+}

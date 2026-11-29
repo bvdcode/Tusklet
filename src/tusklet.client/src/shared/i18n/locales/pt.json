@@ -100,6 +100,13 @@
     "allTasks": "Todas as tarefas",
     "filters": "Filtros",
     "groupBy": "Agrupar por",
+    "checklist": {
+      "rename": "Editar etapa {{title}}",
+      "title": "Etapas",
+      "add": "Adicionar etapa",
+      "remove": "Remover etapa {{title}}",
+      "progress": "{{completed, number}} de {{total, number}}"
+    },
     "statusGroupTitle": "{{status}} ({{taskCount, number}})",
     "sortBy": "Ordenar por",
     "groupOptions": {

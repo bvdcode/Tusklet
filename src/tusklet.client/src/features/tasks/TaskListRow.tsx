@@ -13,8 +13,10 @@ import {
 } from "@mui/material";
 import type { TFunction } from "i18next";
 import { memo } from "react";
+import { taskChecklistProgress } from "./taskChecklistProgress";
 import { dueDateColor } from "./taskDueDate";
 import type { TaskRow } from "./taskView";
+import { taskWorkspaceHeading } from "./taskWorkspaceStyles";
 import type { ChangeTaskCompletion } from "./useTaskCompletion";
 
 export default memo(function TaskListRow({
@@ -42,6 +44,12 @@ export default memo(function TaskListRow({
   onTaskSelect: (id: string) => void;
   onCompletionChange: ChangeTaskCompletion;
 }) {
+  const progress = taskChecklistProgress(task.steps, t);
+  const progressId = `${titleId}-steps-${task.id}`;
+  const summary = [progress, showListName && task.listName, task.note]
+    .filter(Boolean)
+    .join(" · ");
+
   return (
     <ListItem
       component="div"
@@ -91,7 +99,12 @@ export default memo(function TaskListRow({
         data-task-id={task.id}
         aria-label={task.title}
         aria-describedby={
-          task.isImportant ? `${titleId}-important-${task.id}` : undefined
+          [
+            task.isImportant && `${titleId}-important-${task.id}`,
+            progress && progressId,
+          ]
+            .filter(Boolean)
+            .join(" ") || undefined
         }
         aria-expanded={selected}
         onClick={() => onTaskSelect(task.id)}
@@ -130,11 +143,7 @@ export default memo(function TaskListRow({
               )}
             </Stack>
           }
-          secondary={
-            showListName
-              ? [task.listName, task.note].filter(Boolean).join(" · ")
-              : task.note
-          }
+          secondary={summary || undefined}
           sx={{ minWidth: 0, my: 0 }}
           slotProps={{
             primary: {
@@ -148,20 +157,49 @@ export default memo(function TaskListRow({
             },
           }}
         />
-        {task.dueDate && (
-          <Typography
-            component="time"
-            dateTime={task.dueDate}
-            variant="body2"
-            color={dueDateColor(task.dueDate, today, task.isCompleted)}
-            noWrap
+        {(task.dueDate || progress) && (
+          <Stack
+            direction="row"
             sx={{
+              display: task.dueDate ? "flex" : { xs: "flex", sm: "none" },
               maxWidth: { xs: "100%", sm: "60%" },
+              minWidth: 0,
               flexShrink: 0,
-              textAlign: { xs: "start", sm: "end" },
+              alignItems: "baseline",
+              gap: 1,
             }}
           >
-            {date.format(new Date(task.dueDate))}
+            {task.dueDate && (
+              <Typography
+                component="time"
+                dateTime={task.dueDate}
+                variant="body2"
+                color={dueDateColor(task.dueDate, today, task.isCompleted)}
+                noWrap
+                sx={{ flexShrink: { xs: 0, sm: 1 } }}
+              >
+                {date.format(new Date(task.dueDate))}
+              </Typography>
+            )}
+            {progress && (
+              <Typography
+                variant="body2"
+                color="text.secondary"
+                noWrap
+                sx={{ display: { sm: "none" } }}
+              >
+                {progress}
+              </Typography>
+            )}
+          </Stack>
+        )}
+        {progress && (
+          <Typography
+            component="span"
+            id={progressId}
+            sx={taskWorkspaceHeading}
+          >
+            {progress}
           </Typography>
         )}
       </ListItemButton>

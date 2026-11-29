@@ -98,6 +98,13 @@
     "allTasks": "All tasks",
     "filters": "Filters",
     "groupBy": "Group by",
+    "checklist": {
+      "rename": "Edit step {{title}}",
+      "title": "Steps",
+      "add": "Add step",
+      "remove": "Remove step {{title}}",
+      "progress": "{{completed, number}} of {{total, number}}"
+    },
     "statusGroupTitle": "{{status}} ({{taskCount, number}})",
     "sortBy": "Sort by",
     "groupOptions": {

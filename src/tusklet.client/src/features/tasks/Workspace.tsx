@@ -275,6 +275,8 @@ export default function Workspace(account: AccountPage) {
           </Paper>
         </Stack>
         <TaskDetailsPanel
+          ownerId={ownerId}
+          requestToken={requestToken}
           task={currentTask}
           lists={taskLists}
           open={detailsOpen}

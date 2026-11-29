@@ -37,6 +37,7 @@ test("shows tasks across lists and lets users sort, group and select a list", as
     reminderAt: null,
     reminderEnabled: null,
     recurrence: null,
+    steps: [],
     links: [
       {
         id: "link",

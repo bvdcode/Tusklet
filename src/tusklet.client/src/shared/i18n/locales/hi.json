@@ -98,6 +98,13 @@
     "allTasks": "सभी कार्य",
     "filters": "फ़िल्टर",
     "groupBy": "समूह बनाएँ",
+    "checklist": {
+      "rename": "चरण {{title}} संपादित करें",
+      "title": "चरण",
+      "add": "चरण जोड़ें",
+      "remove": "{{title}} चरण हटाएँ",
+      "progress": "{{total, number}} में से {{completed, number}}"
+    },
     "statusGroupTitle": "{{status}} ({{taskCount, number}})",
     "sortBy": "क्रमबद्ध करें",
     "groupOptions": {

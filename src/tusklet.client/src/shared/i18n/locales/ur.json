@@ -98,6 +98,13 @@
     "allTasks": "تمام کام",
     "filters": "فلٹرز",
     "groupBy": "گروپ بندی کی بنیاد",
+    "checklist": {
+      "rename": "مرحلہ {{title}} میں ترمیم کریں",
+      "title": "مراحل",
+      "add": "مرحلہ شامل کریں",
+      "remove": "{{title}} مرحلہ ہٹائیں",
+      "progress": "{{total, number}} میں سے {{completed, number}}"
+    },
     "statusGroupTitle": "{{status}} ({{taskCount, number}})",
     "sortBy": "ترتیب کی بنیاد",
     "groupOptions": {

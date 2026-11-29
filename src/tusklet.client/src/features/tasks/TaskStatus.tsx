@@ -1,6 +1,6 @@
 import DoneRounded from "@mui/icons-material/DoneRounded";
 import UndoRounded from "@mui/icons-material/UndoRounded";
-import { IconButton, ListItem, ListItemText, Stack } from "@mui/material";
+import { ListItem, ListItemButton, ListItemText, Stack } from "@mui/material";
 import { useTranslation } from "react-i18next";
 import type { TaskRow } from "./taskView";
 import type { ChangeTaskCompletion } from "./useTaskCompletion";
@@ -24,28 +24,27 @@ export default function TaskStatus({
   const Icon = task.isCompleted ? UndoRounded : DoneRounded;
 
   return (
-    <ListItem>
-      <ListItemText
-        primary={t("tasks.status")}
-        secondary={
-          <Stack
-            component="span"
-            direction="row"
-            sx={{ alignItems: "center", gap: 0.5 }}
-          >
-            <span>{t(`tasks.progress.${status}`)}</span>
-            <IconButton
-              size="small"
-              aria-label={action}
-              title={action}
-              disabled={pending}
-              onClick={() => onChange(task, !task.isCompleted)}
+    <ListItem disablePadding>
+      <ListItemButton
+        aria-label={action}
+        title={action}
+        disabled={pending}
+        onClick={() => onChange(task, !task.isCompleted)}
+      >
+        <ListItemText
+          primary={t("tasks.status")}
+          secondary={
+            <Stack
+              component="span"
+              direction="row"
+              sx={{ alignItems: "center", gap: 0.5 }}
             >
-              <Icon fontSize="small" />
-            </IconButton>
-          </Stack>
-        }
-      />
+              <span>{t(`tasks.progress.${status}`)}</span>
+              <Icon fontSize="small" color="action" sx={{ flexShrink: 0 }} />
+            </Stack>
+          }
+        />
+      </ListItemButton>
     </ListItem>
   );
 }

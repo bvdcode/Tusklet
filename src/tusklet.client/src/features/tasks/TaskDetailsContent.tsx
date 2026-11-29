@@ -18,6 +18,7 @@ import {
 import { useMutation } from "@tanstack/react-query";
 import { useId, useState } from "react";
 import { useTranslation } from "react-i18next";
+import TaskChecklist from "./TaskChecklist";
 import TaskDetailsHeader from "./TaskDetailsHeader";
 import TaskDueDateDialog from "./TaskDueDateDialog";
 import TaskMetadata from "./TaskMetadata";
@@ -29,6 +30,8 @@ import type { TaskRow } from "./taskView";
 import type { ChangeTaskCompletion } from "./useTaskCompletion";
 
 export default function TaskDetailsContent({
+  ownerId,
+  requestToken,
   task,
   lists,
   titleId,
@@ -38,6 +41,8 @@ export default function TaskDetailsContent({
   onCompletionChange,
   compact,
 }: {
+  ownerId: string;
+  requestToken: string;
   task: TaskRow;
   lists: TaskList[];
   titleId: string;
@@ -96,6 +101,12 @@ export default function TaskDetailsContent({
             {t("tasks.updateError")}
           </Alert>
         )}
+        <TaskChecklist
+          taskId={task.id}
+          steps={task.steps}
+          ownerId={ownerId}
+          requestToken={requestToken}
+        />
         <List
           disablePadding
           dense

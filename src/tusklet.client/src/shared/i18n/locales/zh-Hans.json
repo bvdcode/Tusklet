@@ -98,6 +98,13 @@
     "allTasks": "所有任务",
     "filters": "筛选",
     "groupBy": "分组依据",
+    "checklist": {
+      "rename": "编辑步骤 {{title}}",
+      "title": "步骤",
+      "add": "添加步骤",
+      "remove": "移除步骤 {{title}}",
+      "progress": "已完成 {{completed, number}} / {{total, number}}"
+    },
     "statusGroupTitle": "{{status}} ({{taskCount, number}})",
     "sortBy": "排序依据",
     "groupOptions": {

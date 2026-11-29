@@ -106,6 +106,13 @@
     "allTasks": "كل المهام",
     "filters": "عوامل التصفية",
     "groupBy": "التجميع حسب",
+    "checklist": {
+      "rename": "تعديل الخطوة {{title}}",
+      "title": "الخطوات",
+      "add": "إضافة خطوة",
+      "remove": "إزالة الخطوة {{title}}",
+      "progress": "{{completed, number}} من {{total, number}}"
+    },
     "statusGroupTitle": "{{status}} ({{taskCount, number}})",
     "sortBy": "الترتيب حسب",
     "groupOptions": {

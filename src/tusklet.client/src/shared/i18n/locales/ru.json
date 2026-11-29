@@ -102,6 +102,13 @@
     "allTasks": "Все задачи",
     "filters": "Фильтры",
     "groupBy": "Группировать по",
+    "checklist": {
+      "rename": "Изменить шаг {{title}}",
+      "title": "Шаги",
+      "add": "Добавить шаг",
+      "remove": "Удалить шаг {{title}}",
+      "progress": "{{completed, number}} из {{total, number}}"
+    },
     "statusGroupTitle": "{{status}} ({{taskCount, number}})",
     "sortBy": "Сортировать по",
     "groupOptions": {

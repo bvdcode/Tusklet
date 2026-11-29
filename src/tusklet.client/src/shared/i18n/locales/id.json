@@ -98,6 +98,13 @@
     "allTasks": "Semua tugas",
     "filters": "Filter",
     "groupBy": "Kelompokkan menurut",
+    "checklist": {
+      "rename": "Edit langkah {{title}}",
+      "title": "Langkah",
+      "add": "Tambahkan langkah",
+      "remove": "Hapus langkah {{title}}",
+      "progress": "{{completed, number}} dari {{total, number}}"
+    },
     "statusGroupTitle": "{{status}} ({{taskCount, number}})",
     "sortBy": "Urutkan menurut",
     "groupOptions": {

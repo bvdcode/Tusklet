@@ -98,6 +98,13 @@
     "allTasks": "সব কাজ",
     "filters": "ফিল্টার",
     "groupBy": "দলবদ্ধ করুন",
+    "checklist": {
+      "rename": "ধাপ {{title}} সম্পাদনা করুন",
+      "title": "ধাপ",
+      "add": "ধাপ যোগ করুন",
+      "remove": "{{title}} ধাপ সরান",
+      "progress": "{{total, number}}টির মধ্যে {{completed, number}}টি"
+    },
     "statusGroupTitle": "{{status}} ({{taskCount, number}})",
     "sortBy": "সাজান",
     "groupOptions": {

@@ -6,6 +6,8 @@ import type { TaskRow } from "./taskView";
 import type { ChangeTaskCompletion } from "./useTaskCompletion";
 
 export default function TaskDetailsPanel({
+  ownerId,
+  requestToken,
   task,
   lists,
   open,
@@ -14,6 +16,8 @@ export default function TaskDetailsPanel({
   completionPending,
   onCompletionChange,
 }: {
+  ownerId: string;
+  requestToken: string;
   task: TaskRow | undefined;
   lists: TaskList[];
   open: boolean;
@@ -78,6 +82,8 @@ export default function TaskDetailsPanel({
       {visibleTask && (
         <TaskDetailsContent
           key={visibleTask.id}
+          ownerId={ownerId}
+          requestToken={requestToken}
           task={visibleTask}
           lists={lists}
           titleId={titleId}
