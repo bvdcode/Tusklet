@@ -122,6 +122,14 @@
     "taskTitle": "Título",
     "note": "Nota",
     "dueDate": "Fecha límite",
+    "quickActions": {
+      "title": "Acciones de la tarea",
+      "complete": "Completar",
+      "reopen": "Reabrir",
+      "markImportant": "Marcar como importante",
+      "unmarkImportant": "Quitar importancia",
+      "nextWeek": "Próxima semana"
+    },
     "dueDateShortcuts": {
       "today": "Hoy",
       "tomorrow": "Mañana",

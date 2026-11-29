@@ -70,6 +70,7 @@ export default function Workspace(account: AccountPage) {
     retry: false,
   });
   const taskLists = lists.data ?? [];
+  const defaultList = taskLists.find((list) => list.isInbox) ?? taskLists[0];
   const active = taskLists.find((list) => list.id === selectedId);
   const { rows, entries, headings, loading, retryItems } = useTaskWorkspaceRows(
     ownerId,
@@ -265,6 +266,8 @@ export default function Workspace(account: AccountPage) {
                   selectedTaskId={taskId}
                   onTaskSelect={toggleDetails}
                   onCompletionChange={completion.changeCompletion}
+                  onUpdate={saveTask}
+                  onDelete={deletion.open}
                 />
               )}
             </Box>
@@ -292,12 +295,7 @@ export default function Workspace(account: AccountPage) {
       )}
       {creating && (
         <CreateTaskDialog
-          listId={
-            active?.id ??
-            taskLists.find((list) => list.isInbox)?.id ??
-            taskLists[0]?.id ??
-            null
-          }
+          listId={active?.id ?? defaultList?.id ?? null}
           lists={active ? [] : taskLists}
           saving={create.isPending}
           failed={create.isError}

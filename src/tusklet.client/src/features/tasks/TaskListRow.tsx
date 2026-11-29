@@ -50,6 +50,10 @@ export default memo(function TaskListRow({
       sx={{
         bgcolor: selected ? "action.selected" : undefined,
         overflow: "hidden",
+        "@media (pointer: coarse)": {
+          userSelect: "none",
+          WebkitTouchCallout: "none",
+        },
         [`&:has(> .${listItemButtonClasses.focusVisible})`]: {
           bgcolor: selected ? undefined : "action.focus",
         },

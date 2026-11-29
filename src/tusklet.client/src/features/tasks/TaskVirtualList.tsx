@@ -10,9 +10,12 @@ import {
   type ListProps,
   type VirtuosoHandle,
 } from "react-virtuoso";
+import TaskActionsMenu from "./TaskActionsMenu";
 import TaskListRow from "./TaskListRow";
 import { getLocalToday } from "./taskDueDate";
-import type { TaskListEntry } from "./taskView";
+import type { UpdateTaskInput } from "./tasksApi";
+import type { TaskListEntry, TaskRow } from "./taskView";
+import useTaskActionsMenu from "./useTaskActionsMenu";
 import type { ChangeTaskCompletion } from "./useTaskCompletion";
 
 type ListContext = { label: string };
@@ -69,6 +72,8 @@ export default memo(function TaskVirtualList({
   selectedTaskId,
   onTaskSelect,
   onCompletionChange,
+  onUpdate,
+  onDelete,
 }: {
   entries: TaskListEntry[];
   listRef: Ref<VirtuosoHandle>;
@@ -78,6 +83,8 @@ export default memo(function TaskVirtualList({
   selectedTaskId: string | null;
   onTaskSelect: (id: string) => void;
   onCompletionChange: ChangeTaskCompletion;
+  onUpdate: (id: string, input: UpdateTaskInput) => Promise<void>;
+  onDelete: (task: TaskRow) => void;
 }) {
   const titleId = useId();
   const { t, i18n } = useTranslation();
@@ -91,6 +98,12 @@ export default memo(function TaskVirtualList({
     [language],
   );
   const today = getLocalToday();
+  const menu = useTaskActionsMenu(scroller);
+  const menuEntry =
+    menu.target &&
+    entries.find(
+      (entry) => entry.kind === "task" && entry.task.id === menu.target?.taskId,
+    );
 
   useLayoutEffect(() => {
     const scrollbar = OverlayScrollbars(
@@ -105,52 +118,65 @@ export default memo(function TaskVirtualList({
   }, [scroller]);
 
   return (
-    <Virtuoso
-      ref={listRef}
-      customScrollParent={scroller}
-      data={entries}
-      components={components}
-      context={{ label: t("tasks.title") }}
-      computeItemKey={entryKey}
-      increaseViewportBy={240}
-      defaultItemHeight={65}
-      itemContent={(_, entry) => {
-        switch (entry.kind) {
-          case "heading":
-            return (
-              <Typography
-                component="h2"
-                variant="subtitle1"
-                align="center"
-                sx={{
-                  py: 1.25,
-                  bgcolor: "background.default",
-                  borderBlockStyle: "solid",
-                  borderBlockWidth: 1,
-                  borderColor: "divider",
-                }}
-              >
-                {entry.title}
-              </Typography>
-            );
-          case "task":
-            return (
-              <TaskListRow
-                task={entry.task}
-                divider={!entry.last}
-                selected={selectedTaskId === entry.task.id}
-                changing={changing}
-                showListName={showListName}
-                titleId={titleId}
-                date={date}
-                today={today}
-                t={t}
-                onTaskSelect={onTaskSelect}
-                onCompletionChange={onCompletionChange}
-              />
-            );
+    <>
+      <Virtuoso
+        ref={listRef}
+        customScrollParent={scroller}
+        data={entries}
+        components={components}
+        context={{ label: t("tasks.title") }}
+        computeItemKey={entryKey}
+        increaseViewportBy={240}
+        defaultItemHeight={65}
+        itemContent={(_, entry) => {
+          switch (entry.kind) {
+            case "heading":
+              return (
+                <Typography
+                  component="h2"
+                  variant="subtitle1"
+                  align="center"
+                  sx={{
+                    py: 1.25,
+                    bgcolor: "background.default",
+                    borderBlockStyle: "solid",
+                    borderBlockWidth: 1,
+                    borderColor: "divider",
+                  }}
+                >
+                  {entry.title}
+                </Typography>
+              );
+            case "task":
+              return (
+                <TaskListRow
+                  task={entry.task}
+                  divider={!entry.last}
+                  selected={selectedTaskId === entry.task.id}
+                  changing={changing}
+                  showListName={showListName}
+                  titleId={titleId}
+                  date={date}
+                  today={today}
+                  t={t}
+                  onTaskSelect={onTaskSelect}
+                  onCompletionChange={onCompletionChange}
+                />
+              );
+          }
+        }}
+      />
+      <TaskActionsMenu
+        task={
+          menuEntry && menuEntry.kind === "task" ? menuEntry.task : undefined
         }
-      }}
-    />
+        position={menu.target?.position}
+        changing={changing}
+        onClose={menu.close}
+        onCompletionChange={onCompletionChange}
+        onUpdate={onUpdate}
+        onDelete={onDelete}
+      />
+    </>
   );
 });

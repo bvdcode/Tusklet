@@ -120,6 +120,14 @@
     "taskTitle": "শিরোনাম",
     "note": "নোট",
     "dueDate": "শেষ তারিখ",
+    "quickActions": {
+      "title": "কাজের অ্যাকশন",
+      "complete": "সম্পন্ন করুন",
+      "reopen": "আবার খুলুন",
+      "markImportant": "গুরুত্বপূর্ণ করুন",
+      "unmarkImportant": "গুরুত্ব সরান",
+      "nextWeek": "পরের সপ্তাহ"
+    },
     "dueDateShortcuts": {
       "today": "আজ",
       "tomorrow": "আগামীকাল",
