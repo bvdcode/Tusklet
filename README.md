@@ -1,36 +1,45 @@
-# Tusklet
+<p align="center">
+  <img src="src/tusklet.client/public/icons/icon-192.png" alt="" width="80" height="80">
+</p>
 
-Tusklet is a self-hosted task manager in early development. The current preview supports creating and completing tasks, import from Microsoft To Do backups, and password and OpenID Connect sign-in. A single ASP.NET Core 11 process hosts the API and React client.
+<h1 align="center">Tusklet</h1>
 
+<p align="center">A self-hosted task manager with Microsoft To Do import.</p>
+
+[![MIT License](https://img.shields.io/github/license/bvdcode/Tusklet)](LICENSE)
 [![CI](https://github.com/bvdcode/Tusklet/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/bvdcode/Tusklet/actions/workflows/ci.yml)
-[![Release](https://badgen.net/github/release/bvdcode/Tusklet)](https://github.com/bvdcode/Tusklet/releases/latest)
-[![Docker Hub](https://badgen.net/docker/pulls/bvdcode/tusklet?icon=docker&label=Docker%20Hub)](https://hub.docker.com/r/bvdcode/tusklet)
-[![MIT License](https://badgen.net/github/license/bvdcode/Tusklet)](LICENSE)
+[![Release](https://img.shields.io/github/v/release/bvdcode/Tusklet)](https://github.com/bvdcode/Tusklet/releases/latest)
+[![Docker Pulls](https://img.shields.io/docker/pulls/bvdcode/tusklet?logo=docker)](https://hub.docker.com/r/bvdcode/tusklet)
+[![Docker Image Size](https://img.shields.io/docker/image-size/bvdcode/tusklet/latest?logo=docker)](https://hub.docker.com/r/bvdcode/tusklet/tags)
+[![Support on Ko-fi](https://img.shields.io/badge/Support_on_Ko--fi-FF5E5B?logo=ko-fi&logoColor=white)](https://ko-fi.com/bvdcode)
 
-## Run with Docker
+## Quick start
 
-The image serves the client and API together. Release images for Linux AMD64 and ARM64 are available on [Docker Hub](https://hub.docker.com/r/bvdcode/tusklet) and [GitHub Container Registry](https://github.com/bvdcode/Tusklet/pkgs/container/tusklet).
+Tusklet serves the web app and API from one Docker image and stores its data in PostgreSQL. Get the image from [Docker Hub](https://hub.docker.com/r/bvdcode/tusklet) or [GitHub Container Registry](https://github.com/bvdcode/Tusklet/pkgs/container/tusklet).
 
-Create a UTF-8 PostgreSQL database and a dedicated login with permission to manage its schema. Set the PostgreSQL environment variables for the container. Tusklet applies its EF Core migrations at startup.
+Create a UTF-8 PostgreSQL database and a login with permission to manage its schema. Use a database hostname reachable from the container. Tusklet applies its migrations at startup.
 
 ```sh
 export TUSKLET_PG_HOST='<postgres host>'
-export TUSKLET_PG_PORT=5432
 export TUSKLET_PG_DATABASE=tusklet
 export TUSKLET_PG_USERNAME=tusklet_client
 export TUSKLET_PG_PASSWORD='<password>'
 docker run -d --name tusklet -p 127.0.0.1:8080:8080 \
-  -e TUSKLET_PG_HOST -e TUSKLET_PG_PORT -e TUSKLET_PG_DATABASE \
+  -e TUSKLET_PG_HOST -e TUSKLET_PG_DATABASE \
   -e TUSKLET_PG_USERNAME -e TUSKLET_PG_PASSWORD bvdcode/tusklet:latest
 ```
 
-`TUSKLET_PG_PORT` defaults to `5432`. Open [localhost:8080](http://localhost:8080) and choose a username and password. The first account created on an empty database becomes the administrator.
+Open [localhost:8080](http://localhost:8080) and choose a username and password. The first account created on an empty database becomes the administrator. For a non-default PostgreSQL port, pass `TUSKLET_PG_PORT` to the container. It defaults to `5432`.
 
-PostgreSQL stores accounts, OpenID settings, and the keys that protect sessions and the OpenID client secret. Use HTTPS when publishing the application behind a reverse proxy.
+For access from other devices, serve Tusklet over HTTPS and configure your reverse proxy to preserve the public `Host` header and pass WebSocket upgrades through to `/api/tasks/live`.
 
-Task changes sync across connected devices signed in to the same account. If you use a reverse proxy, pass through WebSocket upgrades on `/api/tasks/live` and preserve the public `Host` header.
+## Features
 
-Install Tusklet from the browser’s app menu when served over HTTPS. The installed app connects to your server for sign-in and tasks. When an update is ready, Tusklet lets you choose when to reload.
+- See all tasks together or filter by list. Search titles, notes and linked resources, then sort or group the results.
+- Edit titles, notes, due dates and priorities in task details. Open links directly from notes and use a right-click or long press for quick actions.
+- Sync task changes across devices signed in to the same account in real time.
+- Install the web app from the browser menu when served over HTTPS.
+- Choose a light or dark theme and one of 11 interface languages in **Profile settings**. **Auto** follows the browser's preferred languages.
 
 ## OpenID Connect
 
@@ -45,15 +54,11 @@ The local password remains available for administration. OpenID sign-in is limit
 
 ## Import from Microsoft To Do
 
-In **Profile settings**, choose a Microsoft To Do backup ZIP. The supported format is `microsoft-todo-export` version 1, with `tasks.json` and its referenced attachment files. Review the counts and choose **Import tasks** or **Restore details**. Repeat imports fill missing imported details on existing tasks and preserve edits in Tusklet.
+In **Profile settings**, choose a Microsoft To Do backup ZIP in `microsoft-todo-export` format (version 1). The archive contains `tasks.json` and its referenced attachment files. Review the preview, then choose **Import tasks** or **Restore details**. Repeat imports fill missing imported details on existing tasks and preserve edits in Tusklet.
 
 The import stores text notes, dates, priorities, task statuses, checklist steps, attachments, linked resources, recurrence rules and reminder settings. Imported schedules and links are available in task details. Shared lists become personal copies. The preview identifies tasks with unsupported details.
 
-## Interface language
-
-Choose a language in **Profile settings**. **Auto** follows the browser’s preferred languages. The available languages are English, Russian, Spanish, French, Portuguese, Indonesian, Simplified Chinese, Hindi, Bengali, Arabic and Urdu. The selection is stored in the browser.
-
-## Develop
+## Development
 
 Install the .NET 11 SDK and Node.js 26.
 
@@ -87,24 +92,11 @@ dotnet ef migrations add MigrationName --project src/Tusklet.Server \
   --configuration Migrations --output-dir Migrations
 ```
 
-## Task storage
-
-On the **Tasks** page, use **New task** to add a task to the selected list. The first task in an empty account creates an **Inbox**. The circle next to a task toggles its completion.
-
-Each task belongs to a list owned by a user. A task stores its title, priority, position, optional due date, completion time and one plain-text note. Checklist steps carry their own order and completion time. Attachments store the file name, media type and contents in separate PostgreSQL rows, so task lists can be read without loading file contents.
-
-## API
-
-- `GET /api/auth/session` reads the setup status, current account and CSRF token.
-- `GET /api/tasks` reads tasks for the current account. Pass `listId` to read a single list.
-- `/api/tasks/live` is the authenticated SignalR endpoint for task changes.
-- `GET /health` checks server health.
-- `GET /api/counter` reads the current count.
-- `POST /api/counter` increments the count and returns the new value.
-
 ## Support
 
-[Support Tusklet on Ko-fi](https://ko-fi.com/bvdcode).
+Report bugs and request features in [GitHub Issues](https://github.com/bvdcode/Tusklet/issues).
+
+If Tusklet is useful to you, you can [support its development on Ko-fi](https://ko-fi.com/bvdcode).
 
 ## License
 
