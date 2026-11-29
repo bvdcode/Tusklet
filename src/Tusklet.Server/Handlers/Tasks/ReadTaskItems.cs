@@ -20,7 +20,7 @@ namespace Tusklet.Server.Handlers.Tasks
                 tasks = tasks.Where(task => task.TaskListId == listId);
             }
 
-            return tasks.OrderBy(task => task.TaskList.Position).ThenBy(task => task.TaskListId)
+            return tasks.AsSplitQuery().OrderBy(task => task.TaskList.Position).ThenBy(task => task.TaskListId)
                 .ThenBy(task => task.Position).ThenBy(task => task.Id)
                 .Select(task => new TaskItemSummaryDto
                 {
@@ -44,6 +44,14 @@ namespace Tusklet.Server.Handlers.Tasks
                         ApplicationName = link.ApplicationName,
                         ExternalId = link.ExternalId,
                     }).ToList(),
+                    Steps = db.TaskSteps.Where(step => step.TaskItemId == task.Id)
+                        .OrderBy(step => step.Position).ThenBy(step => step.CreatedAt).ThenBy(step => step.Id)
+                        .Select(step => new TaskStepDto
+                        {
+                            Id = step.Id,
+                            Title = step.Title,
+                            IsCompleted = step.CompletedAt.HasValue,
+                        }).ToList(),
                     IsImportant = task.Priority == TaskPriority.High,
                     IsCompleted = task.CompletedAt.HasValue,
                 }).ToListAsync(ct);

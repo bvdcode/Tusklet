@@ -20,6 +20,7 @@ namespace Tusklet.Server.Models.Dto
         public bool? ReminderEnabled { get; init; }
         public JsonElement? Recurrence { get; init; }
         public IReadOnlyList<TaskLinkDto> Links { get; init; } = [];
+        public IReadOnlyList<TaskStepDto> Steps { get; init; } = [];
         public required bool IsImportant { get; init; }
         public required bool IsCompleted { get; init; }
     }

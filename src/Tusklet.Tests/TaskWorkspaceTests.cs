@@ -156,6 +156,99 @@ namespace Tusklet.Tests
             }
         }
 
+        [Test]
+        public async Task UpdatesChecklistStepsForTheTaskOwner()
+        {
+            await using TuskletFactory factory = new();
+            using HttpClient browser = factory.CreateBrowser();
+            string initialToken = await GetRequestTokenAsync(browser);
+            using HttpResponseMessage setup = await SendAsync(browser, HttpMethod.Post, "/api/auth/setup", initialToken,
+                new { username = "checklist-admin", password = "local-test-passphrase" });
+            Assert.That(setup.StatusCode, Is.EqualTo(HttpStatusCode.NoContent));
+            string token = await GetRequestTokenAsync(browser);
+
+            await using AsyncServiceScope scope = factory.Services.CreateAsyncScope();
+            TuskletDbContext db = scope.ServiceProvider.GetRequiredService<TuskletDbContext>();
+            User owner = await db.Users.SingleAsync();
+            TaskItem task = new() { Title = "Print the pack", TaskList = new TaskList { Name = "Work", Owner = owner } };
+            TaskItem otherTask = new()
+            {
+                Title = "Private task",
+                TaskList = new TaskList
+                {
+                    Name = "Private",
+                    Owner = new User { Username = "other-user", NormalizedUsername = "OTHER-USER", PasswordHash = "test-hash" },
+                },
+            };
+            TaskStep otherStep = new() { TaskItem = otherTask, Title = "Private step" };
+            db.TaskItems.Add(task);
+            db.TaskSteps.Add(otherStep);
+            await db.SaveChangesAsync();
+
+            string stepsPath = $"/api/tasks/{task.Id}/steps";
+            using HttpResponseMessage first = await SendAsync(browser, HttpMethod.Post, stepsPath, token, new { title = "  Print labels  " });
+            using HttpResponseMessage second = await SendAsync(browser, HttpMethod.Post, stepsPath, token, new { title = "Print instructions" });
+            Assert.That(first.StatusCode, Is.EqualTo(HttpStatusCode.Created));
+            Assert.That(second.StatusCode, Is.EqualTo(HttpStatusCode.Created));
+            TaskStepDto firstStep = (await first.Content.ReadFromJsonAsync<TaskStepDto>())!;
+            TaskStepDto secondStep = (await second.Content.ReadFromJsonAsync<TaskStepDto>())!;
+            Assert.That(firstStep.Title, Is.EqualTo("Print labels"));
+
+            using HttpResponseMessage completed = await SendAsync(browser, HttpMethod.Put, $"{stepsPath}/{firstStep.Id}/completion", token,
+                new { isCompleted = true });
+            Assert.That(completed.StatusCode, Is.EqualTo(HttpStatusCode.OK));
+            TaskItemSummaryDto[]? items = await browser.GetFromJsonAsync<TaskItemSummaryDto[]>($"/api/tasks?listId={task.TaskListId}");
+            TaskItemSummaryDto item = items!.Single();
+            Assert.That(item.Steps.Select(step => step.Id), Is.EqualTo(new[] { firstStep.Id, secondStep.Id }));
+            Assert.That(item.Steps.Select(step => step.IsCompleted), Is.EqualTo(new[] { true, false }));
+            Assert.That(item.IsCompleted, Is.False);
+
+            using HttpResponseMessage renamed = await SendAsync(browser, HttpMethod.Patch, $"{stepsPath}/{firstStep.Id}", token,
+                new { title = "  Print shipping labels  " });
+            Assert.That(renamed.StatusCode, Is.EqualTo(HttpStatusCode.NoContent));
+            string otherPath = $"/api/tasks/{otherTask.Id}/steps";
+            using HttpResponseMessage privateCreate = await SendAsync(browser, HttpMethod.Post, otherPath, token, new { title = "Private" });
+            using HttpResponseMessage privateChange = await SendAsync(browser, HttpMethod.Put, $"{otherPath}/{otherStep.Id}/completion", token,
+                new { isCompleted = true });
+            using HttpResponseMessage privateRename = await SendAsync(browser, HttpMethod.Patch, $"{otherPath}/{otherStep.Id}", token,
+                new { title = "Private" });
+            using HttpResponseMessage wrongTask = await SendAsync(browser, HttpMethod.Delete, $"{stepsPath}/{otherStep.Id}", token);
+            using HttpResponseMessage reopened = await SendAsync(browser, HttpMethod.Put, $"{stepsPath}/{firstStep.Id}/completion", token,
+                new { isCompleted = false });
+            Task<HttpResponseMessage> checkFirst = SendAsync(browser, HttpMethod.Put, $"{stepsPath}/{firstStep.Id}/completion", token,
+                new { isCompleted = true });
+            Task<HttpResponseMessage> checkSecond = SendAsync(browser, HttpMethod.Put, $"{stepsPath}/{secondStep.Id}/completion", token,
+                new { isCompleted = true });
+            using HttpResponseMessage firstChecked = await checkFirst;
+            using HttpResponseMessage secondChecked = await checkSecond;
+            JsonElement firstResult = await firstChecked.Content.ReadFromJsonAsync<JsonElement>();
+            JsonElement secondResult = await secondChecked.Content.ReadFromJsonAsync<JsonElement>();
+            using HttpResponseMessage uncheckedAfterCompletion = await SendAsync(browser, HttpMethod.Put, $"{stepsPath}/{firstStep.Id}/completion", token,
+                new { isCompleted = false });
+            using HttpResponseMessage removed = await SendAsync(browser, HttpMethod.Delete, $"{stepsPath}/{secondStep.Id}", token);
+            using (Assert.EnterMultipleScope())
+            {
+                Assert.That(privateCreate.StatusCode, Is.EqualTo(HttpStatusCode.NotFound));
+                Assert.That(privateChange.StatusCode, Is.EqualTo(HttpStatusCode.NotFound));
+                Assert.That(privateRename.StatusCode, Is.EqualTo(HttpStatusCode.NotFound));
+                Assert.That(wrongTask.StatusCode, Is.EqualTo(HttpStatusCode.NotFound));
+                Assert.That(reopened.StatusCode, Is.EqualTo(HttpStatusCode.OK));
+                Assert.That(firstChecked.StatusCode, Is.EqualTo(HttpStatusCode.OK));
+                Assert.That(secondChecked.StatusCode, Is.EqualTo(HttpStatusCode.OK));
+                Assert.That(firstResult.GetProperty("taskCompleted").GetBoolean(),
+                    Is.Not.EqualTo(secondResult.GetProperty("taskCompleted").GetBoolean()));
+                Assert.That(uncheckedAfterCompletion.StatusCode, Is.EqualTo(HttpStatusCode.OK));
+                Assert.That(removed.StatusCode, Is.EqualTo(HttpStatusCode.NoContent));
+                Assert.That(await db.TaskSteps.AnyAsync(step => step.Id == otherStep.Id && step.CompletedAt == null), Is.True);
+            }
+
+            TaskItemSummaryDto[]? remaining = await browser.GetFromJsonAsync<TaskItemSummaryDto[]>("/api/tasks");
+            Assert.That(remaining!.Single().IsCompleted, Is.True);
+            Assert.That(remaining!.Single().Steps.Single().Id, Is.EqualTo(firstStep.Id));
+            Assert.That(remaining!.Single().Steps.Single().Title, Is.EqualTo("Print shipping labels"));
+            Assert.That(remaining!.Single().Steps.Single().IsCompleted, Is.False);
+        }
+
         private static async Task<string> GetRequestTokenAsync(HttpClient browser)
         {
             JsonElement session = await browser.GetFromJsonAsync<JsonElement>("/api/auth/session");

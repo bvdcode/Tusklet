@@ -102,6 +102,8 @@ namespace Tusklet.Tests
                 Assert.That(restoredTask.Recurrence?.GetProperty("pattern").GetProperty("interval").GetInt32(), Is.EqualTo(2));
                 Assert.That(restoredTask.Links.Single().ExternalId, Is.EqualTo("reference-id"));
                 Assert.That(restoredTask.Links.Single().Url, Is.EqualTo("https://example.com/reference"));
+                Assert.That(restoredTask.Steps.Single().Title, Is.EqualTo("Checklist step"));
+                Assert.That(restoredTask.Steps.Single().IsCompleted, Is.True);
             }
         }
 
