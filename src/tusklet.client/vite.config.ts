@@ -2,6 +2,7 @@ import react from "@vitejs/plugin-react";
 import { VitePWA } from "vite-plugin-pwa";
 import { defineConfig } from "vitest/config";
 import launchSettings from "../Tusklet.Server/Properties/launchSettings.json" with { type: "json" };
+import { brandColors } from "./src/shared/brandColors.ts";
 
 const apiAddress = launchSettings.profiles.http.applicationUrl;
 
@@ -28,7 +29,7 @@ export default defineConfig({
         start_url: "/",
         display: "standalone",
         background_color: "#F5F7FB",
-        theme_color: "#264CCF",
+        theme_color: brandColors.blue,
         icons: [
           {
             src: "/icons/icon-192.png",

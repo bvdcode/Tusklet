@@ -64,7 +64,6 @@ export default function AccountLayout({ children }: { children: ReactNode }) {
               sx={{
                 width: 160,
                 height: 160,
-                filter: "brightness(0) invert(1)",
               }}
             />
             <Typography

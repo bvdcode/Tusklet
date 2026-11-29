@@ -8,14 +8,13 @@ export default function Brand() {
   return (
     <Stack direction="row" sx={{ alignItems: "center", gap: 1 }}>
       <Box
-        component="span"
-        aria-hidden="true"
+        component="img"
+        src={logo}
+        alt=""
         sx={{
           width: 38,
           height: 38,
           flexShrink: 0,
-          bgcolor: "primary.main",
-          mask: `url("${logo}") center / contain no-repeat`,
         }}
       />
       <Typography

@@ -1,4 +1,5 @@
 import { createTheme, type ThemeOptions } from "@mui/material/styles";
+import { brandColors } from "./brandColors";
 
 type BrandPalette = {
   main: string;
@@ -31,35 +32,53 @@ const options: ThemeOptions = {
   colorSchemes: {
     light: {
       palette: {
-        primary: { main: "#264CCF", contrastText: "#FFFFFF" },
+        primary: {
+          main: "#3158CF",
+          light: brandColors.blue,
+          contrastText: "#FFFFFF",
+        },
+        secondary: {
+          main: "#006D98",
+          light: brandColors.cyan,
+          contrastText: "#FFFFFF",
+        },
         background: { default: "#F5F7FB", paper: "#FFFFFF" },
         text: { primary: "#17213A", secondary: "#59657B" },
-        action: { selected: "#E9EEFF" },
+        action: { selected: "#E1ECFF" },
         success: { main: "#216E4E" },
         warning: { main: "#8A5500" },
         error: { main: "#B83248" },
         brand: {
-          main: "#264CCF",
-          contrastText: "#FFFFFF",
-          ring: "#FFFFFF24",
-          fieldBorder: "#8290A6",
+          main: "#EDF4FF",
+          contrastText: "#17213A",
+          ring: `${brandColors.blue}24`,
+          fieldBorder: "#768AA8",
         },
       },
     },
     dark: {
       palette: {
-        primary: { main: "#94ABFF", contrastText: "#101521" },
+        primary: {
+          main: "#89A7FF",
+          dark: brandColors.blue,
+          contrastText: "#0C121D",
+        },
+        secondary: {
+          main: "#71CCF1",
+          dark: brandColors.cyan,
+          contrastText: "#0C121D",
+        },
         background: { default: "#101521", paper: "#191F2F" },
         text: { primary: "#F1F4FF", secondary: "#A8B3C9" },
-        action: { selected: "#27345E" },
+        action: { selected: "#243A60" },
         success: { main: "#73D9AA" },
         warning: { main: "#FFC56C" },
         error: { main: "#FF9BAA" },
         brand: {
-          main: "#25397D",
-          contrastText: "#FFFFFF",
-          ring: "#FFFFFF24",
-          fieldBorder: "#64718A",
+          main: "#121F35",
+          contrastText: "#F1F4FF",
+          ring: `${brandColors.blue}32`,
+          fieldBorder: "#6982A6",
         },
       },
     },
@@ -95,6 +114,9 @@ const options: ThemeOptions = {
     },
     MuiButton: {
       defaultProps: { disableElevation: true },
+    },
+    MuiLink: {
+      defaultProps: { color: "secondary" },
     },
     MuiOutlinedInput: {
       styleOverrides: {
