@@ -1,5 +1,6 @@
 import ArrowUpwardRounded from "@mui/icons-material/ArrowUpwardRounded";
 import { Box, Fab, Slide, useMediaQuery } from "@mui/material";
+import { useTheme } from "@mui/material/styles";
 import { useCallback, useSyncExternalStore, type RefObject } from "react";
 import { useTranslation } from "react-i18next";
 import { scrollTasks } from "./taskScroll";
@@ -12,6 +13,8 @@ export default function ScrollToTopButton({
   focusTarget: RefObject<HTMLHeadingElement | null>;
 }) {
   const { t } = useTranslation();
+  const theme = useTheme();
+  const desktop = useMediaQuery(theme.breakpoints.up("md"));
   const reducedMotion = useMediaQuery("(prefers-reduced-motion: reduce)");
   const subscribe = useCallback(
     (update: () => void) => {
@@ -29,7 +32,7 @@ export default function ScrollToTopButton({
     () =>
       scroller !== null &&
       scroller.clientHeight > 0 &&
-      scroller.scrollTop >= scroller.clientHeight * 2,
+      scroller.scrollTop >= scroller.clientHeight * (desktop ? 0.5 : 2),
   );
 
   return (
@@ -43,6 +46,7 @@ export default function ScrollToTopButton({
       }}
     >
       <Slide
+        container={scroller?.parentElement}
         direction="up"
         in={visible}
         mountOnEnter

@@ -116,7 +116,7 @@ export default function useActiveTaskGroup(
       listRef.current?.scrollToIndex({
         index: group.index,
         align: "start",
-        behavior: "auto",
+        behavior: reducedMotion ? "auto" : "smooth",
       });
       return;
     }

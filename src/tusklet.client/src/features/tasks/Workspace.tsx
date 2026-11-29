@@ -271,8 +271,8 @@ export default function Workspace(account: AccountPage) {
                 />
               )}
             </Box>
+            <ScrollToTopButton scroller={scroller} focusTarget={titleRef} />
           </Paper>
-          <ScrollToTopButton scroller={scroller} focusTarget={titleRef} />
         </Stack>
         <TaskDetailsPanel
           task={currentTask}
