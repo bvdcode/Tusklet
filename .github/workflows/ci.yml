@@ -3,8 +3,16 @@ name: CI
 on:
   push:
     branches: [main, develop]
+    paths:
+      - "src/**"
+      - "GitVersion.yml"
+      - ".github/workflows/**"
   pull_request:
     branches: [main, develop]
+    paths:
+      - "src/**"
+      - "GitVersion.yml"
+      - ".github/workflows/**"
   workflow_dispatch:
 
 permissions:
