@@ -1,9 +1,17 @@
-import { Box, InputBase, Stack, Typography } from "@mui/material";
+import {
+  Box,
+  ButtonBase,
+  InputBase,
+  Link,
+  Stack,
+  Typography,
+} from "@mui/material";
 import { useMutation } from "@tanstack/react-query";
 import { useSnackbar } from "notistack";
-import { useId, useRef, useState, type KeyboardEvent } from "react";
+import { useId, useMemo, useRef, useState, type KeyboardEvent } from "react";
 import { useTranslation } from "react-i18next";
 import SaveStatusIndicator from "../../shared/SaveStatusIndicator";
+import { taskNoteParts } from "./taskNoteLinks";
 
 export default function TaskTextEditor({
   field,
@@ -18,9 +26,17 @@ export default function TaskTextEditor({
   const { enqueueSnackbar } = useSnackbar();
   const isTitle = field === "title";
   const inputId = useId();
+  const noteLabelId = `${inputId}-label`;
   const inputRef = useRef<HTMLTextAreaElement>(null);
+  const noteLabelRef = useRef<HTMLButtonElement>(null);
   const cancelling = useRef(false);
   const [draft, setDraft] = useState<string | null>(null);
+  const parts = useMemo(
+    () => (isTitle ? [] : taskNoteParts(value)),
+    [isTitle, value],
+  );
+  const linkedNote = parts.some(({ href }) => href !== undefined);
+  const showLinks = linkedNote && draft === null;
   const save = useMutation({
     mutationFn: onSave,
     onSuccess: () => setDraft(null),
@@ -33,7 +49,7 @@ export default function TaskTextEditor({
       return;
     }
     const next = draft.trim();
-    if (next === value || (isTitle && next.length === 0)) {
+    if (draft === value || next === value || (isTitle && next.length === 0)) {
       setDraft(null);
       return;
     }
@@ -50,7 +66,7 @@ export default function TaskTextEditor({
       if (!save.isPending) {
         setDraft(null);
         cancelling.current = true;
-        inputRef.current?.blur();
+        blurEditor();
         cancelling.current = false;
       }
     } else if (
@@ -58,7 +74,23 @@ export default function TaskTextEditor({
       (isTitle || event.ctrlKey || event.metaKey)
     ) {
       event.preventDefault();
+      blurEditor();
+    }
+  }
+
+  function blurEditor() {
+    if (noteLabelRef.current) {
+      noteLabelRef.current.focus();
+    } else {
       inputRef.current?.blur();
+    }
+  }
+
+  function editLinkedNote() {
+    if (inputRef.current) {
+      inputRef.current.focus();
+    } else {
+      setDraft(value);
     }
   }
 
@@ -71,11 +103,13 @@ export default function TaskTextEditor({
       inputRef={inputRef}
       fullWidth
       multiline
+      autoFocus={linkedNote}
       value={draft ?? value}
       readOnly={save.isPending}
       slotProps={{
         input: {
           "aria-label": isTitle ? t("tasks.taskTitle") : undefined,
+          "aria-labelledby": linkedNote ? noteLabelId : undefined,
           "aria-busy": save.isPending,
           maxLength: isTitle ? 255 : undefined,
         },
@@ -110,12 +144,60 @@ export default function TaskTextEditor({
   return (
     <Stack spacing={0.5} sx={{ px: 2, mt: 2 }}>
       <Box sx={{ position: "relative" }}>
-        <Typography component="label" htmlFor={inputId} variant="subtitle2">
-          {t("tasks.note")}
-        </Typography>
+        {linkedNote ? (
+          <ButtonBase
+            id={noteLabelId}
+            ref={noteLabelRef}
+            onClick={editLinkedNote}
+            sx={{ typography: "subtitle2" }}
+          >
+            {t("tasks.note")}
+          </ButtonBase>
+        ) : (
+          <Typography component="label" htmlFor={inputId} variant="subtitle2">
+            {t("tasks.note")}
+          </Typography>
+        )}
         {indicator}
       </Box>
-      {input}
+      {showLinks ? (
+        <Typography
+          variant="body2"
+          component="div"
+          sx={{
+            whiteSpace: "pre-wrap",
+            overflowWrap: "anywhere",
+            cursor: "text",
+          }}
+          onClick={(event) => {
+            if (
+              !(event.target instanceof Element && event.target.closest("a")) &&
+              document.getSelection()?.isCollapsed !== false
+            ) {
+              editLinkedNote();
+            }
+          }}
+        >
+          {parts.map(({ text, href, index }) =>
+            href ? (
+              <Link
+                key={index}
+                href={href}
+                target="_blank"
+                rel="noreferrer"
+                dir="ltr"
+                sx={{ cursor: "pointer" }}
+              >
+                {text}
+              </Link>
+            ) : (
+              text
+            ),
+          )}
+        </Typography>
+      ) : (
+        input
+      )}
     </Stack>
   );
 }

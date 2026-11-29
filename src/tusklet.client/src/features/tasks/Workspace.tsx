@@ -81,7 +81,7 @@ export default function Workspace(account: AccountPage) {
     searchOpen ? search : "",
     lists.isPending,
   );
-  const loadFailed = lists.isError || retryItems !== undefined;
+  const loadFailed = lists.isLoadingError || retryItems !== undefined;
   const hasEntries = entries.length > 0;
   const currentTask = rows.find((task) => task.id === taskId);
   const detailsOpen = currentTask !== undefined;
@@ -98,7 +98,7 @@ export default function Workspace(account: AccountPage) {
   });
   const completion = useTaskCompletion(ownerId, requestToken);
   const deletion = useTaskDeletion(ownerId, requestToken, closeDetails);
-  const canCreate = lists.isSuccess && !create.isPending;
+  const canCreate = lists.data !== undefined && !create.isPending;
 
   function changeSearch(value: string) {
     scroller?.scrollTo({ top: 0, behavior: "instant" });
@@ -139,7 +139,7 @@ export default function Workspace(account: AccountPage) {
   });
 
   function retry() {
-    if (lists.isError) {
+    if (lists.isLoadingError) {
       void lists.refetch();
     }
     void retryItems?.();
