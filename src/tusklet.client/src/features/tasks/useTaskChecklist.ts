@@ -1,5 +1,5 @@
 import { useMutation, useQueryClient } from "@tanstack/react-query";
-import { useState } from "react";
+import { useRef, useState } from "react";
 import {
   createTaskStep,
   deleteTaskStep,
@@ -33,6 +33,8 @@ export default function useTaskChecklist(
   const queryKey = [...taskItemsKey, ownerId];
   const [pendingChanges, setPendingChanges] = useState<PendingChange[]>([]);
   const [hasError, setHasError] = useState(false);
+  const [addedStepId, setAddedStepId] = useState<string>();
+  const addInFlight = useRef(false);
 
   const mutation = useMutation({
     scope: { id: `task-steps:${taskId}` },
@@ -57,6 +59,7 @@ export default function useTaskChecklist(
       switch (change.type) {
         case "add": {
           const step = await createTaskStep(taskId, change.title, request);
+          setAddedStepId(step.id);
           return (task) =>
             task.steps.some(({ id }) => id === step.id)
               ? task
@@ -108,16 +111,39 @@ export default function useTaskChecklist(
     onError: () => setHasError(true),
     onSettled: (_update, _error, { change }, progressTimer) => {
       window.clearTimeout(progressTimer);
+      if (change.type === "add") {
+        addInFlight.current = false;
+      }
       setPendingChanges((current) =>
         current.filter((item) => item.change !== change),
       );
     },
   });
 
+  function stepPending(stepId: string) {
+    const changes = pendingChanges.filter(
+      ({ change }) => "stepId" in change && change.stepId === stepId,
+    );
+    return {
+      completion: changes.find(({ change }) => change.type === "complete"),
+      removing: changes.some(({ change }) => change.type === "remove"),
+      renaming: changes.some(({ change }) => change.type === "rename"),
+    };
+  }
+
   return {
-    mutate: (change: StepChange, onApplied?: () => void) =>
-      mutation.mutate({ change, onApplied }),
-    pendingChanges,
+    mutate: (change: StepChange, onApplied?: () => void) => {
+      if (change.type === "add") {
+        if (addInFlight.current) {
+          return;
+        }
+        addInFlight.current = true;
+      }
+      mutation.mutate({ change, onApplied });
+    },
+    adding: pendingChanges.some(({ change }) => change.type === "add"),
+    stepPending,
+    addedStepId,
     hasError,
     dismissError: () => setHasError(false),
   };

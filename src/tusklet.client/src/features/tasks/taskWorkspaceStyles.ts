@@ -9,6 +9,31 @@ export const taskWorkspaceHeading = {
   overflow: "hidden",
 } as const;
 
+export const taskStepToggle = (theme: Theme) => ({
+  "& > svg": { transition: theme.transitions.create("transform") },
+  '&[aria-expanded="true"] > svg': { transform: "rotate(45deg)" },
+  "@media (prefers-reduced-motion: reduce)": {
+    "& > svg": { transition: "none" },
+  },
+});
+
+export const taskChecklistHeader = {
+  px: 2,
+  mb: 1,
+  alignItems: "baseline",
+  justifyContent: "space-between",
+} as const;
+
+export const taskStepTitle = (completed: boolean) => ({
+  p: 0,
+  minWidth: 0,
+  typography: "body2",
+  "& .MuiInputBase-input": { overflowWrap: "anywhere" },
+  "&:not(.Mui-focused) .MuiInputBase-input": {
+    textDecoration: completed ? "line-through" : undefined,
+  },
+});
+
 export function taskWorkspaceLayout(detailsOpen: boolean) {
   return (theme: Theme) => {
     const maxListWidth = pageContentWidth(theme);

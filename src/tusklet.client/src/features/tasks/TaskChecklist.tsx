@@ -6,20 +6,30 @@ import {
   Alert,
   Checkbox,
   CircularProgress,
+  Collapse,
   IconButton,
   InputBase,
   List,
   ListItem,
+  ListItemButton,
+  ListItemText,
   Stack,
   Typography,
+  useMediaQuery,
 } from "@mui/material";
 import { useId, useRef, useState, type KeyboardEvent } from "react";
 import { useTranslation } from "react-i18next";
 import { taskChecklistProgress } from "./taskChecklistProgress";
 import type { TaskStep } from "./tasksApi";
+import {
+  taskChecklistHeader,
+  taskStepTitle,
+  taskStepToggle,
+} from "./taskWorkspaceStyles";
 import useTaskChecklist from "./useTaskChecklist";
 
-const stepControl = { p: 1 };
+const stepControl = { p: 1, marginInlineEnd: 0.75 };
+type StepDraft = { id: string; title: string };
 
 export default function TaskChecklist({
   taskId,
@@ -34,16 +44,20 @@ export default function TaskChecklist({
 }) {
   const { t } = useTranslation();
   const titleId = useId();
+  const sectionLabel = t("tasks.checklist.title");
+  const addLabel = t("tasks.checklist.add");
   const [title, setTitle] = useState("");
-  const [draft, setDraft] = useState<{ id: string; title: string } | null>(
-    null,
-  );
+  const [enteringFirstStep, setEnteringFirstStep] = useState(false);
+  const [draft, setDraft] = useState<StepDraft | null>(null);
   const cancelling = useRef(false);
+  const addButton = useRef<HTMLDivElement>(null);
+  const addInput = useRef<HTMLInputElement>(null);
   const checklist = useTaskChecklist(taskId, ownerId, requestToken);
-  const adding = checklist.pendingChanges.some(
-    ({ change }) => change.type === "add",
-  );
-  const progress = taskChecklistProgress(steps, t);
+  const { adding, addedStepId, dismissError, hasError, stepPending } =
+    checklist;
+  const reducedMotion = useMediaQuery("(prefers-reduced-motion: reduce)");
+  const hasSteps = steps.length > 0;
+  const showAddForm = hasSteps || enteringFirstStep;
 
   function saveStepTitle(step: TaskStep) {
     if (cancelling.current || draft?.id !== step.id) {
@@ -60,22 +74,20 @@ export default function TaskChecklist({
   }
 
   function handleStepKeyDown(event: KeyboardEvent) {
-    if (
-      event.nativeEvent.isComposing ||
-      !(event.target instanceof HTMLTextAreaElement)
-    ) {
+    const { key, nativeEvent, target } = event;
+    if (nativeEvent.isComposing || !(target instanceof HTMLTextAreaElement)) {
       return;
     }
-    if (event.key === "Escape") {
+    if (key === "Escape") {
       event.preventDefault();
       event.stopPropagation();
       setDraft(null);
       cancelling.current = true;
-      event.target.blur();
+      target.blur();
       cancelling.current = false;
-    } else if (event.key === "Enter") {
+    } else if (key === "Enter") {
       event.preventDefault();
-      event.target.blur();
+      target.blur();
     }
   }
 
@@ -83,170 +95,204 @@ export default function TaskChecklist({
     <Stack
       component="section"
       aria-labelledby={titleId}
-      spacing={1}
-      sx={{ px: 2, mb: 2 }}
+      sx={{ mb: hasSteps ? 2 : 0 }}
+      onBlur={(event) => {
+        const scope = hasSteps
+          ? event.target.closest("form")
+          : event.currentTarget;
+        if (showAddForm && scope?.contains(event.relatedTarget) === false) {
+          setEnteringFirstStep(false);
+          addInput.current?.form?.requestSubmit();
+        }
+      }}
     >
-      <Stack
-        direction="row"
-        sx={{ alignItems: "baseline", justifyContent: "space-between", gap: 1 }}
-      >
-        <Typography component="h3" variant="subtitle2" id={titleId}>
-          {t("tasks.checklist.title")}
-        </Typography>
-        {progress && (
-          <Typography variant="body2" color="text.secondary" role="status">
-            {progress}
+      {hasSteps ? (
+        <Stack direction="row" sx={taskChecklistHeader}>
+          <Typography component="h3" variant="subtitle2" id={titleId}>
+            {sectionLabel}
           </Typography>
-        )}
-      </Stack>
-      {steps.length > 0 && (
-        <List disablePadding dense aria-labelledby={titleId}>
+          <Typography variant="body2" color="text.secondary" role="status">
+            {taskChecklistProgress(steps, t)}
+          </Typography>
+        </Stack>
+      ) : (
+        <ListItemButton
+          dense
+          ref={addButton}
+          aria-label={enteringFirstStep ? t("common.close") : addLabel}
+          aria-expanded={enteringFirstStep}
+          onClick={() => setEnteringFirstStep(!enteringFirstStep)}
+          onMouseDown={(event) => event.preventDefault()}
+          sx={taskStepToggle}
+        >
+          <ListItemText
+            primary={sectionLabel}
+            slotProps={{ primary: { id: titleId, component: "h3" } }}
+          />
+          <AddRounded fontSize="small" color="action" />
+        </ListItemButton>
+      )}
+      {hasSteps && (
+        <List disablePadding dense aria-labelledby={titleId} sx={{ px: 2 }}>
           {steps.map((step) => {
-            const changes = checklist.pendingChanges.filter(
-              ({ change }) => "stepId" in change && change.stepId === step.id,
-            );
-            const completion = changes.find(
-              ({ change }) => change.type === "complete",
-            );
-            const removing = changes.some(
-              ({ change }) => change.type === "remove",
-            );
-            const renaming = changes.some(
-              ({ change }) => change.type === "rename",
-            );
-            const progressIcon = completion?.showProgress ? (
+            const { completion, removing, renaming } = stepPending(step.id);
+            const StatusIcon = step.isCompleted
+              ? CheckCircleOutlined
+              : RadioButtonUnchecked;
+            const icon = completion?.showProgress ? (
               <CircularProgress
                 size="1.25rem"
                 color="inherit"
                 aria-label={t("common.loading")}
               />
-            ) : null;
+            ) : (
+              <StatusIcon fontSize="small" />
+            );
             return (
-              <ListItem
+              <Collapse
+                component="li"
                 key={step.id}
-                disableGutters
-                disablePadding
-                secondaryAction={
-                  <IconButton
-                    edge="end"
-                    size="small"
-                    aria-label={t("tasks.checklist.remove", {
-                      title: step.title,
-                    })}
-                    disabled={removing}
-                    onClick={() =>
-                      checklist.mutate({ type: "remove", stepId: step.id })
-                    }
-                  >
-                    <CloseRounded fontSize="small" />
-                  </IconButton>
-                }
+                in
+                appear={!reducedMotion && step.id === addedStepId}
+                timeout="auto"
               >
-                <Checkbox
-                  color="success"
-                  size="small"
-                  checked={step.isCompleted}
-                  readOnly={Boolean(completion) || removing}
-                  icon={
-                    progressIcon ?? <RadioButtonUnchecked fontSize="small" />
-                  }
-                  checkedIcon={
-                    progressIcon ?? <CheckCircleOutlined fontSize="small" />
-                  }
-                  slotProps={{
-                    input: {
-                      "aria-label": step.title,
-                      "aria-busy": Boolean(completion),
-                      "aria-disabled": Boolean(completion) || removing,
-                    },
-                  }}
-                  sx={stepControl}
-                  onChange={(_, isCompleted) =>
-                    checklist.mutate({
-                      type: "complete",
-                      stepId: step.id,
-                      isCompleted,
-                    })
-                  }
-                />
-                <InputBase
-                  fullWidth
-                  multiline
-                  value={draft?.id === step.id ? draft.title : step.title}
-                  readOnly={renaming || removing}
-                  slotProps={{
-                    input: {
-                      "aria-label": t("tasks.checklist.rename", {
+                <ListItem
+                  component="div"
+                  disableGutters
+                  disablePadding
+                  secondaryAction={
+                    <IconButton
+                      edge="end"
+                      size="small"
+                      aria-label={t("tasks.checklist.remove", {
                         title: step.title,
-                      }),
-                      maxLength: 255,
-                    },
-                  }}
-                  onChange={(event) =>
-                    setDraft({
-                      id: step.id,
-                      title: event.target.value.replace(/[\r\n]+/g, " "),
-                    })
+                      })}
+                      disabled={removing}
+                      onClick={() =>
+                        checklist.mutate({ type: "remove", stepId: step.id })
+                      }
+                    >
+                      <CloseRounded fontSize="small" />
+                    </IconButton>
                   }
-                  onBlur={() => saveStepTitle(step)}
-                  onKeyDown={handleStepKeyDown}
-                  sx={{
-                    p: 0,
-                    minWidth: 0,
-                    typography: "body2",
-                    "& .MuiInputBase-input": { overflowWrap: "anywhere" },
-                    "&:not(.Mui-focused) .MuiInputBase-input": {
-                      textDecoration: step.isCompleted
-                        ? "line-through"
-                        : undefined,
-                    },
-                  }}
-                />
-              </ListItem>
+                >
+                  <Checkbox
+                    color="success"
+                    size="small"
+                    checked={step.isCompleted}
+                    readOnly={Boolean(completion) || removing}
+                    icon={icon}
+                    checkedIcon={icon}
+                    slotProps={{
+                      input: {
+                        "aria-label": step.title,
+                        "aria-busy": Boolean(completion),
+                        "aria-disabled": Boolean(completion) || removing,
+                      },
+                    }}
+                    sx={stepControl}
+                    onChange={(_, isCompleted) =>
+                      checklist.mutate({
+                        type: "complete",
+                        stepId: step.id,
+                        isCompleted,
+                      })
+                    }
+                  />
+                  <InputBase
+                    fullWidth
+                    multiline
+                    value={draft?.id === step.id ? draft.title : step.title}
+                    readOnly={renaming || removing}
+                    slotProps={{
+                      input: {
+                        "aria-label": t("tasks.checklist.rename", {
+                          title: step.title,
+                        }),
+                        maxLength: 255,
+                      },
+                    }}
+                    onChange={(event) =>
+                      setDraft({
+                        id: step.id,
+                        title: event.target.value.replace(/[\r\n]+/g, " "),
+                      })
+                    }
+                    onBlur={() => saveStepTitle(step)}
+                    onKeyDown={handleStepKeyDown}
+                    sx={taskStepTitle(step.isCompleted)}
+                  />
+                </ListItem>
+              </Collapse>
             );
           })}
         </List>
       )}
-      <Stack
-        component="form"
-        direction="row"
-        sx={{ alignItems: "center" }}
-        onSubmit={(event) => {
-          event.preventDefault();
-          const next = title.trim();
-          if (next && !adding) {
-            checklist.mutate({ type: "add", title: next }, () =>
-              setTitle((current) => (current === title ? "" : current)),
-            );
-          }
-        }}
+      <Collapse
+        in={showAddForm}
+        timeout="auto"
+        mountOnEnter
+        unmountOnExit
+        onEntering={hasSteps ? undefined : () => addInput.current?.focus()}
       >
-        <IconButton
-          type="submit"
-          color="primary"
-          size="small"
-          aria-label={t("tasks.checklist.add")}
-          disabled={adding || !title.trim()}
-          sx={stepControl}
+        <Stack
+          component="form"
+          direction="row"
+          inert={!showAddForm}
+          sx={{ alignItems: "center", px: 2, pt: 1, pb: hasSteps ? 0 : 1 }}
+          onKeyDown={(event) => {
+            if (
+              event.key === "Escape" &&
+              !event.nativeEvent.isComposing &&
+              !hasSteps &&
+              !adding
+            ) {
+              event.preventDefault();
+              event.stopPropagation();
+              setTitle("");
+              setEnteringFirstStep(false);
+              addButton.current?.focus();
+            }
+          }}
+          onSubmit={(event) => {
+            event.preventDefault();
+            const next = title.trim();
+            if (next && !adding) {
+              checklist.mutate({ type: "add", title: next }, () => {
+                setEnteringFirstStep(false);
+                setTitle((current) => (current === title ? "" : current));
+              });
+            }
+          }}
         >
-          <AddRounded fontSize="small" />
-        </IconButton>
-        <InputBase
-          fullWidth
-          placeholder={t("tasks.checklist.add")}
-          value={title}
-          onChange={(event) => setTitle(event.target.value)}
-          slotProps={{
-            input: { "aria-label": t("tasks.checklist.add"), maxLength: 255 },
-          }}
-          sx={{
-            typography: "body2",
-            "& input::placeholder": { color: "text.secondary", opacity: 1 },
-          }}
-        />
-      </Stack>
-      {checklist.hasError && (
-        <Alert severity="error" onClose={checklist.dismissError}>
+          <IconButton
+            type="submit"
+            color="primary"
+            size="small"
+            aria-label={addLabel}
+            disabled={adding || !title.trim()}
+            onMouseDown={(event) => event.preventDefault()}
+            sx={stepControl}
+          >
+            <AddRounded fontSize="small" />
+          </IconButton>
+          <InputBase
+            fullWidth
+            inputRef={addInput}
+            readOnly={adding}
+            placeholder={addLabel}
+            value={title}
+            onChange={(event) => setTitle(event.target.value)}
+            slotProps={{ input: { "aria-label": addLabel, maxLength: 255 } }}
+            sx={{
+              typography: "body2",
+              "& input::placeholder": { color: "text.secondary", opacity: 1 },
+            }}
+          />
+        </Stack>
+      </Collapse>
+      {hasError && (
+        <Alert severity="error" onClose={dismissError} sx={{ mx: 2, mt: 1 }}>
           {t("tasks.updateError")}
         </Alert>
       )}

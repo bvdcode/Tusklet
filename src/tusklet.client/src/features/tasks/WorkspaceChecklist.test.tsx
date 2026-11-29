@@ -39,7 +39,7 @@ test("edits a task checklist and updates progress in details and the list", asyn
     links: [],
     steps: [{ id: "labels", title: "Print labels", isCompleted: true }],
   };
-  const added: TaskStep = {
+  let added: TaskStep = {
     id: "guide",
     title: "Print the guide",
     isCompleted: false,
@@ -64,9 +64,14 @@ test("edits a task checklist and updates progress in details and the list", asyn
         return Response.json([{ id: "inbox", name: "Inbox", isInbox: true }]);
       case "/api/tasks":
         return Response.json([task]);
-      case "/api/tasks/print/steps":
+      case "/api/tasks/print/steps": {
+        const { title }: Pick<TaskStep, "title"> = JSON.parse(
+          String(options?.body),
+        );
+        added = { id: "guide", title, isCompleted: false };
         task.steps = [...task.steps, added];
         return Response.json(added, { status: 201 });
+      }
       case "/api/tasks/print/steps/guide/completion":
         return new Promise<Response>((resolve) => {
           finishCompletion = () => {
@@ -77,7 +82,11 @@ test("edits a task checklist and updates progress in details and the list", asyn
           };
         });
       case "/api/tasks/print/steps/guide":
-        added.title = "Print the updated guide";
+        if (options?.method === "DELETE") {
+          task.steps = task.steps.filter(({ id }) => id !== "guide");
+        } else {
+          added.title = "Print the updated guide";
+        }
         return new Response(null, { status: 204 });
       case "/api/tasks/print/steps/labels":
         task.steps = task.steps.filter(({ id }) => id !== "labels");
@@ -183,4 +192,44 @@ test("edits a task checklist and updates progress in details and the list", asyn
   );
   await waitFor(() => assertProgress("1 of 1"));
   expect(steps.queryByRole("checkbox", { name: "Print labels" })).toBeNull();
+
+  fireEvent.click(
+    steps.getByRole("button", { name: "Remove step Print the updated guide" }),
+  );
+  await waitFor(() =>
+    expect(steps.queryByRole("textbox", { name: "Add step" })).toBeNull(),
+  );
+  const addFirst = steps.getByRole("button", { name: "Add step" });
+  fireEvent.click(addFirst);
+  const firstInput = steps.getByRole("textbox", { name: "Add step" });
+  expect(document.activeElement).toBe(firstInput);
+  fireEvent.change(firstInput, { target: { value: "Discard this step" } });
+  fireEvent.keyDown(firstInput, { key: "Escape" });
+  await waitFor(() =>
+    expect(steps.queryByRole("textbox", { name: "Add step" })).toBeNull(),
+  );
+  expect(document.activeElement).toBe(addFirst);
+
+  fireEvent.click(addFirst);
+  const newInput = steps.getByRole("textbox", { name: "Add step" });
+  fireEvent.change(newInput, { target: { value: "  Pack the labels  " } });
+  fireEvent.blur(newInput, {
+    relatedTarget: steps.getByRole("button", { name: "Add step" }),
+  });
+  expect(addFirst.getAttribute("aria-expanded")).toBe("true");
+  expect(
+    requests.mock.calls.filter(([path]) => path === "/api/tasks/print/steps"),
+  ).toHaveLength(1);
+  fireEvent.blur(newInput, {
+    relatedTarget: screen.getByRole("button", { name: "Due date" }),
+  });
+  await steps.findByRole("checkbox", { name: "Pack the labels" });
+  expect(
+    requests.mock.calls
+      .filter(([path]) => path === "/api/tasks/print/steps")
+      .map(([, init]) => init?.body),
+  ).toEqual([
+    JSON.stringify({ title: "Print the guide" }),
+    JSON.stringify({ title: "Pack the labels" }),
+  ]);
 });
