@@ -50,6 +50,9 @@ export default memo(function TaskListRow({
       sx={{
         bgcolor: selected ? "action.selected" : undefined,
         overflow: "hidden",
+        "@media (hover: hover)": {
+          "&:hover": { bgcolor: selected ? undefined : "action.hover" },
+        },
         "@media (pointer: coarse)": {
           userSelect: "none",
           WebkitTouchCallout: "none",
@@ -101,7 +104,7 @@ export default memo(function TaskListRow({
           gap: { xs: 0, sm: 1 },
           pl: 0,
           pr: { xs: 1.5, sm: 2.5 },
-          [`&.${listItemButtonClasses.focusVisible}`]: {
+          [`&:hover, &.${listItemButtonClasses.focusVisible}`]: {
             bgcolor: "transparent",
           },
         }}
