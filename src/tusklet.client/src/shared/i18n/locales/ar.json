@@ -128,6 +128,14 @@
     "taskTitle": "العنوان",
     "note": "ملاحظة",
     "dueDate": "تاريخ الاستحقاق",
+    "quickActions": {
+      "title": "إجراءات المهمة",
+      "complete": "إكمال",
+      "reopen": "إعادة فتح",
+      "markImportant": "تحديد كمهمة مهمة",
+      "unmarkImportant": "إزالة الأهمية",
+      "nextWeek": "الأسبوع المقبل"
+    },
     "dueDateShortcuts": {
       "today": "اليوم",
       "tomorrow": "غدًا",

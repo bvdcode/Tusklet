@@ -120,6 +120,14 @@
     "taskTitle": "عنوان",
     "note": "نوٹ",
     "dueDate": "آخری تاریخ",
+    "quickActions": {
+      "title": "کام کے اقدامات",
+      "complete": "مکمل کریں",
+      "reopen": "دوبارہ کھولیں",
+      "markImportant": "اہم نشان لگائیں",
+      "unmarkImportant": "اہم نشان ہٹائیں",
+      "nextWeek": "اگلے ہفتے"
+    },
     "dueDateShortcuts": {
       "today": "آج",
       "tomorrow": "کل",

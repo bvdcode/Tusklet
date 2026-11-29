@@ -120,6 +120,14 @@
     "taskTitle": "शीर्षक",
     "note": "नोट",
     "dueDate": "समय-सीमा",
+    "quickActions": {
+      "title": "कार्य की कार्रवाइयाँ",
+      "complete": "पूरा करें",
+      "reopen": "फिर खोलें",
+      "markImportant": "महत्वपूर्ण करें",
+      "unmarkImportant": "महत्व हटाएँ",
+      "nextWeek": "अगले हफ़्ते"
+    },
     "dueDateShortcuts": {
       "today": "आज",
       "tomorrow": "कल",

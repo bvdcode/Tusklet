@@ -127,7 +127,13 @@ test("uses workspace shortcuts, skips group headings and requires confirmation f
   ).toBe(false);
   expect(screen.getByRole("complementary", { name: "Book room" })).toBeTruthy();
 
-  fireEvent.keyDown(scroller, remove);
+  const closedTask = screen.getByRole("button", { name: "Book room" });
+  expect(
+    fireEvent.contextMenu(closedTask, { clientX: 100, clientY: 100 }),
+  ).toBe(false);
+  const menu = await screen.findByRole("menu", { name: "Task actions" });
+  expect(within(menu).getByRole("menuitem", { name: "Reopen" })).toBeTruthy();
+  fireEvent.click(within(menu).getByRole("menuitem", { name: "Delete" }));
   const reopened = await screen.findByRole("dialog", { name: "Delete task?" });
   fireEvent.keyDown(reopened, { key: "Enter" });
   await waitFor(() =>

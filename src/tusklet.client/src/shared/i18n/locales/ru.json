@@ -124,6 +124,14 @@
     "taskTitle": "Заголовок",
     "note": "Заметка",
     "dueDate": "Срок",
+    "quickActions": {
+      "title": "Действия с задачей",
+      "complete": "Завершить",
+      "reopen": "Вернуть в работу",
+      "markImportant": "Отметить важной",
+      "unmarkImportant": "Снять отметку",
+      "nextWeek": "На неделю вперёд"
+    },
     "dueDateShortcuts": {
       "today": "Сегодня",
       "tomorrow": "Завтра",

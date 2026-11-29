@@ -120,6 +120,14 @@
     "taskTitle": "Title",
     "note": "Note",
     "dueDate": "Due date",
+    "quickActions": {
+      "title": "Task actions",
+      "complete": "Complete",
+      "reopen": "Reopen",
+      "markImportant": "Mark important",
+      "unmarkImportant": "Unmark important",
+      "nextWeek": "Next week"
+    },
     "dueDateShortcuts": {
       "today": "Today",
       "tomorrow": "Tomorrow",

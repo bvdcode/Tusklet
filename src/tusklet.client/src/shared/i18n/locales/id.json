@@ -120,6 +120,14 @@
     "taskTitle": "Judul",
     "note": "Catatan",
     "dueDate": "Tenggat",
+    "quickActions": {
+      "title": "Tindakan tugas",
+      "complete": "Selesaikan",
+      "reopen": "Buka kembali",
+      "markImportant": "Tandai penting",
+      "unmarkImportant": "Hapus tanda penting",
+      "nextWeek": "Minggu depan"
+    },
     "dueDateShortcuts": {
       "today": "Hari ini",
       "tomorrow": "Besok",

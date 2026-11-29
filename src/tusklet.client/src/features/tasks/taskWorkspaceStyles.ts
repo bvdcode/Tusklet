@@ -45,7 +45,6 @@ export const taskListColumn = {
   gridRow: 1,
   minWidth: 0,
   minHeight: 0,
-  position: "relative",
 } as const;
 
 export const taskListNotice = {
@@ -83,6 +82,9 @@ export function taskListFrame(theme: Theme) {
       "--os-handle-bg": `color-mix(in srgb, ${text.secondary} 75%, ${background.paper})`,
       "--os-handle-bg-hover": text.secondary,
       "--os-handle-bg-active": text.secondary,
+      [`${theme.breakpoints.up("md")} and (pointer: fine)`]: {
+        "--os-size": theme.spacing(1.5),
+      },
     },
   } satisfies SxProps<Theme>;
 }

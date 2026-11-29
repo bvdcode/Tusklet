@@ -120,6 +120,14 @@
     "taskTitle": "标题",
     "note": "备注",
     "dueDate": "截止日期",
+    "quickActions": {
+      "title": "任务操作",
+      "complete": "完成",
+      "reopen": "重新打开",
+      "markImportant": "标记为重要",
+      "unmarkImportant": "取消重要标记",
+      "nextWeek": "下周"
+    },
     "dueDateShortcuts": {
       "today": "今天",
       "tomorrow": "明天",
