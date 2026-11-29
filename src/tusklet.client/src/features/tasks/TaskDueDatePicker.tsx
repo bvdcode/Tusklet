@@ -5,7 +5,10 @@ import {
   DialogActions,
   DialogContent,
   DialogTitle,
+  Popover,
   Stack,
+  useMediaQuery,
+  useTheme,
 } from "@mui/material";
 import { AdapterDayjs } from "@mui/x-date-pickers/AdapterDayjs";
 import { DateCalendar } from "@mui/x-date-pickers/DateCalendar";
@@ -26,13 +29,22 @@ import { useTranslation } from "react-i18next";
 import DueDateShortcutButtons from "./DueDateShortcutButtons";
 import { getShortcutDate } from "./taskDueDate";
 
-export default function TaskDueDateDialog({
+const pickerPaper = {
+  width: 320,
+  backgroundImage: "none",
+};
+
+export default function TaskDueDatePicker({
+  id,
+  anchor,
   value,
   saving,
   failed,
   onSave,
   onClose,
 }: {
+  id: string;
+  anchor: HTMLElement;
   value: string | null;
   saving: boolean;
   failed: boolean;
@@ -40,29 +52,17 @@ export default function TaskDueDateDialog({
   onClose: () => void;
 }) {
   const { t, i18n } = useTranslation();
+  const theme = useTheme();
+  const phone = useMediaQuery(theme.breakpoints.down("sm"));
+  const edge = theme.direction === "rtl" ? "left" : "right";
   const title = useId();
   const language =
     i18n.resolvedLanguage === "zh-Hans" ? "zh-cn" : i18n.resolvedLanguage;
 
-  return (
-    <Dialog
-      open
-      onClose={saving ? undefined : onClose}
-      aria-labelledby={title}
-      fullWidth
-      maxWidth="xs"
-      slotProps={{
-        paper: {
-          sx: {
-            backgroundImage: "none",
-            mx: { xs: 1, sm: 4 },
-            width: { xs: "calc(100% - 16px)", sm: "100%" },
-          },
-        },
-      }}
-    >
-      <DialogTitle id={title}>{t("tasks.dueDate")}</DialogTitle>
-      <DialogContent sx={{ px: { xs: 1.5, sm: 3 } }}>
+  const close = saving ? undefined : onClose;
+  const picker = (
+    <>
+      <DialogContent sx={{ px: { xs: 1.5, sm: 2 }, py: 1.5 }}>
         <Stack spacing={1} useFlexGap>
           {failed && <Alert severity="error">{t("tasks.updateError")}</Alert>}
           <LocalizationProvider
@@ -92,7 +92,12 @@ export default function TaskDueDateDialog({
                   onSave(date.format("YYYY-MM-DD"));
                 }
               }}
-              sx={{ maxWidth: "100%" }}
+              slotProps={{ calendarHeader: { sx: { px: 0, mt: 0 } } }}
+              sx={{
+                width: "100%",
+                height: "auto",
+                "& .MuiYearCalendar-root": { maxWidth: "100%" },
+              }}
             />
           </LocalizationProvider>
           <DueDateShortcutButtons
@@ -101,18 +106,73 @@ export default function TaskDueDateDialog({
           />
         </Stack>
       </DialogContent>
-      <DialogActions
-        sx={{ justifyContent: value ? "space-between" : undefined }}
+      {(value || phone) && (
+        <DialogActions
+          sx={{
+            px: { xs: 1.5, sm: 2 },
+            pt: 0,
+            justifyContent: value ? "space-between" : undefined,
+          }}
+        >
+          {value && (
+            <Button size="small" disabled={saving} onClick={() => onSave(null)}>
+              {t("tasks.clearDueDate")}
+            </Button>
+          )}
+          {phone && (
+            <Button size="small" disabled={saving} onClick={onClose}>
+              {t("common.cancel")}
+            </Button>
+          )}
+        </DialogActions>
+      )}
+    </>
+  );
+
+  if (phone) {
+    return (
+      <Dialog
+        open
+        onClose={close}
+        aria-labelledby={title}
+        maxWidth={false}
+        slotProps={{
+          paper: {
+            id,
+            sx: {
+              ...pickerPaper,
+              mx: 1,
+              maxWidth: `calc(100% - ${theme.spacing(2)})`,
+            },
+          },
+        }}
       >
-        {value && (
-          <Button disabled={saving} onClick={() => onSave(null)}>
-            {t("tasks.clearDueDate")}
-          </Button>
-        )}
-        <Button disabled={saving} onClick={onClose}>
-          {t("common.cancel")}
-        </Button>
-      </DialogActions>
-    </Dialog>
+        <DialogTitle id={title} sx={{ px: 1.5, pt: 1.5, pb: 0 }}>
+          {t("tasks.dueDate")}
+        </DialogTitle>
+        {picker}
+      </Dialog>
+    );
+  }
+
+  return (
+    <Popover
+      open
+      anchorEl={anchor}
+      onClose={close}
+      disableScrollLock
+      anchorOrigin={{ vertical: "bottom", horizontal: edge }}
+      transformOrigin={{ vertical: "top", horizontal: edge }}
+      slotProps={{
+        paper: {
+          id,
+          role: "dialog",
+          "aria-label": t("tasks.dueDate"),
+          sx: pickerPaper,
+        },
+      }}
+    >
+      {picker}
+    </Popover>
   );
 }

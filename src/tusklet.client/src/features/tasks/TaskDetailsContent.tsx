@@ -20,7 +20,7 @@ import { useId, useState } from "react";
 import { useTranslation } from "react-i18next";
 import TaskChecklist from "./TaskChecklist";
 import TaskDetailsHeader from "./TaskDetailsHeader";
-import TaskDueDateDialog from "./TaskDueDateDialog";
+import TaskDueDatePicker from "./TaskDueDatePicker";
 import TaskMetadata from "./TaskMetadata";
 import TaskStatus from "./TaskStatus";
 import TaskTextEditor from "./TaskTextEditor";
@@ -56,20 +56,21 @@ export default function TaskDetailsContent({
   const edge = useTheme().direction === "rtl" ? "left" : "right";
   const menuId = useId();
   const listButtonId = useId();
-  const [editingDueDate, setEditingDueDate] = useState(false);
+  const dueDatePickerId = useId();
+  const [dueDateAnchor, setDueDateAnchor] = useState<HTMLElement | null>(null);
   const [listAnchor, setListAnchor] = useState<HTMLElement | null>(null);
   const edit = useMutation({
     mutationFn: (input: UpdateTaskInput) => onUpdate(task.id, input),
-    onSuccess: () => setEditingDueDate(false),
+    onSuccess: () => setDueDateAnchor(null),
   });
   const date = new Intl.DateTimeFormat(i18n.resolvedLanguage, {
     dateStyle: "medium",
     timeZone: "UTC",
   });
 
-  function editDueDate(open: boolean) {
+  function editDueDate(anchor: HTMLElement | null) {
     edit.reset();
-    setEditingDueDate(open);
+    setDueDateAnchor(anchor);
   }
 
   function toggleImportance() {
@@ -96,7 +97,7 @@ export default function TaskDetailsContent({
           scrollbarWidth: "thin",
         }}
       >
-        {edit.isError && !editingDueDate && (
+        {edit.isError && !dueDateAnchor && (
           <Alert severity="error" onClose={() => edit.reset()} sx={{ mb: 1 }}>
             {t("tasks.updateError")}
           </Alert>
@@ -158,7 +159,10 @@ export default function TaskDetailsContent({
           <ListItem disablePadding>
             <ListItemButton
               disabled={edit.isPending}
-              onClick={() => editDueDate(true)}
+              aria-haspopup="dialog"
+              aria-expanded={dueDateAnchor !== null}
+              aria-controls={dueDateAnchor ? dueDatePickerId : undefined}
+              onClick={(event) => editDueDate(event.currentTarget)}
             >
               <ListItemText
                 primary={t("tasks.dueDate")}
@@ -242,13 +246,15 @@ export default function TaskDetailsContent({
           </MenuItem>
         ))}
       </Menu>
-      {editingDueDate && (
-        <TaskDueDateDialog
+      {dueDateAnchor && (
+        <TaskDueDatePicker
+          id={dueDatePickerId}
+          anchor={dueDateAnchor}
           value={task.dueDate}
           saving={edit.isPending}
           failed={edit.isError}
           onSave={(dueDate) => edit.mutate({ dueDate })}
-          onClose={() => editDueDate(false)}
+          onClose={() => editDueDate(null)}
         />
       )}
     </>
