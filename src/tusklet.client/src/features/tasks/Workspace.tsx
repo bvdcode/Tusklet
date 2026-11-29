@@ -28,8 +28,9 @@ import {
 } from "./tasksApi";
 import {
   taskListColumn,
+  taskListFrame,
   taskListNotice,
-  taskListScrollSurface,
+  taskListViewport,
   taskWorkspaceHeading,
   taskWorkspaceLayout,
 } from "./taskWorkspaceStyles";
@@ -80,6 +81,7 @@ export default function Workspace(account: AccountPage) {
     lists.isPending,
   );
   const loadFailed = lists.isError || retryItems !== undefined;
+  const hasEntries = entries.length > 0;
   const currentTask = rows.find((task) => task.id === taskId);
   const detailsOpen = currentTask !== undefined;
 
@@ -229,7 +231,7 @@ export default function Workspace(account: AccountPage) {
               {t("tasks.loadError")}
             </Alert>
           )}
-          {!loading && !loadFailed && entries.length === 0 && (
+          {!loading && !loadFailed && !hasEntries && (
             <Typography color="text.secondary" sx={taskListNotice}>
               {t(
                 searchOpen && search.trim()
@@ -243,29 +245,29 @@ export default function Workspace(account: AccountPage) {
               {t("tasks.updateError")}
             </Alert>
           )}
-          <Paper
-            ref={setScroller}
-            data-overlayscrollbars-initialize=""
-            variant="outlined"
-            hidden={entries.length === 0}
-            role="region"
-            aria-labelledby={titleId}
-            aria-keyshortcuts="ArrowUp ArrowDown Delete"
-            tabIndex={0}
-            sx={taskListScrollSurface}
-          >
-            {scroller && entries.length > 0 && (
-              <TaskVirtualList
-                entries={entries}
-                listRef={listRef}
-                scroller={scroller}
-                showListName={!active && grouping !== "list"}
-                changing={completion.isPending}
-                selectedTaskId={taskId}
-                onTaskSelect={toggleDetails}
-                onCompletionChange={completion.changeCompletion}
-              />
-            )}
+          <Paper variant="outlined" hidden={!hasEntries} sx={taskListFrame}>
+            <Box
+              ref={setScroller}
+              data-overlayscrollbars-initialize=""
+              role="region"
+              aria-labelledby={titleId}
+              aria-keyshortcuts="ArrowUp ArrowDown Delete"
+              tabIndex={0}
+              sx={taskListViewport}
+            >
+              {scroller && hasEntries && (
+                <TaskVirtualList
+                  entries={entries}
+                  listRef={listRef}
+                  scroller={scroller}
+                  showListName={!active && grouping !== "list"}
+                  changing={completion.isPending}
+                  selectedTaskId={taskId}
+                  onTaskSelect={toggleDetails}
+                  onCompletionChange={completion.changeCompletion}
+                />
+              )}
+            </Box>
           </Paper>
           <ScrollToTopButton scroller={scroller} focusTarget={titleRef} />
         </Stack>

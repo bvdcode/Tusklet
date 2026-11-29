@@ -94,7 +94,11 @@ export default memo(function TaskVirtualList({
 
   useLayoutEffect(() => {
     const scrollbar = OverlayScrollbars(
-      { target: scroller, elements: { viewport: scroller } },
+      {
+        target: scroller,
+        elements: { viewport: scroller },
+        scrollbars: { slot: scroller.parentElement },
+      },
       { overflow: { x: "hidden" }, scrollbars: { theme: "os-theme-tusklet" } },
     );
     return () => scrollbar.destroy();

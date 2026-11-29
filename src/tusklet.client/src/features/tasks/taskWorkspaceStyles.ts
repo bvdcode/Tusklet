@@ -53,13 +53,23 @@ export const taskListNotice = {
   mt: { xs: pagePadding.xs, sm: 0 },
 } as const;
 
-export function taskListScrollSurface(theme: Theme) {
+export const taskListViewport = {
+  flex: "1 1 auto",
+  minHeight: 0,
+  overflowY: "auto",
+  overscrollBehaviorY: "contain",
+} as const;
+
+export function taskListFrame(theme: Theme) {
   const { text, background } = (theme.vars ?? theme).palette;
 
   return {
+    position: "relative",
+    display: "flex",
+    flexDirection: "column",
     minHeight: 0,
-    overflowY: "auto",
-    overscrollBehaviorY: "contain",
+    overflow: "hidden",
+    "&[hidden]": { display: "none" },
     [theme.breakpoints.down("sm")]: {
       flex: 1,
       border: 0,
