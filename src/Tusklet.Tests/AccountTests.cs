@@ -4,6 +4,7 @@
 using Microsoft.AspNetCore.Mvc.Testing;
 using Microsoft.AspNetCore.TestHost;
 using Microsoft.AspNetCore.WebUtilities;
+using Microsoft.Net.Http.Headers;
 using System.Security.Cryptography;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
@@ -20,6 +21,7 @@ namespace Tusklet.Tests
     {
         private const string Password = "local-test-passphrase";
         private const string Callback = "https://tusklet.test/api/auth/openid/callback";
+        private const string SessionCookieName = "__Host-Tusklet.Session";
 
         [Test]
         public async Task OnlyOneRequestCanCreateAnAdministrator()
@@ -111,6 +113,7 @@ namespace Tusklet.Tests
             using HttpResponseMessage loginResult = await replacementBrowser.GetAsync(
                 provider.Authorize(login.Headers.Location!, Callback, pictureUrl: updatedPicture));
             Assert.That(loginResult.Headers.Location?.OriginalString, Is.EqualTo("/"));
+            Assert.That(SessionCookie(loginResult).Expires, Is.GreaterThan(DateTimeOffset.UtcNow));
             JsonElement signedIn = await SessionAsync(replacementBrowser);
             Assert.That(signedIn.GetProperty("user").GetProperty("username").GetString(), Is.EqualTo("admin"));
             Assert.That(signedIn.GetProperty("user").GetProperty("preferences").GetProperty("timeZone").GetString(), Is.EqualTo("Asia/Tokyo"));
@@ -121,8 +124,15 @@ namespace Tusklet.Tests
             using HttpResponseMessage passwordLogin = await SendAsync(replacementBrowser, await SessionAsync(replacementBrowser),
                 HttpMethod.Post, "/api/auth/login", new { username = "ADMIN", password = Password });
             Assert.That(passwordLogin.StatusCode, Is.EqualTo(HttpStatusCode.NoContent));
+            SetCookieHeaderValue persistedSession = SessionCookie(passwordLogin);
+            Assert.That(persistedSession.Expires, Is.GreaterThan(DateTimeOffset.UtcNow));
             JsonElement localSession = await SessionAsync(replacementBrowser);
             Assert.That(localSession.GetProperty("user").GetProperty("pictureUrl").GetString(), Is.EqualTo(updatedPicture));
+
+            using HttpClient reopenedBrowser = factory.CreateBrowser();
+            reopenedBrowser.DefaultRequestHeaders.Add("Cookie", $"{persistedSession.Name}={persistedSession.Value}");
+            JsonElement reopenedSession = await SessionAsync(reopenedBrowser);
+            Assert.That(reopenedSession.GetProperty("user").GetProperty("username").GetString(), Is.EqualTo("admin"));
 
             using HttpResponseMessage unlink = await SendAsync(
                 replacementBrowser, localSession, HttpMethod.Delete, "/api/auth/openid/link");
@@ -262,6 +272,12 @@ namespace Tusklet.Tests
             TuskletDbContext db = scope.ServiceProvider.GetRequiredService<TuskletDbContext>();
             Assert.That(await db.PushSubscriptions.CountAsync(), Is.EqualTo(2));
             Assert.That(await db.PushSigningKeys.CountAsync(), Is.EqualTo(1));
+        }
+
+        private static SetCookieHeaderValue SessionCookie(HttpResponseMessage response)
+        {
+            return response.Headers.GetValues("Set-Cookie").Select(value => SetCookieHeaderValue.Parse(value))
+                .Single(cookie => cookie.Name == SessionCookieName);
         }
 
         private static Task<JsonElement> SessionAsync(HttpClient browser)

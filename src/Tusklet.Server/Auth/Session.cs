@@ -49,7 +49,7 @@ namespace Tusklet.Server.Auth
                     PushDeviceCookie.Clear(http);
                 }
             }
-            await http.SignInAsync(Scheme, principal);
+            await http.SignInAsync(Scheme, principal, new AuthenticationProperties { IsPersistent = true });
             SignInNotifications.AfterResponse(http, user);
         }
     }
