@@ -19,7 +19,7 @@ namespace Tusklet.Server.Data.Migrations
         // If you encounter a merge conflict in the line below, it means you need to
         // discard one of the migration branches and recreate its migrations on top of
         // the other branch. See https://aka.ms/efcore-docs-migrations-conflicts for more info.
-        public override string LastMigrationId => "20261130073432_AddAccountActivityAndReminderDigests";
+        public override string LastMigrationId => "20261130082119_AddTaskArchive";
 
         protected override void BuildModel(ModelBuilder modelBuilder)
         {
@@ -347,6 +347,10 @@ namespace Tusklet.Server.Data.Migrations
                         .ValueGeneratedOnAdd()
                         .HasColumnType("uuid")
                         .HasColumnName("id");
+
+                    b.Property<DateTime?>("ArchivedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("archived_at");
 
                     b.Property<DateTime?>("CompletedAt")
                         .HasColumnType("timestamp with time zone")

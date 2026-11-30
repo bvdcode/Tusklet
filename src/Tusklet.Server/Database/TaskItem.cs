@@ -63,6 +63,9 @@ namespace Tusklet.Server.Database
         [Column("completed_at")]
         public DateTime? CompletedAt { get; set; }
 
+        [Column("archived_at")]
+        public DateTime? ArchivedAt { get; set; }
+
         [Column("position")]
         public int Position { get; set; }
 

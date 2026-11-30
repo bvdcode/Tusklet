@@ -51,6 +51,10 @@ namespace Tusklet.Server.Handlers.Tasks
             {
                 task.Priority = important ? TaskPriority.High : TaskPriority.Normal;
             }
+            if (input.IsArchived is bool archived && archived != task.ArchivedAt.HasValue)
+            {
+                task.ArchivedAt = archived ? DateTime.UtcNow : null;
+            }
             if (input.Reminder is TaskReminderInput reminder)
             {
                 task.ReminderEnabled = reminder.At.HasValue;

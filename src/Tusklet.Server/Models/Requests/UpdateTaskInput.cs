@@ -36,6 +36,7 @@ namespace Tusklet.Server.Models.Requests
 
         public Guid? ListId { get; init; }
         public bool? IsImportant { get; init; }
+        public bool? IsArchived { get; init; }
         public TaskReminderInput? Reminder { get; init; }
         internal bool HasNote { get; private set; }
         internal bool HasDueDate { get; private set; }

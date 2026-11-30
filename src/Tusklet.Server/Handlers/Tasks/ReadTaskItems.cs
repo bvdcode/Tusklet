@@ -8,13 +8,14 @@ using Tusklet.Server.Models.Dto;
 
 namespace Tusklet.Server.Handlers.Tasks
 {
-    internal record ReadTaskItems(Guid OwnerId, Guid? ListId) : IRequest<List<TaskItemSummaryDto>>;
+    internal record ReadTaskItems(Guid OwnerId, Guid? ListId, bool Archived) : IRequest<List<TaskItemSummaryDto>>;
 
     internal class ReadTaskItemsHandler(TuskletDbContext db) : IRequestHandler<ReadTaskItems, List<TaskItemSummaryDto>>
     {
         public Task<List<TaskItemSummaryDto>> Handle(ReadTaskItems request, CancellationToken ct)
         {
-            IQueryable<TaskItem> tasks = db.TaskItems.Where(task => task.TaskList.OwnerId == request.OwnerId);
+            IQueryable<TaskItem> tasks = db.TaskItems.Where(task => task.TaskList.OwnerId == request.OwnerId
+                && (task.ArchivedAt != null) == request.Archived);
             if (request.ListId is Guid listId)
             {
                 tasks = tasks.Where(task => task.TaskListId == listId);
@@ -29,6 +30,7 @@ namespace Tusklet.Server.Handlers.Tasks
                     Title = task.Title,
                     Note = task.Note,
                     DueDate = task.DueDate,
+                    ArchivedAt = task.ArchivedAt,
                     Progress = task.Progress,
                     StartsAt = task.StartsAt,
                     StartTimeZone = task.StartTimeZone,
