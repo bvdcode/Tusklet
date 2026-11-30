@@ -99,6 +99,21 @@ export default function TaskDetailsContent({
           minHeight: 0,
           overflowY: "auto",
           scrollbarWidth: "thin",
+          "& .MuiListItemText-root": {
+            my: 0.75,
+            display: "flex",
+            justifyContent: "space-between",
+            alignItems: "center",
+            gap: 1,
+            overflowWrap: "anywhere",
+          },
+          "& .MuiListItemText-primary": { maxWidth: "45%", flexShrink: 0 },
+          "& .MuiListItemText-secondary": {
+            display: "flex",
+            alignItems: "center",
+            minWidth: 0,
+            textAlign: "end",
+          },
         }}
       >
         <TaskChecklist
@@ -107,21 +122,7 @@ export default function TaskDetailsContent({
           ownerId={ownerId}
           requestToken={requestToken}
         />
-        <List
-          disablePadding
-          dense
-          sx={{
-            "& .MuiListItemText-root": {
-              display: "flex",
-              justifyContent: "space-between",
-              alignItems: "center",
-              gap: 1,
-              overflowWrap: "anywhere",
-            },
-            "& .MuiListItemText-primary": { maxWidth: "45%", flexShrink: 0 },
-            "& .MuiListItemText-secondary": { minWidth: 0, textAlign: "end" },
-          }}
-        >
+        <List disablePadding dense>
           <TaskStatus
             task={task}
             pending={completionPending}

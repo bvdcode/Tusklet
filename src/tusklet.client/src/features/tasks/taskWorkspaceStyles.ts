@@ -10,19 +10,12 @@ export const taskWorkspaceHeading = {
 } as const;
 
 export const taskStepToggle = (theme: Theme) => ({
-  "& > svg": { transition: theme.transitions.create("transform") },
-  '&[aria-expanded="true"] > svg': { transform: "rotate(45deg)" },
+  "& svg": { transition: theme.transitions.create("transform") },
+  '&[aria-expanded="true"] svg': { transform: "rotate(45deg)" },
   "@media (prefers-reduced-motion: reduce)": {
-    "& > svg": { transition: "none" },
+    "& svg": { transition: "none" },
   },
 });
-
-export const taskChecklistHeader = {
-  px: 2,
-  mb: 1,
-  alignItems: "baseline",
-  justifyContent: "space-between",
-} as const;
 
 export const taskStepTitle = (completed: boolean) => ({
   p: 0,
