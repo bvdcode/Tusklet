@@ -1,11 +1,8 @@
-import { Alert, Box, Button, Container, Stack } from "@mui/material";
+import { Box, Container, Stack } from "@mui/material";
 import type { ReactNode } from "react";
-import { useTranslation } from "react-i18next";
-import { apiErrorMessage } from "../../shared/apiErrorMessage";
 import { pageMaxWidth, pagePadding } from "../../shared/pageLayout";
 import AccountHeader from "./AccountHeader";
 import type { SessionStatus, SessionUser } from "./accountsApi";
-import { useUserPreferences } from "./userPreferences";
 
 export type AccountPage = {
   session: SessionStatus;
@@ -29,9 +26,6 @@ export default function AccountPageLayout({
   expanded?: boolean;
   children: ReactNode;
 }) {
-  const { t } = useTranslation();
-  const { saveError, retry } = useUserPreferences();
-
   return (
     <Stack sx={{ position: "fixed", inset: 0 }}>
       <AccountHeader
@@ -53,7 +47,7 @@ export default function AccountPageLayout({
           overflow: "hidden",
         }}
       >
-        {(notice || saveError) && (
+        {notice && (
           <Box
             sx={
               expanded
@@ -65,20 +59,6 @@ export default function AccountPageLayout({
             }
           >
             {notice}
-            {saveError && (
-              <Alert
-                severity="error"
-                sx={{ mb: 2 }}
-                action={
-                  <Button color="inherit" onClick={retry}>
-                    {t("common.retry")}
-                  </Button>
-                }
-              >
-                {t("profile.preferencesSaveError")}{" "}
-                {apiErrorMessage(saveError, t)}
-              </Alert>
-            )}
           </Box>
         )}
         {children}

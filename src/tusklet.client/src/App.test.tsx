@@ -101,6 +101,37 @@ test("can retry loading the sign-in screen", async () => {
   ).toBeTruthy();
 });
 
+test("reports a rejected preference change without a page alert", async () => {
+  const fetchPreference = vi.fn((url: string) => {
+    if (url === "/api/auth/preferences/dueTodayReminders") {
+      return Promise.resolve(new Response(null, { status: 400 }));
+    }
+    return Promise.resolve(
+      Response.json({
+        requestToken: "test-csrf",
+        user: {
+          id: "admin-id",
+          username: "admin",
+          preferences: { dueTodayReminders: "off" },
+        },
+      }),
+    );
+  });
+  vi.stubGlobal("fetch", fetchPreference);
+
+  renderApp("/profile");
+  const setting = await screen.findByRole("switch", { name: "Due today" });
+  expect(setting).toHaveProperty("checked", false);
+  fireEvent.click(setting);
+  expect(setting).toHaveProperty("checked", true);
+
+  const notification = await screen.findByText(
+    /Could not save your preferences.*HTTP 400/,
+  );
+  expect(screen.getByRole("main").contains(notification)).toBe(false);
+  await waitFor(() => expect(setting).toHaveProperty("checked", false));
+});
+
 test("keeps the login layout hidden until the session is known", () => {
   vi.stubGlobal(
     "fetch",
