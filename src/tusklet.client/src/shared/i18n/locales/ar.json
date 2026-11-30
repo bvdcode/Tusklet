@@ -152,6 +152,7 @@
     "create": "مهمة جديدة",
     "taskTitle": "العنوان",
     "note": "ملاحظة",
+    "notePlaceholder": "أضف ملاحظة…",
     "dueDate": "تاريخ الاستحقاق",
     "quickActions": {
       "title": "إجراءات المهمة",

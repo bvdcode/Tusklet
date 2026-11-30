@@ -102,6 +102,7 @@ export default function TaskTextEditor({
       multiline
       autoFocus={linkedNote}
       value={draft ?? value}
+      placeholder={isTitle ? undefined : t("tasks.notePlaceholder")}
       readOnly={save.isPending}
       slotProps={{
         input: {
@@ -125,6 +126,10 @@ export default function TaskTextEditor({
         minWidth: 0,
         typography: isTitle ? "h6" : "body2",
         "& .MuiInputBase-input": { overflowWrap: "anywhere" },
+        "& .MuiInputBase-input::placeholder": {
+          color: "text.secondary",
+          opacity: 1,
+        },
       }}
     />
   );

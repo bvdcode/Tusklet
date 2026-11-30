@@ -144,6 +144,7 @@
     "create": "New task",
     "taskTitle": "Title",
     "note": "Note",
+    "notePlaceholder": "Add a note…",
     "dueDate": "Due date",
     "quickActions": {
       "title": "Task actions",

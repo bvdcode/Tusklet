@@ -148,6 +148,7 @@
     "create": "Новая задача",
     "taskTitle": "Заголовок",
     "note": "Заметка",
+    "notePlaceholder": "Добавить заметку…",
     "dueDate": "Срок",
     "quickActions": {
       "title": "Действия с задачей",

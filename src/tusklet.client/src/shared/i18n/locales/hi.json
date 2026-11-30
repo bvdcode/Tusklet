@@ -144,6 +144,7 @@
     "create": "नया कार्य",
     "taskTitle": "शीर्षक",
     "note": "नोट",
+    "notePlaceholder": "नोट जोड़ें…",
     "dueDate": "समय-सीमा",
     "quickActions": {
       "title": "कार्य की कार्रवाइयाँ",

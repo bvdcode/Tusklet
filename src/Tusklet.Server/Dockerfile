@@ -18,7 +18,7 @@ RUN dotnet restore Tusklet.Server/Tusklet.Server.csproj
 COPY Tusklet.Server/ Tusklet.Server/
 COPY tusklet.client/ tusklet.client/
 ARG BUILD_VERSION=0.0.0-dev
-RUN dotnet publish Tusklet.Server/Tusklet.Server.csproj -c Release -o /app/publish --no-restore /p:UseAppHost=false /p:Version="$BUILD_VERSION"
+RUN VITE_APP_VERSION="$BUILD_VERSION" dotnet publish Tusklet.Server/Tusklet.Server.csproj -c Release -o /app/publish --no-restore /p:UseAppHost=false /p:Version="$BUILD_VERSION"
 
 FROM mcr.microsoft.com/dotnet/aspnet:11.0 AS final
 WORKDIR /app

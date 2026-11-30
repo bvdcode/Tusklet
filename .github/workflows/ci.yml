@@ -54,6 +54,7 @@ jobs:
           file: src/Tusklet.Server/Dockerfile
           load: true
           tags: tusklet:smoke
+          build-args: BUILD_VERSION=0.0.0-smoke
           cache-from: type=gha,scope=docker-${{ github.ref_name }}
       - name: Verify the application from the container
         shell: bash
@@ -80,7 +81,7 @@ jobs:
           done
           asset="$(sed -n 's/.*src="\([^"]*\.js\)".*/\1/p' <<< "$page")"
           test -n "$asset"
-          curl -fsS -o /dev/null "$base_url$asset"
+          curl -fsS "$base_url$asset" | grep -F '0.0.0-smoke' > /dev/null
           grep -Fq 'rel="manifest"' <<< "$page"
           manifest="$(curl -fsS "$base_url/manifest.webmanifest")"
           jq -e '.id == "/" and .scope == "/" and .start_url == "/" and .display == "standalone"' <<< "$manifest"

@@ -4,6 +4,7 @@ import { renderApp } from "./test/renderApp";
 
 afterEach(() => {
   cleanup();
+  vi.unstubAllEnvs();
   vi.unstubAllGlobals();
 });
 
@@ -65,6 +66,11 @@ test("creates the initial admin and shows the workspace", async () => {
       timeZone: Intl.DateTimeFormat().resolvedOptions().timeZone,
     }),
   });
+  fireEvent.click(screen.getByRole("button", { name: "Account menu" }));
+  const development = await screen.findByRole("menuitem", { name: "dev" });
+  expect(development.getAttribute("href")).toBe(
+    "https://github.com/bvdcode/Tusklet/releases",
+  );
 });
 
 test("can retry loading the sign-in screen", async () => {
@@ -143,6 +149,7 @@ test("locks both sign-in actions during an OpenID redirect and unlocks on return
 });
 
 test("opens profile and administration from the account menu", async () => {
+  vi.stubEnv("VITE_APP_VERSION", "0.1.40");
   const session = {
     setupRequired: false,
     openIdEnabled: true,
@@ -172,6 +179,10 @@ test("opens profile and administration from the account menu", async () => {
   const menu = await screen.findByRole("button", { name: "Account menu" });
   expect(screen.queryByRole("button", { name: "OpenID settings" })).toBeNull();
   fireEvent.click(menu);
+  const release = await screen.findByRole("menuitem", { name: "v0.1.40" });
+  expect(release.getAttribute("href")).toBe(
+    "https://github.com/bvdcode/Tusklet/releases/tag/v0.1.40",
+  );
   fireEvent.click(
     await screen.findByRole("menuitem", { name: "Profile settings" }),
   );

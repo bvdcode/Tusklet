@@ -13,6 +13,24 @@ import TaskTextEditor from "./TaskTextEditor";
 
 afterEach(cleanup);
 
+test("shows an editable placeholder in an empty note", async () => {
+  const save = vi.fn().mockResolvedValue(undefined);
+  render(
+    <QueryClientProvider client={new QueryClient()}>
+      <TaskTextEditor field="note" value="" onSave={(value) => save(value)} />
+    </QueryClientProvider>,
+  );
+
+  const note = screen.getByRole("textbox", { name: "Note" });
+  expect(screen.getByPlaceholderText("Add a note…")).toBe(note);
+  expect(note).toHaveProperty("value", "");
+  fireEvent.blur(note);
+  expect(save).not.toHaveBeenCalled();
+  fireEvent.change(note, { target: { value: "A first note" } });
+  fireEvent.blur(note);
+  await waitFor(() => expect(save).toHaveBeenCalledWith("A first note"));
+});
+
 test("opens links separately from editing and keeps the note editable in place", async () => {
   const url = "https://example.com/models/part(2)?view=detail#profileId-42";
   const initialNote = `Review the release notes.\n\nSee (${url}).`;
