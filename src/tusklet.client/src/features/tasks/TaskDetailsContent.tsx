@@ -59,9 +59,13 @@ export default function TaskDetailsContent({
   const dueDatePickerId = useId();
   const [dueDateAnchor, setDueDateAnchor] = useState<HTMLElement | null>(null);
   const [listAnchor, setListAnchor] = useState<HTMLElement | null>(null);
-  const edit = useMutation({
+  const move = useMutation({
     meta: { errorTitle: "tasks.updateError" },
-    mutationFn: (input: UpdateTaskInput) => onUpdate(task.id, input),
+    mutationFn: (listId: string) => onUpdate(task.id, { listId }),
+  });
+  const importance = useMutation({
+    meta: { errorTitle: "tasks.updateError" },
+    mutationFn: (isImportant: boolean) => onUpdate(task.id, { isImportant }),
   });
   const dueDate = useMutation({
     meta: { errorTitle: "tasks.dueDateError" },
@@ -75,11 +79,6 @@ export default function TaskDetailsContent({
 
   function editDueDate(anchor: HTMLElement | null) {
     setDueDateAnchor(anchor);
-  }
-
-  function toggleImportance() {
-    edit.reset();
-    edit.mutate({ isImportant: !task.isImportant });
   }
 
   return (
@@ -131,7 +130,7 @@ export default function TaskDetailsContent({
           <ListItem disablePadding>
             <ListItemButton
               id={listButtonId}
-              disabled={edit.isPending}
+              disabled={move.isPending}
               aria-haspopup="menu"
               aria-expanded={listAnchor !== null}
               aria-controls={listAnchor ? menuId : undefined}
@@ -158,7 +157,7 @@ export default function TaskDetailsContent({
           </ListItem>
           <ListItem disablePadding>
             <ListItemButton
-              disabled={edit.isPending}
+              disabled={dueDate.isPending}
               aria-haspopup="dialog"
               aria-expanded={dueDateAnchor !== null}
               aria-controls={dueDateAnchor ? dueDatePickerId : undefined}
@@ -198,9 +197,9 @@ export default function TaskDetailsContent({
           </ListItem>
           <ListItem disablePadding>
             <ListItemButton
-              disabled={edit.isPending}
+              disabled={importance.isPending}
               aria-pressed={task.isImportant}
-              onClick={toggleImportance}
+              onClick={() => importance.mutate(!task.isImportant)}
             >
               <ListItemText
                 primary={t("tasks.important")}
@@ -238,8 +237,7 @@ export default function TaskDetailsContent({
             onClick={() => {
               setListAnchor(null);
               if (list.id !== task.listId) {
-                edit.reset();
-                edit.mutate({ listId: list.id });
+                move.mutate(list.id);
               }
             }}
           >

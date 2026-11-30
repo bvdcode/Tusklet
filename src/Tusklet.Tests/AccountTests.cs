@@ -9,11 +9,13 @@ using System.Security.Cryptography;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
 using NUnit.Framework;
+using Quartz;
 using System.Net;
 using System.Net.Http.Json;
 using System.Text.Json;
 using Tusklet.Server;
 using Tusklet.Server.Database;
+using Tusklet.Server.Jobs;
 
 namespace Tusklet.Tests
 {
@@ -22,6 +24,103 @@ namespace Tusklet.Tests
         private const string Password = "local-test-passphrase";
         private const string Callback = "https://tusklet.test/api/auth/openid/callback";
         private const string SessionCookieName = "__Host-Tusklet.Session";
+
+        [Test]
+        public async Task SendsOneDailySummaryInTheProfileTimeZone()
+        {
+            await using TuskletFactory factory = new();
+            using TestPushService transport = new(topic: "reminder-digest", lifetime: 10800);
+            DateOnly day = DateOnly.FromDateTime(DateTime.UtcNow.AddDays(1));
+            TimeZoneInfo zone = TimeZoneInfo.FindSystemTimeZoneById("America/Los_Angeles");
+            DateTime localMorning = day.ToDateTime(new TimeOnly(9, 0));
+            FixedTimeProvider clock = new(TimeZoneInfo.ConvertTimeToUtc(localMorning, zone));
+            await using WebApplicationFactory<Program> app = factory.WithWebHostBuilder(builder => builder.ConfigureTestServices(services =>
+            {
+                services.AddSingleton<TimeProvider>(clock);
+                services.AddHttpClient("WebPushSender").ConfigurePrimaryHttpMessageHandler(() => transport);
+            }));
+            using HttpClient browser = factory.CreateBrowser(app);
+            using HttpResponseMessage setup = await SendAsync(browser, await SessionAsync(browser), HttpMethod.Post,
+                "/api/auth/setup", new { username = "admin", password = Password, timeZone = "America/Los_Angeles" });
+            Assert.That(setup.StatusCode, Is.EqualTo(HttpStatusCode.NoContent));
+            JsonElement session = await SessionAsync(browser);
+            using HttpResponseMessage preference = await SendAsync(browser, session, HttpMethod.Put, "/api/auth/preferences/dueTodayReminders",
+                new { value = "on" });
+            Assert.That(preference.StatusCode, Is.EqualTo(HttpStatusCode.NoContent));
+            using HttpResponseMessage create = await SendAsync(browser, session, HttpMethod.Post, "/api/tasks",
+                new { title = "Today's task", dueDate = day });
+            Assert.That(create.StatusCode, Is.EqualTo(HttpStatusCode.Created));
+
+            using ECDiffieHellman key = ECDiffieHellman.Create(ECCurve.NamedCurves.nistP256);
+            ECPoint point = key.ExportParameters(false).Q;
+            using HttpResponseMessage subscribe = await SendAsync(browser, session, HttpMethod.Put, "/api/push", new
+            {
+                endpoint = "https://fcm.googleapis.com/reminder-digest",
+                publicKey = WebEncoders.Base64UrlEncode([4, .. point.X!, .. point.Y!]),
+                authSecret = WebEncoders.Base64UrlEncode(RandomNumberGenerator.GetBytes(16)),
+            });
+            Assert.That(subscribe.StatusCode, Is.EqualTo(HttpStatusCode.NoContent));
+
+            await using AsyncServiceScope scope = app.Services.CreateAsyncScope();
+            TuskletDbContext db = scope.ServiceProvider.GetRequiredService<TuskletDbContext>();
+            using CancellationTokenSource timeout = new(TimeSpan.FromSeconds(15));
+            IScheduler scheduler = await app.Services.GetRequiredService<ISchedulerFactory>().GetScheduler(timeout.Token);
+            await transport.Responses.Writer.WriteAsync(HttpStatusCode.Created, timeout.Token);
+            await scheduler.TriggerJob(new JobKey(nameof(ReminderDigestJob)), timeout.Token);
+            Assert.That(await transport.Requests.Reader.ReadAsync(timeout.Token), Is.True);
+            while (!await db.ReminderDigests.AnyAsync(digest => digest.AcceptedAt != null, timeout.Token))
+            {
+                await Task.Delay(100, timeout.Token);
+            }
+            ReminderDigest sent = await db.ReminderDigests.SingleAsync(timeout.Token);
+            Assert.That(sent.Date, Is.EqualTo(day));
+            JobKey job = new(nameof(ReminderDigestJob));
+            Assert.That(await scheduler.CheckExists(job, timeout.Token), Is.True);
+            await scheduler.TriggerJob(job, timeout.Token);
+            Assert.That(await db.ReminderDigests.CountAsync(timeout.Token), Is.EqualTo(1));
+        }
+
+        [Test]
+        public async Task ChangesPasswordAndRetainsSignedOutSessionsInAccountHistory()
+        {
+            const string replacement = "replacement-test-passphrase";
+            await using TuskletFactory factory = new();
+            using HttpClient first = factory.CreateBrowser();
+            using HttpClient second = factory.CreateBrowser();
+            first.DefaultRequestHeaders.UserAgent.ParseAdd("Tusklet-Test/1.0");
+            using HttpResponseMessage anonymous = await first.GetAsync("/api/auth/activity");
+            Assert.That(anonymous.StatusCode, Is.EqualTo(HttpStatusCode.Unauthorized));
+            using HttpResponseMessage setup = await SendAsync(first, await SessionAsync(first), HttpMethod.Post,
+                "/api/auth/setup", new { username = "admin", password = Password });
+            Assert.That(setup.StatusCode, Is.EqualTo(HttpStatusCode.NoContent));
+
+            JsonElement session = await SessionAsync(first);
+            using HttpResponseMessage invalid = await SendAsync(first, session, HttpMethod.Put,
+                "/api/auth/password", new { currentPassword = "wrong", newPassword = replacement });
+            Assert.That(invalid.StatusCode, Is.EqualTo(HttpStatusCode.UnprocessableEntity));
+            using HttpResponseMessage change = await SendAsync(first, session, HttpMethod.Put,
+                "/api/auth/password", new { currentPassword = Password, newPassword = replacement });
+            Assert.That(change.StatusCode, Is.EqualTo(HttpStatusCode.NoContent));
+
+            JsonElement guest = await SessionAsync(second);
+            using HttpResponseMessage oldLogin = await SendAsync(second, guest, HttpMethod.Post,
+                "/api/auth/login", new { username = "admin", password = Password });
+            Assert.That(oldLogin.StatusCode, Is.EqualTo(HttpStatusCode.Unauthorized));
+            using HttpResponseMessage login = await SendAsync(second, guest, HttpMethod.Post,
+                "/api/auth/login", new { username = "admin", password = replacement });
+            Assert.That(login.StatusCode, Is.EqualTo(HttpStatusCode.NoContent));
+            JsonElement active = (await first.GetFromJsonAsync<JsonElement>("/api/auth/activity")).GetProperty("active");
+            Assert.That(active.GetArrayLength(), Is.EqualTo(2));
+            Assert.That(active[0].GetProperty("isCurrent").GetBoolean(), Is.True);
+            Assert.That(active[0].GetProperty("userAgent").GetString(), Is.EqualTo("Tusklet-Test/1.0"));
+
+            using HttpResponseMessage logout = await SendAsync(second, await SessionAsync(second), HttpMethod.Post,
+                "/api/auth/logout");
+            Assert.That(logout.StatusCode, Is.EqualTo(HttpStatusCode.NoContent));
+            JsonElement activity = await first.GetFromJsonAsync<JsonElement>("/api/auth/activity");
+            Assert.That(activity.GetProperty("active").GetArrayLength(), Is.EqualTo(1));
+            Assert.That(activity.GetProperty("history").GetArrayLength(), Is.EqualTo(2));
+        }
 
         [Test]
         public async Task OnlyOneRequestCanCreateAnAdministrator()

@@ -5,6 +5,9 @@ namespace Tusklet.Server.Models
 {
     internal static class UserPreferences
     {
+        public const string DueTodayReminders = "dueTodayReminders";
+        public const string OverdueReminders = "overdueReminders";
+
         public static bool IsValid(string key, string value)
         {
             return key switch
@@ -17,6 +20,7 @@ namespace Tusklet.Server.Models
                     || TimeZoneInfo.TryFindSystemTimeZoneById(value, out TimeZoneInfo? zone) && zone.HasIanaId),
                 "language" => value is "auto" or "en" or "ru" or "es" or "fr" or "pt"
                     or "id" or "zh-Hans" or "hi" or "bn" or "ar" or "ur",
+                DueTodayReminders or OverdueReminders => value is "on" or "off",
                 _ => false,
             };
         }

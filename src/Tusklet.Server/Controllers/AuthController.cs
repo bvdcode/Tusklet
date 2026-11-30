@@ -56,10 +56,35 @@ namespace Tusklet.Server.Controllers
 
         [HttpPost("logout")]
         [Authorize]
-        public async Task<IActionResult> LogoutAsync()
+        public async Task<IActionResult> LogoutAsync(CancellationToken ct)
         {
+            if (Session.GetUserId(User) is Guid userId && Session.GetSessionId(User) is Guid id)
+            {
+                await mediator.Send(new EndAccountSession(userId, id), ct);
+            }
             await HttpContext.SignOutAsync(Session.Scheme);
             return NoContent();
+        }
+
+        [HttpGet("activity")]
+        [Authorize]
+        public async Task<IActionResult> ActivityAsync(CancellationToken ct)
+        {
+            return Session.GetUserId(User) is Guid userId
+                ? Ok(await mediator.Send(new ReadAccountActivity(userId, Session.GetSessionId(User)), ct))
+                : Unauthorized();
+        }
+
+        [HttpPut("password")]
+        [Authorize]
+        [EnableRateLimiting(AccountsRegistration.PasswordChangeRateLimit)]
+        public async Task<IActionResult> ChangePasswordAsync(ChangePasswordInput input, CancellationToken ct)
+        {
+            if (Session.GetUserId(User) is not Guid userId)
+            {
+                return Unauthorized();
+            }
+            return await mediator.Send(new ChangePassword(userId, input), ct) ? NoContent() : StatusCode(StatusCodes.Status422UnprocessableEntity);
         }
 
         [HttpPut("preferences/{key}")]
@@ -114,7 +139,7 @@ namespace Tusklet.Server.Controllers
             {
                 return Unauthorized();
             }
-            await Session.SignInAsync(HttpContext, user, timeZone);
+            await Session.SignInAsync(HttpContext, user, timeZone, SignInMethod.Password);
             return NoContent();
         }
 

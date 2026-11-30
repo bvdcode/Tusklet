@@ -16,6 +16,7 @@ namespace Tusklet.Server
             builder.Services.AddHealthChecks();
             builder.Services.AddMediator();
             builder.Services.AddAccounts();
+            builder.Services.AddClientAddressForwarding(builder.Configuration);
             builder.Services.AddQuartzJobs(configureService: options =>
             {
                 options.AwaitApplicationStarted = false;
@@ -25,12 +26,13 @@ namespace Tusklet.Server
             builder.Services.AddSingleton<CounterState>();
 
             WebApplication app = builder.Build();
+            app.UseForwardedHeaders();
             app.UseDefaultFiles();
             app.UseStaticFiles();
             app.UseRouting();
             app.MapTaskRealtime();
-            app.UseRateLimiter();
             app.UseAuthentication();
+            app.UseRateLimiter();
             app.UseAuthorization();
             app.MapControllers();
             app.MapHealthChecks("/health");

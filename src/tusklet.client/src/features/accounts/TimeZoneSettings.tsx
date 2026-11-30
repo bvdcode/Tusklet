@@ -17,10 +17,10 @@ export default function TimeZoneSettings() {
       sx={{
         alignItems: { sm: "center" },
         justifyContent: "space-between",
-        gap: 1.5,
+        gap: { xs: 0.25, sm: 1.5 },
       }}
     >
-      <Typography component="label" htmlFor={id} variant="h6">
+      <Typography component="label" htmlFor={id}>
         {t("profile.timeZone")}
       </Typography>
       <Autocomplete
@@ -29,11 +29,22 @@ export default function TimeZoneSettings() {
         disableClearable
         options={options}
         value={value}
+        slotProps={{ popupIndicator: { sx: { m: 0 } } }}
         sx={{ width: { xs: "100%", sm: 256 } }}
         onChange={(_, next) =>
           changePreference({ key: "timeZone", value: next })
         }
-        renderInput={(params) => <TextField {...params} />}
+        renderInput={(params) => (
+          <TextField
+            {...params}
+            variant="standard"
+            slotProps={{
+              ...params.slotProps,
+              input: { ...params.slotProps.input, disableUnderline: true },
+            }}
+            sx={{ "& .MuiInputBase-input": { textAlign: { sm: "end" } } }}
+          />
+        )}
       />
     </Stack>
   );

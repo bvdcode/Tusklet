@@ -81,6 +81,17 @@
     "saveError": "Could not save settings. Check the HTTPS issuer, callback URL and client secret."
   },
   "profile": {
+    "dueTodayReminders": "Due today",
+    "overdueReminders": "Overdue",
+    "appearance": "Appearance",
+    "reminders": "Reminders",
+    "security": "Security",
+    "import": "Import",
+    "deviceNotifications": "Notifications on this device",
+    "pushUndecided": "Permission undecided",
+    "pushDenied": "Blocked in the browser",
+    "pushGranted": "Allowed",
+    "pushUnsupported": "Unavailable here",
     "theme": "Theme",
     "systemTheme": "System",
     "lightTheme": "Light",
@@ -89,6 +100,25 @@
     "preferencesSaveError": "Could not save your preferences.",
     "autoLanguage": "Auto",
     "timeZone": "Time zone"
+  },
+  "security": {
+    "password": "Password",
+    "active": "Active sessions",
+    "history": "Sign-in history",
+    "change": "Change",
+    "view": "View",
+    "changePassword": "Change password",
+    "currentPassword": "Current password",
+    "newPassword": "New password",
+    "confirmPassword": "Confirm new password",
+    "passwordMismatch": "Passwords do not match.",
+    "incorrectPassword": "The current password is incorrect.",
+    "passwordChanged": "Password changed.",
+    "currentSession": "Current session",
+    "empty": {
+      "active": "No active sessions recorded yet.",
+      "history": "No sign-ins recorded yet."
+    }
   },
   "import": {
     "title": "Import from Microsoft To Do",
@@ -109,6 +139,11 @@
     "viewTasks": "View tasks"
   },
   "tasks": {
+    "dueFilter": {
+      "today": "Due today",
+      "overdue": "Overdue",
+      "today-and-overdue": "Due today and overdue"
+    },
     "deleteTitle": "Delete task?",
     "deleteConfirm": "“{{title}}” will be permanently deleted.",
     "deleteAction": "Delete",
@@ -220,6 +255,9 @@
     "dueDateError": "Could not save the due date."
   },
   "notification": {
+    "digestTitle": "Task summary",
+    "digestToday": "Due today: {{count}}",
+    "digestOverdue": "Overdue: {{count}}",
     "signInTitle": "New sign-in",
     "signInBody": "Your Tusklet account was accessed on {{date}}.",
     "taskReminderTitle": "Task reminder"

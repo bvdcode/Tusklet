@@ -42,7 +42,7 @@ export default function App() {
   const pwaInstall = usePwaInstall();
   const onTaskList = useMatch(tasksPath) !== null;
   const showInstall = onTaskList && pwaInstall.method !== null;
-  useAccountPush(session.data?.user?.id, showInstall);
+  const pushPermission = useAccountPush(session.data?.user?.id, showInstall);
 
   useEffect(() => {
     if (searchParams.has("openid")) {
@@ -113,7 +113,13 @@ export default function App() {
             >
               <Route
                 path="/profile"
-                element={<ProfilePage session={session.data} user={user} />}
+                element={
+                  <ProfilePage
+                    session={session.data}
+                    user={user}
+                    pushPermission={pushPermission}
+                  />
+                }
               />
               <Route
                 path="/admin"

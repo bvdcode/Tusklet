@@ -1,4 +1,5 @@
 import { createInstance } from "i18next";
+import { isTaskDueFilter, tasksPath } from "../../features/tasks/taskRoutes";
 import {
   isLanguagePreference,
   languages,
@@ -28,6 +29,15 @@ function reminderTaskId(value: string) {
 }
 
 export function pushNotificationPath(data: object | null) {
+  if (
+    data !== null &&
+    typeof data === "object" &&
+    "due" in data &&
+    typeof data.due === "string" &&
+    isTaskDueFilter(data.due)
+  ) {
+    return `${tasksPath}?due=${data.due}`;
+  }
   if (
     data !== null &&
     typeof data === "object" &&
@@ -94,6 +104,41 @@ export function pushNotification(payload: object) {
           body: payload.title,
           tag: `task-reminder-${payload.taskId}`,
           data: { taskId: payload.taskId },
+        },
+      };
+    }
+    case "reminderDigest": {
+      if (
+        !("today" in payload) ||
+        !("overdue" in payload) ||
+        typeof payload.today !== "number" ||
+        !Number.isSafeInteger(payload.today) ||
+        payload.today < 0 ||
+        typeof payload.overdue !== "number" ||
+        !Number.isSafeInteger(payload.overdue) ||
+        payload.overdue < 0 ||
+        payload.today + payload.overdue === 0
+      ) {
+        return null;
+      }
+      const parts: string[] = [];
+      if (payload.today > 0) {
+        parts.push(t("digestToday", { count: payload.today }));
+      }
+      if (payload.overdue > 0) {
+        parts.push(t("digestOverdue", { count: payload.overdue }));
+      }
+      let due = "overdue";
+      if (payload.today > 0) {
+        due = payload.overdue > 0 ? "today-and-overdue" : "today";
+      }
+      return {
+        title: t("digestTitle"),
+        options: {
+          ...options,
+          body: parts.join(" · "),
+          tag: "reminder-digest",
+          data: { due },
         },
       };
     }

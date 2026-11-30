@@ -81,6 +81,17 @@
     "saveError": "无法保存设置。请检查 HTTPS 颁发者 URL、回调 URL 和客户端密钥。"
   },
   "profile": {
+    "dueTodayReminders": "今天到期",
+    "overdueReminders": "已逾期",
+    "appearance": "外观",
+    "reminders": "提醒",
+    "security": "安全",
+    "import": "导入",
+    "deviceNotifications": "此设备上的通知",
+    "pushUndecided": "尚未决定是否授权",
+    "pushDenied": "已被浏览器阻止",
+    "pushGranted": "已允许",
+    "pushUnsupported": "此处不可用",
     "theme": "主题",
     "systemTheme": "跟随系统",
     "lightTheme": "浅色",
@@ -89,6 +100,25 @@
     "preferencesSaveError": "无法保存你的偏好设置。",
     "autoLanguage": "自动",
     "timeZone": "时区"
+  },
+  "security": {
+    "password": "密码",
+    "active": "活动会话",
+    "history": "登录记录",
+    "change": "修改",
+    "view": "查看",
+    "changePassword": "修改密码",
+    "currentPassword": "当前密码",
+    "newPassword": "新密码",
+    "confirmPassword": "确认新密码",
+    "passwordMismatch": "两次输入的密码不一致。",
+    "incorrectPassword": "当前密码不正确。",
+    "passwordChanged": "密码已修改。",
+    "currentSession": "当前会话",
+    "empty": {
+      "active": "暂无活动会话记录。",
+      "history": "暂无登录记录。"
+    }
   },
   "import": {
     "title": "从 Microsoft To Do 导入",
@@ -109,6 +139,11 @@
     "viewTasks": "查看任务"
   },
   "tasks": {
+    "dueFilter": {
+      "today": "今天到期",
+      "overdue": "已逾期",
+      "today-and-overdue": "今天到期及已逾期"
+    },
     "deleteTitle": "删除任务？",
     "deleteConfirm": "“{{title}}”将被永久删除。",
     "deleteAction": "删除",
@@ -220,6 +255,9 @@
     "dueDateError": "无法保存截止日期。"
   },
   "notification": {
+    "digestTitle": "任务摘要",
+    "digestToday": "今天到期：{{count}}",
+    "digestOverdue": "已逾期：{{count}}",
     "signInTitle": "新的登录",
     "signInBody": "你的 Tusklet 账户于 {{date}} 登录。",
     "taskReminderTitle": "任务提醒"

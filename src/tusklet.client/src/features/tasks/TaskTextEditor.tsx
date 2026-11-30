@@ -1,13 +1,7 @@
-import {
-  Box,
-  ButtonBase,
-  InputBase,
-  Link,
-  Stack,
-  Typography,
-} from "@mui/material";
+import { Box, IconButton, InputBase, Link, Typography } from "@mui/material";
+import EditOutlined from "@mui/icons-material/EditOutlined";
 import { useMutation } from "@tanstack/react-query";
-import { useId, useMemo, useRef, useState, type KeyboardEvent } from "react";
+import { useMemo, useRef, useState, type KeyboardEvent } from "react";
 import { useTranslation } from "react-i18next";
 import SaveStatusIndicator from "../../shared/SaveStatusIndicator";
 import { taskNoteParts } from "./taskNoteLinks";
@@ -23,8 +17,6 @@ export default function TaskTextEditor({
 }) {
   const { t } = useTranslation();
   const isTitle = field === "title";
-  const inputId = useId();
-  const noteLabelId = `${inputId}-label`;
   const inputRef = useRef<HTMLTextAreaElement>(null);
   const noteLabelRef = useRef<HTMLButtonElement>(null);
   const cancelling = useRef(false);
@@ -96,7 +88,6 @@ export default function TaskTextEditor({
   );
   const input = (
     <InputBase
-      id={inputId}
       inputRef={inputRef}
       fullWidth
       multiline
@@ -106,8 +97,7 @@ export default function TaskTextEditor({
       readOnly={save.isPending}
       slotProps={{
         input: {
-          "aria-label": isTitle ? t("tasks.taskTitle") : undefined,
-          "aria-labelledby": linkedNote ? noteLabelId : undefined,
+          "aria-label": isTitle ? t("tasks.taskTitle") : t("tasks.note"),
           "aria-busy": save.isPending,
           maxLength: isTitle ? 255 : undefined,
         },
@@ -144,24 +134,32 @@ export default function TaskTextEditor({
   }
 
   return (
-    <Stack spacing={0.5} sx={{ px: 2, mt: 2 }}>
-      <Box sx={{ position: "relative" }}>
-        {linkedNote ? (
-          <ButtonBase
-            id={noteLabelId}
-            ref={noteLabelRef}
-            onClick={editLinkedNote}
-            sx={{ typography: "subtitle2" }}
-          >
-            {t("tasks.note")}
-          </ButtonBase>
-        ) : (
-          <Typography component="label" htmlFor={inputId} variant="subtitle2">
-            {t("tasks.note")}
-          </Typography>
-        )}
-        {indicator}
-      </Box>
+    <Box sx={{ mx: 2, mt: 2, position: "relative" }}>
+      {indicator}
+      {linkedNote && (
+        <IconButton
+          ref={noteLabelRef}
+          tabIndex={showLinks ? 0 : -1}
+          aria-label={t("tasks.note")}
+          onClick={editLinkedNote}
+          size="small"
+          sx={{
+            position: "absolute",
+            width: "1px",
+            height: "1px",
+            clipPath: "inset(50%)",
+            "&:focus-visible": {
+              width: "auto",
+              height: "auto",
+              clipPath: "none",
+              insetInlineEnd: 0,
+              top: 0,
+            },
+          }}
+        >
+          <EditOutlined fontSize="small" />
+        </IconButton>
+      )}
       {showLinks ? (
         <Typography
           variant="body2"
@@ -200,6 +198,6 @@ export default function TaskTextEditor({
       ) : (
         input
       )}
-    </Stack>
+    </Box>
   );
 }

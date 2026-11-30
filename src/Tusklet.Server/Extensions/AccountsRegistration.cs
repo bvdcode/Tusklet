@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: MIT
 // Copyright (c) 2026 Vadim Belov <https://belov.us>
 
+using EasyExtensions.Mediator;
 using Microsoft.AspNetCore.Authentication;
 using Microsoft.AspNetCore.Authentication.OpenIdConnect;
 using Microsoft.AspNetCore.DataProtection;
@@ -10,6 +11,7 @@ using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Options;
 using System.Threading.RateLimiting;
 using Tusklet.Server.Auth;
+using Tusklet.Server.Handlers.Auth;
 using Tusklet.Server.Notifications;
 using Tusklet.Server.Services;
 
@@ -18,12 +20,14 @@ namespace Tusklet.Server.Extensions
     internal static class AccountsRegistration
     {
         public const string AnonymousAuthRateLimit = "anonymous-auth";
+        public const string PasswordChangeRateLimit = "password-change";
 
         public static IServiceCollection AddAccounts(this IServiceCollection services)
         {
             services.AddHostedService<AccountStartup>();
             services.AddScoped<PushKeyStore>();
             services.AddScoped<PushDelivery>();
+            services.AddSingleton(TimeProvider.System);
             services.AddHttpClient<WebPushSender>(client => client.Timeout = TimeSpan.FromSeconds(4))
                 .RemoveAllLoggers()
                 .ConfigurePrimaryHttpMessageHandler(() => new HttpClientHandler { AllowAutoRedirect = false });
@@ -47,6 +51,19 @@ namespace Tusklet.Server.Extensions
                     options.Cookie.SecurePolicy = CookieSecurePolicy.Always;
                     options.Events.OnRedirectToLogin = context => SetStatus(context.Response, StatusCodes.Status401Unauthorized);
                     options.Events.OnRedirectToAccessDenied = context => SetStatus(context.Response, StatusCodes.Status403Forbidden);
+                    options.Events.OnCheckSlidingExpiration = async context =>
+                    {
+                        if (context.ShouldRenew && context.Principal is { } principal
+                            && principal.HasClaim(claim => claim.Type == Session.RecordedSessionClaim)
+                            && Session.GetSessionId(principal) is Guid id
+                            && Session.GetUserId(principal) is Guid userId)
+                        {
+                            DateTime expiresAt = DateTime.UtcNow + context.ElapsedTime + context.RemainingTime;
+                            IMediator mediator = context.HttpContext.RequestServices.GetRequiredService<IMediator>();
+                            context.ShouldRenew = await mediator.Send(new RenewAccountSession(userId, id, expiresAt),
+                                context.HttpContext.RequestAborted);
+                        }
+                    };
                     options.Events.OnValidatePrincipal = async context =>
                     {
                         if (context.Principal is null || Session.GetUserId(context.Principal) is not Guid userId)
@@ -56,8 +73,13 @@ namespace Tusklet.Server.Extensions
                         }
 
                         bool isAdmin = context.Principal.IsInRole(Session.AdminRole);
+                        bool recorded = context.Principal.HasClaim(claim => claim.Type == Session.RecordedSessionClaim);
+                        Guid? sessionId = Session.GetSessionId(context.Principal);
+                        DateTime now = DateTime.UtcNow;
                         TuskletDbContext db = context.HttpContext.RequestServices.GetRequiredService<TuskletDbContext>();
-                        if (!await db.Users.AnyAsync(user => user.Id == userId && user.IsAdmin == isAdmin,
+                        if (!await db.Users.AnyAsync(user => user.Id == userId && user.IsAdmin == isAdmin
+                            && (!recorded || db.AccountSessions.Any(session => session.Id == sessionId
+                                && session.UserId == userId && session.EndedAt == null && session.ExpiresAt > now)),
                             context.HttpContext.RequestAborted))
                         {
                             context.RejectPrincipal();
@@ -76,6 +98,13 @@ namespace Tusklet.Server.Extensions
                     _ => new FixedWindowRateLimiterOptions
                     {
                         PermitLimit = 15,
+                        Window = TimeSpan.FromMinutes(1),
+                    }));
+                options.AddPolicy(PasswordChangeRateLimit, context => RateLimitPartition.GetFixedWindowLimiter(
+                    Session.GetUserId(context.User),
+                    _ => new FixedWindowRateLimiterOptions
+                    {
+                        PermitLimit = 5,
                         Window = TimeSpan.FromMinutes(1),
                     }));
             });

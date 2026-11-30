@@ -81,6 +81,17 @@
     "saveError": "Impossible d’enregistrer les paramètres. Vérifiez l’émetteur HTTPS, l’URL de rappel et le secret client."
   },
   "profile": {
+    "dueTodayReminders": "À faire aujourd’hui",
+    "overdueReminders": "En retard",
+    "appearance": "Apparence",
+    "reminders": "Rappels",
+    "security": "Sécurité",
+    "import": "Importation",
+    "deviceNotifications": "Notifications sur cet appareil",
+    "pushUndecided": "Autorisation indéterminée",
+    "pushDenied": "Bloquées dans le navigateur",
+    "pushGranted": "Autorisées",
+    "pushUnsupported": "Indisponibles ici",
     "theme": "Thème",
     "systemTheme": "Système",
     "lightTheme": "Clair",
@@ -89,6 +100,25 @@
     "preferencesSaveError": "Impossible d’enregistrer vos préférences.",
     "autoLanguage": "Automatique",
     "timeZone": "Fuseau horaire"
+  },
+  "security": {
+    "password": "Mot de passe",
+    "active": "Sessions actives",
+    "history": "Historique des connexions",
+    "change": "Modifier",
+    "view": "Voir",
+    "changePassword": "Modifier le mot de passe",
+    "currentPassword": "Mot de passe actuel",
+    "newPassword": "Nouveau mot de passe",
+    "confirmPassword": "Confirmer le nouveau mot de passe",
+    "passwordMismatch": "Les mots de passe ne correspondent pas.",
+    "incorrectPassword": "Le mot de passe actuel est incorrect.",
+    "passwordChanged": "Mot de passe modifié.",
+    "currentSession": "Session actuelle",
+    "empty": {
+      "active": "Aucune session active enregistrée.",
+      "history": "Aucune connexion enregistrée."
+    }
   },
   "import": {
     "title": "Importer depuis Microsoft To Do",
@@ -111,6 +141,11 @@
     "restored_many": "Données manquantes restaurées pour {{count}} tâches."
   },
   "tasks": {
+    "dueFilter": {
+      "today": "À faire aujourd’hui",
+      "overdue": "En retard",
+      "today-and-overdue": "Pour aujourd’hui et en retard"
+    },
     "deleteTitle": "Supprimer la tâche ?",
     "deleteConfirm": "« {{title}} » sera supprimée définitivement.",
     "deleteAction": "Supprimer",
@@ -227,6 +262,9 @@
     "dueDateError": "Impossible d’enregistrer l’échéance."
   },
   "notification": {
+    "digestTitle": "Résumé des tâches",
+    "digestToday": "Pour aujourd’hui : {{count}}",
+    "digestOverdue": "En retard : {{count}}",
     "signInTitle": "Nouvelle connexion",
     "signInBody": "Connexion à votre compte Tusklet le {{date}}.",
     "taskReminderTitle": "Rappel de tâche"

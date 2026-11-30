@@ -1,9 +1,8 @@
-import { Alert, Box, Button, Paper, Stack, Typography } from "@mui/material";
+import { Box, Paper, Stack, Typography } from "@mui/material";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useId, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import type { VirtuosoHandle } from "react-virtuoso";
-import { apiErrorMessage } from "../../shared/apiErrorMessage";
 import PageProgress from "../../shared/PageProgress";
 import AccountPageLayout, {
   type AccountPage,
@@ -13,6 +12,9 @@ import CreateTaskDialog from "./CreateTaskDialog";
 import DeleteTaskDialog from "./DeleteTaskDialog";
 import ScrollToTopButton from "./ScrollToTopButton";
 import TaskDetailsPanel from "./TaskDetailsPanel";
+import TaskLoadError from "./TaskLoadError";
+import TaskDueFilterChip from "./TaskDueFilterChip";
+import useTaskDueFilter from "./useTaskDueFilter";
 import TaskGroupNavigation from "./TaskGroupNavigation";
 import TaskHeaderCenter from "./TaskHeaderCenter";
 import TaskSearchField from "./TaskSearchField";
@@ -47,7 +49,12 @@ export default function Workspace(account: AccountPage) {
   const queryClient = useQueryClient();
   const [selectedId, setSelectedId] = useState("");
   const { preferences, changePreference } = useUserPreferences();
-  const { taskGrouping: grouping, taskSorting: sorting } = preferences;
+  const {
+    taskGrouping: grouping,
+    taskSorting: sorting,
+    timeZone,
+  } = preferences;
+  const due = useTaskDueFilter(timeZone);
   const titleId = useId();
   const titleRef = useRef<HTMLHeadingElement>(null);
   const searchId = useId();
@@ -81,6 +88,7 @@ export default function Workspace(account: AccountPage) {
     sorting,
     searchOpen ? search : "",
     lists.isPending,
+    due,
   );
   const { rows, entries, headings, loading, retryItems } = taskRows;
   const loadError = lists.isLoadingError ? lists.error : taskRows.loadError;
@@ -222,20 +230,8 @@ export default function Workspace(account: AccountPage) {
       </Typography>
       <Box sx={taskWorkspaceLayout(detailsOpen)}>
         <Stack spacing={2} useFlexGap sx={taskListColumn}>
-          {loadError && (
-            <Alert
-              severity="error"
-              sx={taskListNotice}
-              action={
-                <Button color="inherit" onClick={retry}>
-                  {t("common.retry")}
-                </Button>
-              }
-            >
-              <span>{t("tasks.loadError")}</span>{" "}
-              {apiErrorMessage(loadError, t)}
-            </Alert>
-          )}
+          <TaskDueFilterChip filter={due.filter} clear={due.clear} />
+          {loadError && <TaskLoadError error={loadError} retry={retry} />}
           {!loading && !loadError && !hasEntries && (
             <Typography color="text.secondary" sx={taskListNotice}>
               {t(

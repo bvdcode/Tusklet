@@ -11,6 +11,7 @@ namespace Tusklet.Server.Database
         : AuditedDbContext(options), IDataProtectionKeyContext
     {
         public DbSet<User> Users => Set<User>();
+        public DbSet<AccountSession> AccountSessions => Set<AccountSession>();
         public DbSet<OpenIdProvider> OpenIdProviders => Set<OpenIdProvider>();
         public DbSet<ExternalIdentity> ExternalIdentities => Set<ExternalIdentity>();
         public DbSet<TaskList> TaskLists => Set<TaskList>();
@@ -19,6 +20,7 @@ namespace Tusklet.Server.Database
         public DbSet<TaskAttachment> TaskAttachments => Set<TaskAttachment>();
         public DbSet<TaskLink> TaskLinks => Set<TaskLink>();
         public DbSet<PushSubscription> PushSubscriptions => Set<PushSubscription>();
+        public DbSet<ReminderDigest> ReminderDigests => Set<ReminderDigest>();
         public DbSet<PushSigningKey> PushSigningKeys => Set<PushSigningKey>();
         public DbSet<DataProtectionKey> DataProtectionKeys => Set<DataProtectionKey>();
     }

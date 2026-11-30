@@ -1,7 +1,20 @@
 import { useQueryClient } from "@tanstack/react-query";
-import { useEffect, useEffectEvent } from "react";
+import { useEffect, useEffectEvent, useState } from "react";
 import { sessionKey, type SessionStatus } from "./accountsApi";
 import { readPushConfig, registerPushDevice } from "./pushApi";
+
+function readPushPermission() {
+  if (
+    "serviceWorker" in navigator &&
+    "PushManager" in window &&
+    "Notification" in window
+  ) {
+    return Notification.permission;
+  }
+  return "unsupported" as const;
+}
+
+export type PushPermission = ReturnType<typeof readPushPermission>;
 
 export default function useAccountPush(
   userId: string | undefined,
@@ -9,6 +22,7 @@ export default function useAccountPush(
 ) {
   const cache = useQueryClient();
   const canRequestPermission = useEffectEvent(() => !showingInstallOffer);
+  const [permission, setPermission] = useState(readPushPermission);
 
   useEffect(() => {
     if (
@@ -27,13 +41,13 @@ export default function useAccountPush(
     let syncing = false;
 
     async function sync() {
+      if (signal.aborted) {
+        return;
+      }
+      const currentPermission = readPushPermission();
+      setPermission(currentPermission);
       const manager = registration?.pushManager;
-      if (
-        !manager ||
-        signal.aborted ||
-        syncing ||
-        Notification.permission !== "granted"
-      ) {
+      if (!manager || syncing || currentPermission !== "granted") {
         return;
       }
       syncing = true;
@@ -92,4 +106,6 @@ export default function useAccountPush(
 
     return () => controller.abort();
   }, [cache, userId]);
+
+  return permission;
 }

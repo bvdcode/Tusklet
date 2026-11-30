@@ -48,9 +48,7 @@ export default function TaskImportSettings({
           gap: 1.5,
         }}
       >
-        <Typography component="h2" variant="h6">
-          {t("import.title")}
-        </Typography>
+        <Typography>{t("import.title")}</Typography>
         <Box
           component="input"
           ref={input}

@@ -1,45 +1,28 @@
-import CheckCircleOutlined from "@mui/icons-material/CheckCircleOutlined";
-import {
-  Avatar,
-  Button,
-  Divider,
-  Paper,
-  Stack,
-  Typography,
-} from "@mui/material";
-import { useMutation, useQueryClient } from "@tanstack/react-query";
-import { useState } from "react";
+import { Avatar, Divider, Paper, Stack, Typography } from "@mui/material";
+import { useId } from "react";
 import { useTranslation } from "react-i18next";
 import { settingsPageSurface } from "../../shared/pageLayout";
 import LanguageSettings from "./LanguageSettings";
-import OpenIdButton from "./OpenIdButton";
+import ReminderSettings from "./ReminderSettings";
+import SecuritySettings from "./SecuritySettings";
 import TaskImportSettings from "./TaskImportSettings";
 import TimeZoneSettings from "./TimeZoneSettings";
 import ThemeSettings from "./ThemeSettings";
-import {
-  changeAccount,
-  type SessionStatus,
-  type SessionUser,
-  sessionKey,
-} from "./accountsApi";
+import type { SessionStatus, SessionUser } from "./accountsApi";
+import type { PushPermission } from "./useAccountPush";
 
 type Props = {
   session: SessionStatus;
   user: SessionUser;
+  pushPermission: PushPermission;
 };
 
-export default function ProfilePage({ session, user }: Props) {
+export default function ProfilePage({ session, user, pushPermission }: Props) {
   const { t } = useTranslation();
-  const queryClient = useQueryClient();
-  const [redirecting, setRedirecting] = useState(false);
-
-  const unlink = useMutation({
-    meta: { errorTitle: "auth.unlinkError" },
-    mutationFn: () =>
-      changeAccount("/api/auth/openid/link", session.requestToken, "DELETE"),
-    onSuccess: () => queryClient.invalidateQueries({ queryKey: sessionKey }),
-  });
-
+  const appearanceId = useId();
+  const remindersId = useId();
+  const securityId = useId();
+  const importId = useId();
   return (
     <Paper variant="outlined" sx={settingsPageSurface}>
       <Stack spacing={3}>
@@ -74,64 +57,35 @@ export default function ProfilePage({ session, user }: Props) {
           )}
         </Stack>
         <Divider />
-        <Stack
-          direction={{ xs: "column", sm: "row" }}
-          sx={{
-            alignItems: { sm: "center" },
-            justifyContent: "space-between",
-            gap: 1.5,
-          }}
-        >
-          <Stack spacing={0.5}>
-            <Stack direction="row" sx={{ alignItems: "center", gap: 0.75 }}>
-              <Typography component="h2" variant="h6">
-                {t("auth.openId")}
-              </Typography>
-              {user.openIdLinked && (
-                <CheckCircleOutlined
-                  color="success"
-                  fontSize="small"
-                  titleAccess={t("auth.linked")}
-                />
-              )}
-            </Stack>
-            {!user.openIdLinked && (
-              <Typography variant="body2" color="text.secondary">
-                {t(
-                  session.openIdEnabled
-                    ? "auth.notLinked"
-                    : "auth.openIdDisabled",
-                )}
-              </Typography>
-            )}
-          </Stack>
-          {user.openIdLinked && (
-            <Button
-              variant="outlined"
-              onClick={() => unlink.mutate()}
-              loading={unlink.isPending}
-            >
-              {t("auth.unlinkOpenId")}
-            </Button>
-          )}
-          {!user.openIdLinked && session.openIdEnabled && (
-            <OpenIdButton
-              action="link"
-              requestToken={session.requestToken}
-              redirecting={redirecting}
-              setRedirecting={setRedirecting}
-              disabled={false}
-            />
-          )}
+        <Stack component="section" aria-labelledby={appearanceId} spacing={1.5}>
+          <Typography component="h2" variant="h6" id={appearanceId}>
+            {t("profile.appearance")}
+          </Typography>
+          <ThemeSettings />
+          <LanguageSettings />
+          <TimeZoneSettings />
         </Stack>
         <Divider />
-        <ThemeSettings />
+        <Stack component="section" aria-labelledby={remindersId} spacing={1.5}>
+          <Typography component="h2" variant="h6" id={remindersId}>
+            {t("profile.reminders")}
+          </Typography>
+          <ReminderSettings pushPermission={pushPermission} />
+        </Stack>
         <Divider />
-        <LanguageSettings />
+        <Stack component="section" aria-labelledby={securityId} spacing={1.5}>
+          <Typography component="h2" variant="h6" id={securityId}>
+            {t("profile.security")}
+          </Typography>
+          <SecuritySettings session={session} user={user} />
+        </Stack>
         <Divider />
-        <TimeZoneSettings />
-        <Divider />
-        <TaskImportSettings requestToken={session.requestToken} />
+        <Stack component="section" aria-labelledby={importId} spacing={1.5}>
+          <Typography component="h2" variant="h6" id={importId}>
+            {t("profile.import")}
+          </Typography>
+          <TaskImportSettings requestToken={session.requestToken} />
+        </Stack>
       </Stack>
     </Paper>
   );
