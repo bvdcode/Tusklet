@@ -12,6 +12,7 @@ test("formats the sign-in on a closed app using the account language", () => {
   const message = pushNotification(event);
   expect(message?.title).toBe("Новый вход");
   expect(message?.options.lang).toBe("ru");
+  expect(message?.options.badge).toBe("/icons/tusklet-badge-96.png");
   expect(message?.options.body).not.toContain("{{");
 });
 
