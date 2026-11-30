@@ -54,6 +54,8 @@ export default function AccountHeader({
   const navigate = useNavigate();
   const [anchor, setAnchor] = useState<HTMLElement | null>(null);
   const open = anchor !== null;
+  const version: string | undefined = import.meta.env.VITE_APP_VERSION;
+  const showRelease = version && version !== "0.0.0-dev";
 
   const logout = useMutation({
     meta: { errorTitle: "auth.logoutError" },
@@ -216,6 +218,26 @@ export default function AccountHeader({
               </ListItemIcon>
               <ListItemText>{t("auth.logout")}</ListItemText>
             </MenuItem>
+            {showRelease && <Divider />}
+            {showRelease && (
+              <MenuItem
+                component="a"
+                href={`https://github.com/bvdcode/Tusklet/releases/tag/v${encodeURIComponent(version)}`}
+                target="_blank"
+                rel="noopener noreferrer"
+                onClick={close}
+                disabled={logout.isPending}
+                sx={{
+                  justifyContent: "center",
+                  color: "text.secondary",
+                  minHeight: 32,
+                }}
+              >
+                <Typography component="span" variant="caption" dir="ltr">
+                  v{version}
+                </Typography>
+              </MenuItem>
+            )}
           </Menu>
         </Toolbar>
       </Container>
