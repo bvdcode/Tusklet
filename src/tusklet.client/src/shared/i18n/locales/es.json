@@ -140,7 +140,22 @@
     "toRestore_many": "Restaurar datos faltantes en {{count}} tareas existentes.",
     "restored_many": "Se restauraron los datos faltantes en {{count}} tareas."
   },
+  "taskLists": {
+    "edit": "Editar…",
+    "title": "Listas de tareas",
+    "add": "Nueva lista",
+    "name": "Nombre de la lista",
+    "rename": "Cambiar nombre",
+    "actions": "Acciones para «{{name}}»",
+    "deleteTitle": "¿Eliminar «{{name}}»?",
+    "moveTo": "Mover las tareas a",
+    "noDestination": "Crea otra lista para mover allí las tareas.",
+    "loadError": "No se pudieron cargar las listas.",
+    "saveError": "No se pudo guardar la lista.",
+    "deleteError": "No se pudo eliminar la lista."
+  },
   "tasks": {
+    "showArchived": "Mostrar archivadas",
     "archive": "Archivo",
     "archiveAction": "Archivar tarea",
     "restoreFromArchive": "Restaurar del archivo",

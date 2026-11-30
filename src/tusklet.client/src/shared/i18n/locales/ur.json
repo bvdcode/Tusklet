@@ -138,7 +138,22 @@
     "restoreAction": "تفصیلات بحال کریں",
     "viewTasks": "کام دیکھیں"
   },
+  "taskLists": {
+    "edit": "ترمیم کریں…",
+    "title": "کاموں کی فہرستیں",
+    "add": "نئی فہرست",
+    "name": "فہرست کا نام",
+    "rename": "نام بدلیں",
+    "actions": "”{{name}}“ کے لیے اقدامات",
+    "deleteTitle": "”{{name}}“ حذف کریں؟",
+    "moveTo": "کام یہاں منتقل کریں",
+    "noDestination": "کام منتقل کرنے کے لیے ایک اور فہرست بنائیں۔",
+    "loadError": "فہرستیں لوڈ نہیں ہو سکیں۔",
+    "saveError": "فہرست محفوظ نہیں ہو سکی۔",
+    "deleteError": "فہرست حذف نہیں ہو سکی۔"
+  },
   "tasks": {
+    "showArchived": "محفوظ شدہ کام دکھائیں",
     "archive": "آرکائیو",
     "archiveAction": "کام آرکائیو کریں",
     "restoreFromArchive": "آرکائیو سے واپس لائیں",

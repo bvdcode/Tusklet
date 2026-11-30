@@ -138,7 +138,22 @@
     "restoreAction": "তথ্য পুনরুদ্ধার করুন",
     "viewTasks": "কাজ দেখুন"
   },
+  "taskLists": {
+    "edit": "সম্পাদনা…",
+    "title": "কাজের তালিকা",
+    "add": "নতুন তালিকা",
+    "name": "তালিকার নাম",
+    "rename": "নাম বদলান",
+    "actions": "“{{name}}”-এর জন্য পদক্ষেপ",
+    "deleteTitle": "“{{name}}” মুছবেন?",
+    "moveTo": "কাজ সরিয়ে নিন",
+    "noDestination": "কাজ সরাতে আরেকটি তালিকা তৈরি করুন।",
+    "loadError": "তালিকা লোড করা যায়নি।",
+    "saveError": "তালিকা সংরক্ষণ করা যায়নি।",
+    "deleteError": "তালিকা মোছা যায়নি।"
+  },
   "tasks": {
+    "showArchived": "আর্কাইভ করা কাজ দেখান",
     "archive": "আর্কাইভ",
     "archiveAction": "কাজ আর্কাইভ করুন",
     "restoreFromArchive": "আর্কাইভ থেকে ফেরান",

@@ -14,7 +14,12 @@ export type TaskImportReport = {
   links: number;
 };
 
-export type TaskList = { id: string; name: string; isInbox: boolean };
+export type TaskList = {
+  id: string;
+  name: string;
+  isInbox: boolean;
+  taskCount?: number;
+};
 
 export type TaskProgress =
   "NotStarted" | "InProgress" | "WaitingOnOthers" | "Deferred";
@@ -113,6 +118,46 @@ function mutationHeaders(request: TaskRequest, json = false) {
 export async function readTaskLists(signal: AbortSignal): Promise<TaskList[]> {
   const response = await fetchApi("/api/tasks/lists", { signal });
   return response.json();
+}
+
+export async function createTaskList(
+  name: string,
+  request: TaskRequest,
+): Promise<TaskList> {
+  const response = await fetchApi("/api/tasks/lists", {
+    method: "POST",
+    headers: mutationHeaders(request, true),
+    body: JSON.stringify({ name }),
+  });
+  return response.json();
+}
+
+export async function renameTaskList(
+  id: string,
+  name: string,
+  request: TaskRequest,
+): Promise<void> {
+  await fetchApi(`/api/tasks/lists/${id}`, {
+    method: "PUT",
+    headers: mutationHeaders(request, true),
+    body: JSON.stringify({ name }),
+  });
+}
+
+export async function deleteTaskList(
+  id: string,
+  destination: string,
+  request: TaskRequest,
+): Promise<void> {
+  const params = new URLSearchParams();
+  if (destination) {
+    params.set("moveToListId", destination);
+  }
+  const path = `/api/tasks/lists/${id}`;
+  await fetchApi(params.size ? `${path}?${params}` : path, {
+    method: "DELETE",
+    headers: mutationHeaders(request),
+  });
 }
 
 export async function readTaskItems(

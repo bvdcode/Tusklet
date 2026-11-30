@@ -20,6 +20,19 @@ export default function useTaskFilters(timeZone: string) {
   }
 
   return {
+    listId: params.get("list") ?? "",
+    setListId: (listId: string) => {
+      const next = new URLSearchParams(params);
+      if (listId) {
+        next.set("list", listId);
+      } else {
+        next.delete("list");
+      }
+      void navigate(
+        { pathname: tasksPath, search: next.toString() },
+        { replace: true },
+      );
+    },
     archived,
     filter,
     setArchived,

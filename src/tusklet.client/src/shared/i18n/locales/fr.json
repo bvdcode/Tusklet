@@ -140,7 +140,22 @@
     "toRestore_many": "Restaurer les données manquantes de {{count}} tâches existantes.",
     "restored_many": "Données manquantes restaurées pour {{count}} tâches."
   },
+  "taskLists": {
+    "edit": "Modifier…",
+    "title": "Listes de tâches",
+    "add": "Nouvelle liste",
+    "name": "Nom de la liste",
+    "rename": "Renommer",
+    "actions": "Actions pour « {{name}} »",
+    "deleteTitle": "Supprimer « {{name}} » ?",
+    "moveTo": "Déplacer les tâches vers",
+    "noDestination": "Créez une autre liste pour y déplacer les tâches.",
+    "loadError": "Impossible de charger les listes.",
+    "saveError": "Impossible d’enregistrer la liste.",
+    "deleteError": "Impossible de supprimer la liste."
+  },
   "tasks": {
+    "showArchived": "Afficher les tâches archivées",
     "archive": "Archives",
     "archiveAction": "Archiver la tâche",
     "restoreFromArchive": "Sortir des archives",

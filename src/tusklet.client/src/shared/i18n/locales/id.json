@@ -138,7 +138,22 @@
     "restoreAction": "Pulihkan detail",
     "viewTasks": "Lihat tugas"
   },
+  "taskLists": {
+    "edit": "Edit…",
+    "title": "Daftar tugas",
+    "add": "Daftar baru",
+    "name": "Nama daftar",
+    "rename": "Ubah nama",
+    "actions": "Tindakan untuk “{{name}}”",
+    "deleteTitle": "Hapus “{{name}}”?",
+    "moveTo": "Pindahkan tugas ke",
+    "noDestination": "Buat daftar lain untuk memindahkan tugas.",
+    "loadError": "Daftar tidak dapat dimuat.",
+    "saveError": "Daftar tidak dapat disimpan.",
+    "deleteError": "Daftar tidak dapat dihapus."
+  },
   "tasks": {
+    "showArchived": "Tampilkan tugas yang diarsipkan",
     "archive": "Arsip",
     "archiveAction": "Arsipkan tugas",
     "restoreFromArchive": "Pulihkan dari arsip",

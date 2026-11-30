@@ -4,6 +4,7 @@ import SearchRounded from "@mui/icons-material/SearchRounded";
 import {
   FormControlLabel,
   IconButton,
+  MenuItem,
   Popover,
   Stack,
   Switch,
@@ -13,6 +14,8 @@ import {
 } from "@mui/material";
 import { useId, useState, type Ref } from "react";
 import { useTranslation } from "react-i18next";
+import { useNavigate } from "react-router-dom";
+import { fromTaskWorkspace, taskListsPath } from "./taskRoutes";
 import type { TaskList } from "./tasksApi";
 import {
   groupingOptions,
@@ -43,6 +46,7 @@ const selectSlots = {
   select: { native: true },
   inputLabel: { shrink: true },
 } as const;
+const editListsValue = "edit-lists";
 
 export default function WorkspaceControls({
   lists,
@@ -62,6 +66,7 @@ export default function WorkspaceControls({
   onCreate,
 }: Props) {
   const { t } = useTranslation();
+  const navigate = useNavigate();
   const id = useId();
   const theme = useTheme();
   const compact = useMediaQuery(theme.breakpoints.down("sm"));
@@ -141,14 +146,35 @@ export default function WorkspaceControls({
             size="small"
             label={t("tasks.list")}
             value={activeId}
-            slotProps={selectSlots}
-            onChange={(event) => onListChange(event.target.value)}
+            slotProps={{
+              inputLabel: { shrink: true },
+              select: { displayEmpty: true, MenuProps: { variant: "menu" } },
+            }}
+            onChange={(event) => {
+              const value = event.target.value;
+              if (value === editListsValue) {
+                setAnchor(null);
+                void navigate(taskListsPath, { state: fromTaskWorkspace });
+                return;
+              }
+              if (value !== activeId) {
+                setAnchor(null);
+                onListChange(value);
+              }
+            }}
           >
-            <option value="">{t("tasks.allTasks")}</option>
+            <MenuItem
+              value={editListsValue}
+              divider
+              sx={{ color: "primary.main" }}
+            >
+              {t("taskLists.edit")}
+            </MenuItem>
+            <MenuItem value="">{t("tasks.allTasks")}</MenuItem>
             {lists.map((list) => (
-              <option key={list.id} value={list.id}>
+              <MenuItem key={list.id} value={list.id}>
                 {list.isInbox ? t("tasks.inbox") : list.name}
-              </option>
+              </MenuItem>
             ))}
           </TextField>
           <TextField
@@ -194,16 +220,13 @@ export default function WorkspaceControls({
             ))}
           </TextField>
           <FormControlLabel
-            label={t("tasks.archive")}
+            label={t("tasks.showArchived")}
             labelPlacement="start"
             sx={{ m: 0, justifyContent: "space-between" }}
             control={
               <Switch
                 checked={archived}
-                onChange={(_, checked) => {
-                  setAnchor(null);
-                  onArchiveChange(checked);
-                }}
+                onChange={(_, checked) => onArchiveChange(checked)}
               />
             }
           />

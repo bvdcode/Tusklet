@@ -75,7 +75,18 @@ test("moves an unfinished task between the main list and the archive", async () 
   );
 
   fireEvent.click(screen.getByRole("button", { name: "Filters" }));
-  fireEvent.click(screen.getByRole("switch", { name: "Archive" }));
+  const switchLabel = { name: "Show archived" };
+  const filtersLabel = { name: "Filters" };
+  fireEvent.click(screen.getByRole("switch", switchLabel));
+  expect(
+    screen.getByRole("switch", { ...switchLabel, checked: true }),
+  ).toBeTruthy();
+  fireEvent.keyDown(screen.getByRole("dialog", filtersLabel), {
+    key: "Escape",
+  });
+  await waitFor(() =>
+    expect(screen.queryByRole("dialog", filtersLabel)).toBeNull(),
+  );
   fireEvent.contextMenu(await screen.findByRole("button", taskLabel));
   fireEvent.click(
     await screen.findByRole("menuitem", { name: "Restore from archive" }),
@@ -83,7 +94,13 @@ test("moves an unfinished task between the main list and the archive", async () 
   expect(await screen.findByText("No archived tasks.")).toBeTruthy();
 
   fireEvent.click(screen.getByRole("button", { name: "Filters" }));
-  fireEvent.click(screen.getByRole("switch", { name: "Archive" }));
+  fireEvent.click(screen.getByRole("switch", switchLabel));
+  expect(
+    screen.getByRole("switch", { ...switchLabel, checked: false }),
+  ).toBeTruthy();
+  fireEvent.keyDown(screen.getByRole("dialog", filtersLabel), {
+    key: "Escape",
+  });
   expect(await screen.findByRole("button", taskLabel)).toBeTruthy();
   expect(task.isCompleted).toBe(false);
 });

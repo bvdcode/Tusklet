@@ -5,9 +5,11 @@ import { taskListNotice } from "./taskWorkspaceStyles";
 
 export default function TaskLoadError({
   error,
+  title,
   retry,
 }: {
   error: Error;
+  title?: string;
   retry: () => void;
 }) {
   const { t } = useTranslation();
@@ -21,7 +23,7 @@ export default function TaskLoadError({
         </Button>
       }
     >
-      <span>{t("tasks.loadError")}</span> {apiErrorMessage(error, t)}
+      <span>{title ?? t("tasks.loadError")}</span> {apiErrorMessage(error, t)}
     </Alert>
   );
 }
