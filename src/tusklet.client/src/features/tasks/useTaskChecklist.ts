@@ -32,14 +32,13 @@ export default function useTaskChecklist(
   const taskRequest = useTaskRequest(requestToken);
   const queryKey = [...taskItemsKey, ownerId];
   const [pendingChanges, setPendingChanges] = useState<PendingChange[]>([]);
-  const [hasError, setHasError] = useState(false);
   const [addedStepId, setAddedStepId] = useState<string>();
   const addInFlight = useRef(false);
 
   const mutation = useMutation({
+    meta: { errorTitle: "tasks.checklist.updateError" },
     scope: { id: `task-steps:${taskId}` },
     onMutate: ({ change }: ChecklistMutation) => {
-      setHasError(false);
       setPendingChanges((current) => [
         ...current,
         { change, showProgress: false },
@@ -108,7 +107,6 @@ export default function useTaskChecklist(
       void queryClient.invalidateQueries({ queryKey });
       onApplied?.();
     },
-    onError: () => setHasError(true),
     onSettled: (_update, _error, { change }, progressTimer) => {
       window.clearTimeout(progressTimer);
       if (change.type === "add") {
@@ -144,7 +142,5 @@ export default function useTaskChecklist(
     adding: pendingChanges.some(({ change }) => change.type === "add"),
     stepPending,
     addedStepId,
-    hasError,
-    dismissError: () => setHasError(false),
   };
 }

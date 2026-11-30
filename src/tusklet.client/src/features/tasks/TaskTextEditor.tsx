@@ -7,7 +7,6 @@ import {
   Typography,
 } from "@mui/material";
 import { useMutation } from "@tanstack/react-query";
-import { useSnackbar } from "notistack";
 import { useId, useMemo, useRef, useState, type KeyboardEvent } from "react";
 import { useTranslation } from "react-i18next";
 import SaveStatusIndicator from "../../shared/SaveStatusIndicator";
@@ -23,7 +22,6 @@ export default function TaskTextEditor({
   onSave: (value: string) => Promise<void>;
 }) {
   const { t } = useTranslation();
-  const { enqueueSnackbar } = useSnackbar();
   const isTitle = field === "title";
   const inputId = useId();
   const noteLabelId = `${inputId}-label`;
@@ -38,10 +36,9 @@ export default function TaskTextEditor({
   const linkedNote = parts.some(({ href }) => href !== undefined);
   const showLinks = linkedNote && draft === null;
   const save = useMutation({
+    meta: { errorTitle: "tasks.updateError" },
     mutationFn: onSave,
     onSuccess: () => setDraft(null),
-    onError: () =>
-      enqueueSnackbar(t("tasks.updateError"), { variant: "error" }),
   });
 
   function saveOnBlur() {

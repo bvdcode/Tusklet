@@ -8,6 +8,8 @@ import {
 } from "@mui/material";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useTranslation } from "react-i18next";
+import { apiErrorMessage } from "../../shared/apiErrorMessage";
+import { ApiError } from "../../shared/apiRequest";
 import { settingsPageSurface } from "../../shared/pageLayout";
 import ProviderForm from "./ProviderForm";
 import {
@@ -40,6 +42,12 @@ export default function AdminPage({ requestToken }: { requestToken: string }) {
     },
   });
 
+  const saveError =
+    save.error &&
+    (save.error instanceof ApiError && save.error.status === 400
+      ? t("provider.saveError")
+      : apiErrorMessage(save.error, t));
+
   return (
     <Paper
       component="section"
@@ -55,7 +63,7 @@ export default function AdminPage({ requestToken }: { requestToken: string }) {
           <ProviderForm
             settings={settings.data}
             isSaving={save.isPending}
-            saveFailed={save.isError}
+            saveError={saveError}
             saveSucceeded={save.isSuccess}
             onSave={save.mutate}
             onEdit={save.reset}
@@ -82,7 +90,9 @@ export default function AdminPage({ requestToken }: { requestToken: string }) {
         )}
         {settings.isError && !settings.isFetching && (
           <Stack spacing={1.5}>
-            <Alert severity="error">{t("provider.loadError")}</Alert>
+            <Alert severity="error">
+              {t("provider.loadError")} {apiErrorMessage(settings.error, t)}
+            </Alert>
             <Button
               variant="outlined"
               onClick={() => void settings.refetch()}

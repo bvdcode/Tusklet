@@ -54,6 +54,7 @@ export default function NotificationProvider({
 
   return (
     <SnackbarProvider
+      domRoot={document.body}
       maxSnack={4}
       autoHideDuration={4500}
       anchorOrigin={{ vertical: "bottom", horizontal: edge }}

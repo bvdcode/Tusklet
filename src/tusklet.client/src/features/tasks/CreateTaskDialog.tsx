@@ -1,5 +1,4 @@
 import {
-  Alert,
   Button,
   Checkbox,
   Dialog,
@@ -21,7 +20,6 @@ type Props = {
   listId: string | null;
   lists: TaskList[];
   saving: boolean;
-  failed: boolean;
   onSave: (input: CreateTaskInput) => void;
   onClose: () => void;
 };
@@ -30,7 +28,6 @@ export default function CreateTaskDialog({
   listId,
   lists,
   saving,
-  failed,
   onSave,
   onClose,
 }: Props) {
@@ -79,7 +76,6 @@ export default function CreateTaskDialog({
         <DialogTitle id={titleId}>{t("tasks.create")}</DialogTitle>
         <DialogContent>
           <Stack spacing={2} sx={{ pt: 1 }}>
-            {failed && <Alert severity="error">{t("tasks.createError")}</Alert>}
             <TextField
               name="title"
               label={t("tasks.taskTitle")}

@@ -1,4 +1,4 @@
-import { Alert, Button, Container, Stack } from "@mui/material";
+import { Alert, AlertTitle, Button, Container, Stack } from "@mui/material";
 import { useQuery } from "@tanstack/react-query";
 import { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
@@ -19,6 +19,7 @@ import UserPreferencesProvider from "./features/accounts/UserPreferencesProvider
 import { tasksPath } from "./features/tasks/taskRoutes";
 import TaskRealtimeProvider from "./features/tasks/TaskRealtimeProvider";
 import Workspace from "./features/tasks/Workspace";
+import { apiErrorMessage } from "./shared/apiErrorMessage";
 import PageProgress from "./shared/PageProgress";
 
 export default function App() {
@@ -66,7 +67,10 @@ export default function App() {
         sx={{ flex: 1, display: "grid", placeItems: "center" }}
       >
         <Stack spacing={2}>
-          <Alert severity="error">{t("auth.loadError")}</Alert>
+          <Alert severity="error">
+            <AlertTitle>{t("auth.loadError")}</AlertTitle>
+            {apiErrorMessage(session.error, t)}
+          </Alert>
           <Button variant="outlined" onClick={() => void session.refetch()}>
             {t("common.retry")}
           </Button>

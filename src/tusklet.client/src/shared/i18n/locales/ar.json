@@ -11,6 +11,22 @@
     "save": "حفظ",
     "saved": "تم الحفظ"
   },
+  "errors": {
+    "unavailable": "الخادم غير متاح مؤقتًا",
+    "timeout": "لم يرد الخادم في الوقت المحدد",
+    "server": "تعذّر على الخادم إكمال الطلب",
+    "rejected": "رفض الخادم الطلب",
+    "invalidRequest": "رفض الخادم الطلب لأنه غير صالح",
+    "signInRequired": "سجّل الدخول لتنفيذ هذا الإجراء",
+    "forbidden": "لا يملك حسابك صلاحية تنفيذ هذا الإجراء",
+    "notFound": "لم يتم العثور على العنصر المطلوب",
+    "conflict": "يتعارض الطلب مع البيانات الحالية",
+    "tooLarge": "حجم الطلب يتجاوز الحد المسموح به على الخادم",
+    "rateLimited": "فرض الخادم حدًا على معدل الطلبات",
+    "network": "تعذّر الاتصال بالخادم. تحقق من اتصال الشبكة.",
+    "client": "حدث خطأ في التطبيق أثناء تنفيذ هذا الإجراء.",
+    "http": "{{reason}} (HTTP {{status}})."
+  },
   "pwa": {
     "updateAvailable": "يتوفر إصدار جديد من Tusklet.",
     "update": "تحديث"
@@ -25,7 +41,7 @@
     "loginAction": "تسجيل الدخول",
     "setupError": "تعذّر إنشاء الحساب. تحقّق من اسم المستخدم وكلمة المرور.",
     "loginError": "اسم المستخدم أو كلمة المرور غير صحيحة.",
-    "rateLimited": "محاولات كثيرة. أعد المحاولة بعد دقيقة.",
+    "rateLimited": "محاولات كثيرة. يُعاد ضبط حد تسجيل الدخول كل دقيقة.",
     "loadError": "تعذّر تحميل جلستك.",
     "accountMenu": "قائمة الحساب",
     "profileSettings": "إعدادات الملف الشخصي",
@@ -40,8 +56,8 @@
     "linked": "تم ربط حساب OpenID.",
     "notLinked": "لا يوجد حساب OpenID مرتبط.",
     "openIdDisabled": "تسجيل الدخول عبر OpenID معطّل.",
-    "logoutError": "تعذّر تسجيل الخروج. أعد المحاولة.",
-    "unlinkError": "تعذّر فك ربط حساب OpenID. أعد المحاولة."
+    "logoutError": "تعذّر تسجيل الخروج.",
+    "unlinkError": "تعذّر فك ربط حساب OpenID."
   },
   "provider": {
     "issuer": "عنوان URL للمُصدِر",
@@ -80,7 +96,7 @@
     "partial": "لن تُنقل الفئات أو الملاحظات المنسّقة لـ {{unsupportedTasks}} من المهام.",
     "shared": "تُستورد القوائم المشتركة كنسخ شخصية ({{sharedLists}}).",
     "previewError": "تعذّرت قراءة النسخة الاحتياطية. اختر ملف ZIP مدعومًا من Microsoft To Do بحجم لا يتجاوز ٢٥ ميغابايت.",
-    "applyError": "تعذّر استيراد المهام. أعد المحاولة.",
+    "applyError": "تعذّر استيراد المهام.",
     "apply": "استيراد المهام",
     "restoreAction": "استعادة التفاصيل",
     "viewTasks": "عرض المهام",
@@ -111,7 +127,8 @@
       "title": "الخطوات",
       "add": "إضافة خطوة",
       "remove": "إزالة الخطوة {{title}}",
-      "progress": "{{completed, number}} من {{total, number}}"
+      "progress": "{{completed, number}} من {{total, number}}",
+      "updateError": "تعذّر حفظ التغيير في الخطوة."
     },
     "statusGroupTitle": "{{status}} ({{taskCount, number}})",
     "sortBy": "الترتيب حسب",
@@ -185,7 +202,7 @@
       "fourth": "الرابع",
       "last": "الأخير"
     },
-    "createError": "تعذّر إنشاء المهمة. أعد المحاولة.",
+    "createError": "تعذّر إنشاء المهمة.",
     "complete": "إكمال «{{title}}»",
     "reopen": "إعادة فتح «{{title}}»",
     "clearDueDate": "إزالة التاريخ",
@@ -195,7 +212,7 @@
       "chooseYear": "اختر السنة",
       "chooseDay": "اختر اليوم"
     },
-    "updateError": "تعذّر تحديث المهمة. أعد المحاولة.",
+    "updateError": "تعذّر تحديث المهمة.",
     "open": "المهام المفتوحة",
     "completed": "المهام المكتملة",
     "important": "مهمة",
@@ -218,6 +235,7 @@
     "recurrenceOccurrences_zero": "{{count}} مرة",
     "recurrenceOccurrences_two": "مرتان",
     "recurrenceOccurrences_few": "{{count}} مرات",
-    "recurrenceOccurrences_many": "{{count}} مرة"
+    "recurrenceOccurrences_many": "{{count}} مرة",
+    "dueDateError": "تعذّر حفظ تاريخ الاستحقاق."
   }
 }

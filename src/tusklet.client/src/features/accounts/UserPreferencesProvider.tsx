@@ -1,6 +1,7 @@
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { useLayoutEffect, useState, type ReactNode } from "react";
 import { useTranslation } from "react-i18next";
+import { ApiError } from "../../shared/apiRequest";
 import {
   readLanguagePreference,
   rememberLanguagePreference,
@@ -18,7 +19,7 @@ import {
   type UserPreferences,
 } from "./userPreferences";
 
-type PendingPreference = { change: PreferenceChange; failed: boolean };
+type PendingPreference = { change: PreferenceChange; error?: Error };
 type PendingPreferences = Partial<
   Record<PreferenceChange["key"], PendingPreference>
 >;
@@ -57,7 +58,8 @@ export default function UserPreferencesProvider({
     scope: { id: `preferences-${user.id}` },
     retry: (failureCount, error) =>
       failureCount < 2 &&
-      (error instanceof TypeError || /^5\d\d$/.test(error.message)),
+      error instanceof ApiError &&
+      (error.status === null || error.status >= 500),
     mutationFn: async (change: PreferenceChange) => {
       const session = queryClient.getQueryData<SessionStatus>(sessionKey);
       if (session?.user?.id === user.id) {
@@ -95,10 +97,10 @@ export default function UserPreferencesProvider({
         return next;
       });
     },
-    onError: (_, change) => {
+    onError: (error, change) => {
       setPending((current) =>
         current[change.key]?.change === change
-          ? { ...current, [change.key]: { change, failed: true } }
+          ? { ...current, [change.key]: { change, error } }
           : current,
       );
     },
@@ -107,19 +109,19 @@ export default function UserPreferencesProvider({
   function changePreference(change: PreferenceChange) {
     setPending((current) => ({
       ...current,
-      [change.key]: { change, failed: false },
+      [change.key]: { change },
     }));
     save.mutate(change);
   }
 
-  const failed = updates.filter((update) => update.failed);
+  const failed = updates.filter((update) => update.error);
 
   return (
     <UserPreferencesContext
       value={{
         preferences,
         changePreference,
-        saveFailed: failed.length > 0,
+        saveError: failed[0]?.error ?? null,
         retry: () => {
           for (const { change } of failed) {
             changePreference(change);

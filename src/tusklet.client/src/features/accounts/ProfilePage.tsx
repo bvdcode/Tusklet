@@ -1,6 +1,5 @@
 import CheckCircleOutlined from "@mui/icons-material/CheckCircleOutlined";
 import {
-  Alert,
   Avatar,
   Button,
   Divider,
@@ -34,6 +33,7 @@ export default function ProfilePage({ session, user }: Props) {
   const [redirecting, setRedirecting] = useState(false);
 
   const unlink = useMutation({
+    meta: { errorTitle: "auth.unlinkError" },
     mutationFn: () =>
       changeAccount("/api/auth/openid/link", session.requestToken, "DELETE"),
     onSuccess: () => queryClient.invalidateQueries({ queryKey: sessionKey }),
@@ -123,9 +123,6 @@ export default function ProfilePage({ session, user }: Props) {
             />
           )}
         </Stack>
-        {unlink.isError && (
-          <Alert severity="error">{t("auth.unlinkError")}</Alert>
-        )}
         <Divider />
         <ThemeSettings />
         <Divider />

@@ -83,6 +83,7 @@ export default function useTaskWorkspaceRows(
     entries,
     headings,
     loading,
+    loadError: items.isLoadingError ? items.error : null,
     retryItems: items.isLoadingError ? items.refetch : undefined,
   };
 }

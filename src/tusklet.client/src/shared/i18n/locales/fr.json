@@ -11,6 +11,22 @@
     "save": "Enregistrer",
     "saved": "Enregistré"
   },
+  "errors": {
+    "unavailable": "Le serveur est temporairement indisponible",
+    "timeout": "Le serveur n’a pas répondu à temps",
+    "server": "Le serveur n’a pas pu traiter la requête",
+    "rejected": "Le serveur a rejeté la requête",
+    "invalidRequest": "Le serveur a rejeté la requête car elle était invalide",
+    "signInRequired": "Connectez-vous pour effectuer cette action",
+    "forbidden": "Votre compte n’a pas accès à cette action",
+    "notFound": "L’élément demandé est introuvable",
+    "conflict": "La requête entre en conflit avec les données actuelles",
+    "tooLarge": "La requête dépasse la taille maximale autorisée par le serveur",
+    "rateLimited": "Le serveur a limité la fréquence des requêtes",
+    "network": "Impossible de joindre le serveur. Vérifiez votre connexion réseau.",
+    "client": "Une erreur s’est produite dans l’application pendant cette action.",
+    "http": "{{reason}} (HTTP {{status}})."
+  },
   "pwa": {
     "updateAvailable": "Une nouvelle version de Tusklet est disponible.",
     "update": "Mettre à jour"
@@ -25,7 +41,7 @@
     "loginAction": "Se connecter",
     "setupError": "Impossible de créer le compte. Vérifiez le nom d’utilisateur et le mot de passe.",
     "loginError": "Le nom d’utilisateur ou le mot de passe est incorrect.",
-    "rateLimited": "Trop de tentatives. Réessayez dans une minute.",
+    "rateLimited": "Trop de tentatives. La limite de connexion se réinitialise chaque minute.",
     "loadError": "Impossible de charger votre session.",
     "accountMenu": "Menu du compte",
     "profileSettings": "Paramètres du profil",
@@ -40,8 +56,8 @@
     "linked": "Compte OpenID associé.",
     "notLinked": "Aucun compte OpenID associé.",
     "openIdDisabled": "La connexion avec OpenID est désactivée.",
-    "logoutError": "Impossible de se déconnecter. Réessayez.",
-    "unlinkError": "Impossible de dissocier le compte OpenID. Réessayez."
+    "logoutError": "Impossible de se déconnecter.",
+    "unlinkError": "Impossible de dissocier le compte OpenID."
   },
   "provider": {
     "issuer": "URL de l’émetteur",
@@ -80,7 +96,7 @@
     "partial": "Les catégories ou les notes mises en forme de {{unsupportedTasks}} tâches ne seront pas importées.",
     "shared": "Les listes partagées sont importées en tant que copies personnelles ({{sharedLists}}).",
     "previewError": "Impossible de lire la sauvegarde. Choisissez un ZIP Microsoft To Do compatible de 25 Mo maximum.",
-    "applyError": "Impossible d’importer les tâches. Réessayez.",
+    "applyError": "Impossible d’importer les tâches.",
     "apply": "Importer les tâches",
     "restoreAction": "Restaurer les données",
     "viewTasks": "Voir les tâches",
@@ -105,7 +121,8 @@
       "title": "Étapes",
       "add": "Ajouter une étape",
       "remove": "Supprimer l’étape {{title}}",
-      "progress": "{{completed, number}} sur {{total, number}}"
+      "progress": "{{completed, number}} sur {{total, number}}",
+      "updateError": "Impossible d’enregistrer la modification de l’étape."
     },
     "statusGroupTitle": "{{status}} ({{taskCount, number}})",
     "sortBy": "Trier par",
@@ -179,7 +196,7 @@
       "fourth": "Quatrième",
       "last": "Dernier"
     },
-    "createError": "Impossible de créer la tâche. Réessayez.",
+    "createError": "Impossible de créer la tâche.",
     "complete": "Terminer « {{title}} »",
     "reopen": "Rouvrir « {{title}} »",
     "clearDueDate": "Effacer la date",
@@ -189,7 +206,7 @@
       "chooseYear": "Choisir l’année",
       "chooseDay": "Choisir le jour"
     },
-    "updateError": "Impossible de mettre à jour la tâche. Réessayez.",
+    "updateError": "Impossible de mettre à jour la tâche.",
     "open": "À faire",
     "completed": "Terminées",
     "important": "Important",
@@ -197,6 +214,7 @@
     "repeat_week_many": "Toutes les {{count}} semaines",
     "repeat_month_many": "Tous les {{count}} mois",
     "repeat_year_many": "Tous les {{count}} ans",
-    "recurrenceOccurrences_many": "{{count}} occurrences"
+    "recurrenceOccurrences_many": "{{count}} occurrences",
+    "dueDateError": "Impossible d’enregistrer l’échéance."
   }
 }

@@ -1,5 +1,4 @@
 import {
-  Alert,
   Button,
   Dialog,
   DialogActions,
@@ -39,7 +38,6 @@ export default function TaskDueDatePicker({
   anchor,
   value,
   saving,
-  failed,
   onSave,
   onClose,
 }: {
@@ -47,7 +45,6 @@ export default function TaskDueDatePicker({
   anchor: HTMLElement;
   value: string | null;
   saving: boolean;
-  failed: boolean;
   onSave: (date: string | null) => void;
   onClose: () => void;
 }) {
@@ -64,7 +61,6 @@ export default function TaskDueDatePicker({
     <>
       <DialogContent sx={{ px: { xs: 1.5, sm: 2 }, py: 1.5 }}>
         <Stack spacing={1} useFlexGap>
-          {failed && <Alert severity="error">{t("tasks.updateError")}</Alert>}
           <LocalizationProvider
             dateAdapter={AdapterDayjs}
             adapterLocale={language}

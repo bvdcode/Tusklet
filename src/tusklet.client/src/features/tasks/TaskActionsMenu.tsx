@@ -15,7 +15,6 @@ import {
   MenuItem,
 } from "@mui/material";
 import { useMutation } from "@tanstack/react-query";
-import { useSnackbar } from "notistack";
 import { useTranslation } from "react-i18next";
 import { getShortcutDate } from "./taskDueDate";
 import type { UpdateTaskInput } from "./tasksApi";
@@ -58,12 +57,10 @@ export default function TaskActionsMenu({
   onDelete: (task: TaskRow) => void;
 }) {
   const { t } = useTranslation();
-  const { enqueueSnackbar } = useSnackbar();
   const update = useMutation({
+    meta: { errorTitle: "tasks.updateError" },
     mutationFn: ({ id, input }: { id: string; input: UpdateTaskInput }) =>
       onUpdate(id, input),
-    onError: () =>
-      enqueueSnackbar(t("tasks.updateError"), { variant: "error" }),
   });
 
   if (!task || !position) {

@@ -11,6 +11,22 @@
     "save": "Salvar",
     "saved": "Salvo"
   },
+  "errors": {
+    "unavailable": "O servidor está temporariamente indisponível",
+    "timeout": "O servidor não respondeu a tempo",
+    "server": "O servidor não conseguiu processar a solicitação",
+    "rejected": "O servidor rejeitou a solicitação",
+    "invalidRequest": "O servidor rejeitou a solicitação por ser inválida",
+    "signInRequired": "Entre na sua conta para realizar esta ação",
+    "forbidden": "Sua conta não tem acesso a esta ação",
+    "notFound": "O item solicitado não foi encontrado",
+    "conflict": "A solicitação entra em conflito com os dados atuais",
+    "tooLarge": "A solicitação excede o limite de tamanho do servidor",
+    "rateLimited": "O servidor limitou a frequência de solicitações",
+    "network": "Não foi possível conectar ao servidor. Verifique sua conexão de rede.",
+    "client": "Ocorreu um erro no aplicativo ao realizar esta ação.",
+    "http": "{{reason}} (HTTP {{status}})."
+  },
   "pwa": {
     "updateAvailable": "Está disponível uma nova versão do Tusklet.",
     "update": "Atualizar"
@@ -25,7 +41,7 @@
     "loginAction": "Entrar",
     "setupError": "Não foi possível criar a conta. Verifique o nome de usuário e a senha.",
     "loginError": "O nome de usuário ou a senha está incorreto.",
-    "rateLimited": "Muitas tentativas. Tente novamente em um minuto.",
+    "rateLimited": "Muitas tentativas. O limite de login é redefinido a cada minuto.",
     "loadError": "Não foi possível carregar sua sessão.",
     "accountMenu": "Menu da conta",
     "profileSettings": "Configurações do perfil",
@@ -40,8 +56,8 @@
     "linked": "Conta OpenID vinculada.",
     "notLinked": "Nenhuma conta OpenID vinculada.",
     "openIdDisabled": "O login com OpenID está desativado.",
-    "logoutError": "Não foi possível sair. Tente novamente.",
-    "unlinkError": "Não foi possível desvincular a conta OpenID. Tente novamente."
+    "logoutError": "Não foi possível sair.",
+    "unlinkError": "Não foi possível desvincular a conta OpenID."
   },
   "provider": {
     "issuer": "URL do emissor",
@@ -80,7 +96,7 @@
     "partial": "Categorias ou notas formatadas de {{unsupportedTasks}} tarefas não serão transferidas.",
     "shared": "Listas compartilhadas são importadas como cópias pessoais ({{sharedLists}}).",
     "previewError": "Não foi possível ler o backup. Escolha um ZIP compatível do Microsoft To Do de até 25 MB.",
-    "applyError": "Não foi possível importar as tarefas. Tente novamente.",
+    "applyError": "Não foi possível importar as tarefas.",
     "apply": "Importar tarefas",
     "restoreAction": "Restaurar dados",
     "viewTasks": "Ver tarefas",
@@ -105,7 +121,8 @@
       "title": "Etapas",
       "add": "Adicionar etapa",
       "remove": "Remover etapa {{title}}",
-      "progress": "{{completed, number}} de {{total, number}}"
+      "progress": "{{completed, number}} de {{total, number}}",
+      "updateError": "Não foi possível salvar a alteração na etapa."
     },
     "statusGroupTitle": "{{status}} ({{taskCount, number}})",
     "sortBy": "Ordenar por",
@@ -179,7 +196,7 @@
       "fourth": "Quarto",
       "last": "Último"
     },
-    "createError": "Não foi possível criar a tarefa. Tente novamente.",
+    "createError": "Não foi possível criar a tarefa.",
     "complete": "Concluir “{{title}}”",
     "reopen": "Reabrir “{{title}}”",
     "clearDueDate": "Remover data",
@@ -189,7 +206,7 @@
       "chooseYear": "Escolher ano",
       "chooseDay": "Escolher dia"
     },
-    "updateError": "Não foi possível atualizar a tarefa. Tente novamente.",
+    "updateError": "Não foi possível atualizar a tarefa.",
     "open": "A fazer",
     "completed": "Concluídas",
     "important": "Importante",
@@ -197,6 +214,7 @@
     "repeat_week_many": "A cada {{count}} semanas",
     "repeat_month_many": "A cada {{count}} meses",
     "repeat_year_many": "A cada {{count}} anos",
-    "recurrenceOccurrences_many": "{{count}} ocorrências"
+    "recurrenceOccurrences_many": "{{count}} ocorrências",
+    "dueDateError": "Não foi possível salvar o prazo."
   }
 }

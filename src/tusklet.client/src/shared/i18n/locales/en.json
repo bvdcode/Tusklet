@@ -11,6 +11,22 @@
     "save": "Save",
     "saved": "Saved"
   },
+  "errors": {
+    "unavailable": "The server is temporarily unavailable",
+    "timeout": "The server did not respond in time",
+    "server": "The server could not complete the request",
+    "rejected": "The server rejected the request",
+    "invalidRequest": "The server rejected the request as invalid",
+    "signInRequired": "Sign in to perform this action",
+    "forbidden": "Your account does not have access to this action",
+    "notFound": "The requested item could not be found",
+    "conflict": "The request conflicts with the current data",
+    "tooLarge": "The request exceeds the server's size limit",
+    "rateLimited": "The server limited the request rate",
+    "network": "Could not connect to the server. Check your network connection.",
+    "client": "The application encountered an error while performing this action.",
+    "http": "{{reason}} (HTTP {{status}})."
+  },
   "pwa": {
     "updateAvailable": "A new version of Tusklet is available.",
     "update": "Update"
@@ -25,7 +41,7 @@
     "loginAction": "Sign in",
     "setupError": "Could not create the account. Check the username and password.",
     "loginError": "The username or password is incorrect.",
-    "rateLimited": "Too many attempts. Try again in a minute.",
+    "rateLimited": "Too many attempts. The sign-in limit resets every minute.",
     "loadError": "Could not load your session.",
     "accountMenu": "Account menu",
     "profileSettings": "Profile settings",
@@ -40,8 +56,8 @@
     "linked": "OpenID account linked.",
     "notLinked": "No OpenID account linked.",
     "openIdDisabled": "OpenID sign-in is disabled.",
-    "logoutError": "Could not sign out. Try again.",
-    "unlinkError": "Could not unlink the OpenID account. Try again."
+    "logoutError": "Could not sign out.",
+    "unlinkError": "Could not unlink the OpenID account."
   },
   "provider": {
     "issuer": "Issuer URL",
@@ -80,7 +96,7 @@
     "partial": "Categories or formatted notes won’t transfer on {{unsupportedTasks}} tasks.",
     "shared": "Shared lists are imported as personal copies ({{sharedLists}}).",
     "previewError": "Could not read the backup. Choose a supported Microsoft To Do ZIP under 25 MB.",
-    "applyError": "Could not import the tasks. Try again.",
+    "applyError": "Could not import the tasks.",
     "apply": "Import tasks",
     "restoreAction": "Restore details",
     "viewTasks": "View tasks"
@@ -103,7 +119,8 @@
       "title": "Steps",
       "add": "Add step",
       "remove": "Remove step {{title}}",
-      "progress": "{{completed, number}} of {{total, number}}"
+      "progress": "{{completed, number}} of {{total, number}}",
+      "updateError": "Could not save the step change."
     },
     "statusGroupTitle": "{{status}} ({{taskCount, number}})",
     "sortBy": "Sort by",
@@ -177,7 +194,7 @@
       "fourth": "Fourth",
       "last": "Last"
     },
-    "createError": "Could not create the task. Try again.",
+    "createError": "Could not create the task.",
     "complete": "Complete {{title}}",
     "reopen": "Reopen {{title}}",
     "clearDueDate": "Clear date",
@@ -187,9 +204,10 @@
       "chooseYear": "Choose year",
       "chooseDay": "Choose day"
     },
-    "updateError": "Could not update the task. Try again.",
+    "updateError": "Could not update the task.",
     "open": "To do",
     "completed": "Completed",
-    "important": "Important"
+    "important": "Important",
+    "dueDateError": "Could not save the due date."
   }
 }

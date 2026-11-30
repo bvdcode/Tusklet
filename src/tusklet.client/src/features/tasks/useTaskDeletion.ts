@@ -13,6 +13,7 @@ export default function useTaskDeletion(
   const taskRequest = useTaskRequest(requestToken);
   const [task, setTask] = useState<TaskRow | null>(null);
   const deletion = useMutation({
+    meta: { errorTitle: "tasks.deleteError" },
     mutationFn: (target: TaskRow) => deleteTask(target.id, taskRequest()),
     onSuccess: async (_, target) => {
       const queryKey = [...taskItemsKey, ownerId];
@@ -29,7 +30,6 @@ export default function useTaskDeletion(
   return {
     task,
     saving: deletion.isPending,
-    failed: deletion.isError,
     open: (target: TaskRow) => {
       deletion.reset();
       setTask(target);

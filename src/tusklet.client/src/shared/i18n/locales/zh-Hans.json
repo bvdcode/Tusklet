@@ -11,6 +11,22 @@
     "save": "保存",
     "saved": "已保存"
   },
+  "errors": {
+    "unavailable": "服务器暂时不可用",
+    "timeout": "服务器未及时响应",
+    "server": "服务器无法完成请求",
+    "rejected": "服务器拒绝了请求",
+    "invalidRequest": "服务器拒绝了无效的请求",
+    "signInRequired": "请先登录，再执行此操作",
+    "forbidden": "你的账号无权执行此操作",
+    "notFound": "找不到请求的项目",
+    "conflict": "请求与当前数据冲突",
+    "tooLarge": "请求大小超过服务器限制",
+    "rateLimited": "服务器限制了请求频率",
+    "network": "无法连接到服务器。请检查网络连接。",
+    "client": "执行此操作时应用发生错误。",
+    "http": "{{reason}}（HTTP {{status}}）。"
+  },
   "pwa": {
     "updateAvailable": "Tusklet 有新版本可用。",
     "update": "更新"
@@ -25,7 +41,7 @@
     "loginAction": "登录",
     "setupError": "无法创建账号。请检查用户名和密码。",
     "loginError": "用户名或密码不正确。",
-    "rateLimited": "尝试次数过多。请一分钟后重试。",
+    "rateLimited": "尝试次数过多。登录限制每分钟重置一次。",
     "loadError": "无法加载登录会话。",
     "accountMenu": "账号菜单",
     "profileSettings": "个人资料设置",
@@ -40,8 +56,8 @@
     "linked": "OpenID 账号已关联。",
     "notLinked": "未关联 OpenID 账号。",
     "openIdDisabled": "OpenID 登录已禁用。",
-    "logoutError": "无法退出登录。请重试。",
-    "unlinkError": "无法取消关联 OpenID 账号。请重试。"
+    "logoutError": "无法退出登录。",
+    "unlinkError": "无法取消关联 OpenID 账号。"
   },
   "provider": {
     "issuer": "颁发者 URL",
@@ -80,7 +96,7 @@
     "partial": "{{unsupportedTasks}} 项任务的类别或格式化备注将不会导入。",
     "shared": "共享列表将作为个人副本导入（{{sharedLists}} 个）。",
     "previewError": "无法读取备份。请选择受支持且不超过 25 MB 的 Microsoft To Do ZIP 文件。",
-    "applyError": "无法导入任务。请重试。",
+    "applyError": "无法导入任务。",
     "apply": "导入任务",
     "restoreAction": "恢复信息",
     "viewTasks": "查看任务"
@@ -103,7 +119,8 @@
       "title": "步骤",
       "add": "添加步骤",
       "remove": "移除步骤 {{title}}",
-      "progress": "已完成 {{completed, number}} / {{total, number}}"
+      "progress": "已完成 {{completed, number}} / {{total, number}}",
+      "updateError": "无法保存步骤更改。"
     },
     "statusGroupTitle": "{{status}} ({{taskCount, number}})",
     "sortBy": "排序依据",
@@ -177,7 +194,7 @@
       "fourth": "第四个",
       "last": "最后一个"
     },
-    "createError": "无法创建任务。请重试。",
+    "createError": "无法创建任务。",
     "complete": "完成「{{title}}」",
     "reopen": "重新打开「{{title}}」",
     "clearDueDate": "清除日期",
@@ -187,9 +204,10 @@
       "chooseYear": "选择年份",
       "chooseDay": "选择日期"
     },
-    "updateError": "无法更新任务。请重试。",
+    "updateError": "无法更新任务。",
     "open": "待办",
     "completed": "已完成",
-    "important": "重要"
+    "important": "重要",
+    "dueDateError": "无法保存截止日期。"
   }
 }

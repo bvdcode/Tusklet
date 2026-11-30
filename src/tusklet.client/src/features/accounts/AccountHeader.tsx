@@ -2,7 +2,6 @@ import AdminPanelSettingsOutlined from "@mui/icons-material/AdminPanelSettingsOu
 import LogoutOutlined from "@mui/icons-material/LogoutOutlined";
 import PersonOutlined from "@mui/icons-material/PersonOutlined";
 import {
-  Alert,
   AppBar,
   Avatar,
   Box,
@@ -57,6 +56,7 @@ export default function AccountHeader({
   const open = anchor !== null;
 
   const logout = useMutation({
+    meta: { errorTitle: "auth.logoutError" },
     mutationFn: () =>
       changeAccount("/api/auth/logout", session.requestToken, "POST"),
     onSuccess: async () => {
@@ -216,11 +216,6 @@ export default function AccountHeader({
               </ListItemIcon>
               <ListItemText>{t("auth.logout")}</ListItemText>
             </MenuItem>
-            {logout.isError && (
-              <Alert severity="error" sx={{ mx: 1, my: 0.5, maxWidth: 240 }}>
-                {t("auth.logoutError")}
-              </Alert>
-            )}
           </Menu>
         </Toolbar>
       </Container>

@@ -3,7 +3,6 @@ import KeyboardArrowDownRounded from "@mui/icons-material/KeyboardArrowDownRound
 import StarBorderRounded from "@mui/icons-material/StarBorderRounded";
 import StarRounded from "@mui/icons-material/StarRounded";
 import {
-  Alert,
   Box,
   List,
   ListItem,
@@ -60,7 +59,12 @@ export default function TaskDetailsContent({
   const [dueDateAnchor, setDueDateAnchor] = useState<HTMLElement | null>(null);
   const [listAnchor, setListAnchor] = useState<HTMLElement | null>(null);
   const edit = useMutation({
+    meta: { errorTitle: "tasks.updateError" },
     mutationFn: (input: UpdateTaskInput) => onUpdate(task.id, input),
+  });
+  const dueDate = useMutation({
+    meta: { errorTitle: "tasks.dueDateError" },
+    mutationFn: (value: string | null) => onUpdate(task.id, { dueDate: value }),
     onSuccess: () => setDueDateAnchor(null),
   });
   const date = new Intl.DateTimeFormat(i18n.resolvedLanguage, {
@@ -69,7 +73,6 @@ export default function TaskDetailsContent({
   });
 
   function editDueDate(anchor: HTMLElement | null) {
-    edit.reset();
     setDueDateAnchor(anchor);
   }
 
@@ -97,11 +100,6 @@ export default function TaskDetailsContent({
           scrollbarWidth: "thin",
         }}
       >
-        {edit.isError && !dueDateAnchor && (
-          <Alert severity="error" onClose={() => edit.reset()} sx={{ mb: 1 }}>
-            {t("tasks.updateError")}
-          </Alert>
-        )}
         <TaskChecklist
           taskId={task.id}
           steps={task.steps}
@@ -251,9 +249,8 @@ export default function TaskDetailsContent({
           id={dueDatePickerId}
           anchor={dueDateAnchor}
           value={task.dueDate}
-          saving={edit.isPending}
-          failed={edit.isError}
-          onSave={(dueDate) => edit.mutate({ dueDate })}
+          saving={dueDate.isPending}
+          onSave={dueDate.mutate}
           onClose={() => editDueDate(null)}
         />
       )}

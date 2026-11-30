@@ -9,6 +9,8 @@ import {
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { useState, type FormEvent } from "react";
 import { useTranslation } from "react-i18next";
+import { apiErrorMessage } from "../../shared/apiErrorMessage";
+import { ApiError } from "../../shared/apiRequest";
 import OpenIdButton from "./OpenIdButton";
 import { changeAccount, type SessionStatus, sessionKey } from "./accountsApi";
 
@@ -35,6 +37,21 @@ export default function SignInForm({ session }: Props) {
   });
   const busy = signIn.isPending || redirecting;
 
+  function errorMessage(error: Error) {
+    if (error instanceof ApiError) {
+      if (error.status === 429) {
+        return t("auth.rateLimited");
+      }
+      if (setupRequired && error.status === 400) {
+        return t("auth.setupError");
+      }
+      if (!setupRequired && error.status === 401) {
+        return t("auth.loginError");
+      }
+    }
+    return apiErrorMessage(error, t);
+  }
+
   function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     if (!busy) {
@@ -48,15 +65,7 @@ export default function SignInForm({ session }: Props) {
         {t(setupRequired ? "auth.setupTitle" : "auth.loginTitle")}
       </Typography>
       {signIn.isError && (
-        <Alert severity="error">
-          {t(
-            signIn.error.message === "429"
-              ? "auth.rateLimited"
-              : setupRequired
-                ? "auth.setupError"
-                : "auth.loginError",
-          )}
-        </Alert>
+        <Alert severity="error">{errorMessage(signIn.error)}</Alert>
       )}
       <Stack
         component="form"

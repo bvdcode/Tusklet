@@ -3,7 +3,6 @@ import CheckCircleOutlined from "@mui/icons-material/CheckCircleOutlined";
 import CloseRounded from "@mui/icons-material/CloseRounded";
 import RadioButtonUnchecked from "@mui/icons-material/RadioButtonUnchecked";
 import {
-  Alert,
   Checkbox,
   CircularProgress,
   Collapse,
@@ -53,8 +52,7 @@ export default function TaskChecklist({
   const addButton = useRef<HTMLDivElement>(null);
   const addInput = useRef<HTMLInputElement>(null);
   const checklist = useTaskChecklist(taskId, ownerId, requestToken);
-  const { adding, addedStepId, dismissError, hasError, stepPending } =
-    checklist;
+  const { adding, addedStepId, stepPending } = checklist;
   const reducedMotion = useMediaQuery("(prefers-reduced-motion: reduce)");
   const hasSteps = steps.length > 0;
   const showAddForm = hasSteps || enteringFirstStep;
@@ -291,11 +289,6 @@ export default function TaskChecklist({
           />
         </Stack>
       </Collapse>
-      {hasError && (
-        <Alert severity="error" onClose={dismissError} sx={{ mx: 2, mt: 1 }}>
-          {t("tasks.updateError")}
-        </Alert>
-      )}
     </Stack>
   );
 }

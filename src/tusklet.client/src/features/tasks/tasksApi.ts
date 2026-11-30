@@ -1,3 +1,5 @@
+import { fetchApi } from "../../shared/apiRequest";
+
 export type TaskImportReport = {
   lists: number;
   tasks: number;
@@ -105,10 +107,7 @@ function mutationHeaders(request: TaskRequest, json = false) {
 }
 
 export async function readTaskLists(signal: AbortSignal): Promise<TaskList[]> {
-  const response = await fetch("/api/tasks/lists", { signal });
-  if (!response.ok) {
-    throw new Error(String(response.status));
-  }
+  const response = await fetchApi("/api/tasks/lists", { signal });
   return response.json();
 }
 
@@ -119,10 +118,7 @@ export async function readTaskItems(
   const path = listId
     ? `/api/tasks?${new URLSearchParams({ listId })}`
     : "/api/tasks";
-  const response = await fetch(path, { signal });
-  if (!response.ok) {
-    throw new Error(String(response.status));
-  }
+  const response = await fetchApi(path, { signal });
   return response.json();
 }
 
@@ -130,14 +126,11 @@ export async function createTask(
   input: CreateTaskInput,
   request: TaskRequest,
 ): Promise<{ listId: string }> {
-  const response = await fetch("/api/tasks", {
+  const response = await fetchApi("/api/tasks", {
     method: "POST",
     headers: mutationHeaders(request, true),
     body: JSON.stringify(input),
   });
-  if (!response.ok) {
-    throw new Error(String(response.status));
-  }
   return response.json();
 }
 
@@ -146,14 +139,11 @@ export async function setTaskCompletion(
   isCompleted: boolean,
   request: TaskRequest,
 ): Promise<void> {
-  const response = await fetch(`/api/tasks/${id}/completion`, {
+  await fetchApi(`/api/tasks/${id}/completion`, {
     method: "PUT",
     headers: mutationHeaders(request, true),
     body: JSON.stringify({ isCompleted }),
   });
-  if (!response.ok) {
-    throw new Error(String(response.status));
-  }
 }
 
 export async function createTaskStep(
@@ -161,14 +151,11 @@ export async function createTaskStep(
   title: string,
   request: TaskRequest,
 ): Promise<TaskStep> {
-  const response = await fetch(`/api/tasks/${taskId}/steps`, {
+  const response = await fetchApi(`/api/tasks/${taskId}/steps`, {
     method: "POST",
     headers: mutationHeaders(request, true),
     body: JSON.stringify({ title }),
   });
-  if (!response.ok) {
-    throw new Error(String(response.status));
-  }
   return response.json();
 }
 
@@ -178,7 +165,7 @@ export async function setTaskStepCompletion(
   isCompleted: boolean,
   request: TaskRequest,
 ): Promise<{ taskCompleted: boolean }> {
-  const response = await fetch(
+  const response = await fetchApi(
     `/api/tasks/${taskId}/steps/${stepId}/completion`,
     {
       method: "PUT",
@@ -186,9 +173,6 @@ export async function setTaskStepCompletion(
       body: JSON.stringify({ isCompleted }),
     },
   );
-  if (!response.ok) {
-    throw new Error(String(response.status));
-  }
   return response.json();
 }
 
@@ -198,14 +182,11 @@ export async function renameTaskStep(
   title: string,
   request: TaskRequest,
 ): Promise<void> {
-  const response = await fetch(`/api/tasks/${taskId}/steps/${stepId}`, {
+  await fetchApi(`/api/tasks/${taskId}/steps/${stepId}`, {
     method: "PATCH",
     headers: mutationHeaders(request, true),
     body: JSON.stringify({ title }),
   });
-  if (!response.ok) {
-    throw new Error(String(response.status));
-  }
 }
 
 export async function deleteTaskStep(
@@ -213,13 +194,10 @@ export async function deleteTaskStep(
   stepId: string,
   request: TaskRequest,
 ): Promise<void> {
-  const response = await fetch(`/api/tasks/${taskId}/steps/${stepId}`, {
+  await fetchApi(`/api/tasks/${taskId}/steps/${stepId}`, {
     method: "DELETE",
     headers: mutationHeaders(request),
   });
-  if (!response.ok) {
-    throw new Error(String(response.status));
-  }
 }
 
 export async function updateTask(
@@ -227,27 +205,21 @@ export async function updateTask(
   input: UpdateTaskInput,
   request: TaskRequest,
 ): Promise<void> {
-  const response = await fetch(`/api/tasks/${id}`, {
+  await fetchApi(`/api/tasks/${id}`, {
     method: "PATCH",
     headers: mutationHeaders(request, true),
     body: JSON.stringify(input),
   });
-  if (!response.ok) {
-    throw new Error(String(response.status));
-  }
 }
 
 export async function deleteTask(
   id: string,
   request: TaskRequest,
 ): Promise<void> {
-  const response = await fetch(`/api/tasks/${id}`, {
+  await fetchApi(`/api/tasks/${id}`, {
     method: "DELETE",
     headers: mutationHeaders(request),
   });
-  if (!response.ok) {
-    throw new Error(String(response.status));
-  }
 }
 
 export async function importTasks(
@@ -257,13 +229,10 @@ export async function importTasks(
 ): Promise<TaskImportReport> {
   const body = new FormData();
   body.set("file", file);
-  const response = await fetch(`/api/tasks/import?preview=${preview}`, {
+  const response = await fetchApi(`/api/tasks/import?preview=${preview}`, {
     method: "POST",
     headers: mutationHeaders(request),
     body,
   });
-  if (!response.ok) {
-    throw new Error(String(response.status));
-  }
   return response.json();
 }

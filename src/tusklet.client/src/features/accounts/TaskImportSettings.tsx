@@ -4,6 +4,8 @@ import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Link } from "react-router-dom";
+import { apiErrorMessage } from "../../shared/apiErrorMessage";
+import { ApiError } from "../../shared/apiRequest";
 import { tasksPath } from "../tasks/taskRoutes";
 import { importTasks, taskItemsKey, taskListsKey } from "../tasks/tasksApi";
 import useTaskRequest from "../tasks/useTaskRequest";
@@ -22,6 +24,7 @@ export default function TaskImportSettings({
     mutationFn: (backup: File) => importTasks(backup, taskRequest(), true),
   });
   const apply = useMutation({
+    meta: { errorTitle: "import.applyError" },
     mutationFn: (backup: File) => importTasks(backup, taskRequest(), false),
     onSuccess: async () => {
       await Promise.all([
@@ -86,10 +89,11 @@ export default function TaskImportSettings({
         </Typography>
       )}
       {preview.isError && (
-        <Alert severity="error">{t("import.previewError")}</Alert>
-      )}
-      {apply.isError && (
-        <Alert severity="error">{t("import.applyError")}</Alert>
+        <Alert severity="error">
+          {preview.error instanceof ApiError && preview.error.status === 400
+            ? t("import.previewError")
+            : apiErrorMessage(preview.error, t)}
+        </Alert>
       )}
       {report && (
         <Stack spacing={1.25}>

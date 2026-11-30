@@ -11,6 +11,22 @@
     "save": "Simpan",
     "saved": "Tersimpan"
   },
+  "errors": {
+    "unavailable": "Server untuk sementara tidak tersedia",
+    "timeout": "Server tidak merespons tepat waktu",
+    "server": "Server tidak dapat memproses permintaan",
+    "rejected": "Server menolak permintaan",
+    "invalidRequest": "Server menolak permintaan karena tidak valid",
+    "signInRequired": "Masuk untuk melakukan tindakan ini",
+    "forbidden": "Akun Anda tidak memiliki akses untuk tindakan ini",
+    "notFound": "Item yang diminta tidak ditemukan",
+    "conflict": "Permintaan bertentangan dengan data saat ini",
+    "tooLarge": "Ukuran permintaan melebihi batas server",
+    "rateLimited": "Server membatasi frekuensi permintaan",
+    "network": "Tidak dapat terhubung ke server. Periksa koneksi jaringan Anda.",
+    "client": "Terjadi kesalahan di aplikasi saat melakukan tindakan ini.",
+    "http": "{{reason}} (HTTP {{status}})."
+  },
   "pwa": {
     "updateAvailable": "Versi baru Tusklet tersedia.",
     "update": "Perbarui"
@@ -25,7 +41,7 @@
     "loginAction": "Masuk",
     "setupError": "Akun tidak dapat dibuat. Periksa nama pengguna dan kata sandi.",
     "loginError": "Nama pengguna atau kata sandi salah.",
-    "rateLimited": "Terlalu banyak percobaan. Coba lagi dalam satu menit.",
+    "rateLimited": "Terlalu banyak percobaan. Batas masuk diatur ulang setiap menit.",
     "loadError": "Sesi tidak dapat dimuat.",
     "accountMenu": "Menu akun",
     "profileSettings": "Pengaturan profil",
@@ -40,8 +56,8 @@
     "linked": "Akun OpenID ditautkan.",
     "notLinked": "Belum ada akun OpenID yang ditautkan.",
     "openIdDisabled": "Masuk dengan OpenID dinonaktifkan.",
-    "logoutError": "Tidak dapat keluar. Coba lagi.",
-    "unlinkError": "Tautan akun OpenID tidak dapat diputus. Coba lagi."
+    "logoutError": "Tidak dapat keluar.",
+    "unlinkError": "Tautan akun OpenID tidak dapat diputus."
   },
   "provider": {
     "issuer": "URL penerbit",
@@ -80,7 +96,7 @@
     "partial": "Kategori atau catatan berformat pada {{unsupportedTasks}} tugas tidak akan dipindahkan.",
     "shared": "Daftar bersama diimpor sebagai salinan pribadi ({{sharedLists}}).",
     "previewError": "Cadangan tidak dapat dibaca. Pilih ZIP Microsoft To Do yang didukung dengan ukuran maksimal 25 MB.",
-    "applyError": "Tugas tidak dapat diimpor. Coba lagi.",
+    "applyError": "Tugas tidak dapat diimpor.",
     "apply": "Impor tugas",
     "restoreAction": "Pulihkan detail",
     "viewTasks": "Lihat tugas"
@@ -103,7 +119,8 @@
       "title": "Langkah",
       "add": "Tambahkan langkah",
       "remove": "Hapus langkah {{title}}",
-      "progress": "{{completed, number}} dari {{total, number}}"
+      "progress": "{{completed, number}} dari {{total, number}}",
+      "updateError": "Perubahan langkah tidak dapat disimpan."
     },
     "statusGroupTitle": "{{status}} ({{taskCount, number}})",
     "sortBy": "Urutkan menurut",
@@ -177,7 +194,7 @@
       "fourth": "Keempat",
       "last": "Terakhir"
     },
-    "createError": "Tugas tidak dapat dibuat. Coba lagi.",
+    "createError": "Tugas tidak dapat dibuat.",
     "complete": "Selesaikan “{{title}}”",
     "reopen": "Buka kembali “{{title}}”",
     "clearDueDate": "Hapus tanggal",
@@ -187,9 +204,10 @@
       "chooseYear": "Pilih tahun",
       "chooseDay": "Pilih hari"
     },
-    "updateError": "Tugas tidak dapat diperbarui. Coba lagi.",
+    "updateError": "Tugas tidak dapat diperbarui.",
     "open": "Belum selesai",
     "completed": "Selesai",
-    "important": "Penting"
+    "important": "Penting",
+    "dueDateError": "Tenggat tidak dapat disimpan."
   }
 }

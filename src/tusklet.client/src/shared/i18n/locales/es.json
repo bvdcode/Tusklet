@@ -11,6 +11,22 @@
     "save": "Guardar",
     "saved": "Guardado"
   },
+  "errors": {
+    "unavailable": "El servidor no está disponible temporalmente",
+    "timeout": "El servidor no respondió a tiempo",
+    "server": "El servidor no pudo procesar la solicitud",
+    "rejected": "El servidor rechazó la solicitud",
+    "invalidRequest": "El servidor rechazó la solicitud por no ser válida",
+    "signInRequired": "Inicia sesión para realizar esta acción",
+    "forbidden": "Tu cuenta no tiene acceso a esta acción",
+    "notFound": "No se encontró el elemento solicitado",
+    "conflict": "La solicitud entra en conflicto con los datos actuales",
+    "tooLarge": "La solicitud supera el tamaño permitido por el servidor",
+    "rateLimited": "El servidor limitó la frecuencia de las solicitudes",
+    "network": "No se pudo conectar con el servidor. Comprueba la conexión de red.",
+    "client": "Se produjo un error en la aplicación al realizar esta acción.",
+    "http": "{{reason}} (HTTP {{status}})."
+  },
   "pwa": {
     "updateAvailable": "Hay una nueva versión de Tusklet.",
     "update": "Actualizar"
@@ -25,7 +41,7 @@
     "loginAction": "Iniciar sesión",
     "setupError": "No se pudo crear la cuenta. Comprueba el usuario y la contraseña.",
     "loginError": "El usuario o la contraseña son incorrectos.",
-    "rateLimited": "Demasiados intentos. Vuelve a intentarlo en un minuto.",
+    "rateLimited": "Demasiados intentos. El límite de inicio de sesión se restablece cada minuto.",
     "loadError": "No se pudo cargar la sesión.",
     "accountMenu": "Menú de cuenta",
     "profileSettings": "Configuración del perfil",
@@ -40,8 +56,8 @@
     "linked": "Cuenta de OpenID vinculada.",
     "notLinked": "No hay ninguna cuenta de OpenID vinculada.",
     "openIdDisabled": "El inicio de sesión con OpenID está desactivado.",
-    "logoutError": "No se pudo cerrar la sesión. Vuelve a intentarlo.",
-    "unlinkError": "No se pudo desvincular la cuenta de OpenID. Vuelve a intentarlo."
+    "logoutError": "No se pudo cerrar la sesión.",
+    "unlinkError": "No se pudo desvincular la cuenta de OpenID."
   },
   "provider": {
     "issuer": "URL del emisor",
@@ -80,7 +96,7 @@
     "partial": "No se transferirán las categorías o las notas con formato de {{unsupportedTasks}} tareas.",
     "shared": "Las listas compartidas se importan como copias personales ({{sharedLists}}).",
     "previewError": "No se pudo leer la copia. Elige un ZIP compatible de Microsoft To Do de hasta 25 MB.",
-    "applyError": "No se pudieron importar las tareas. Vuelve a intentarlo.",
+    "applyError": "No se pudieron importar las tareas.",
     "apply": "Importar tareas",
     "restoreAction": "Restaurar datos",
     "viewTasks": "Ver tareas",
@@ -105,7 +121,8 @@
       "title": "Pasos",
       "add": "Añadir paso",
       "remove": "Eliminar paso {{title}}",
-      "progress": "{{completed, number}} de {{total, number}}"
+      "progress": "{{completed, number}} de {{total, number}}",
+      "updateError": "No se pudo guardar el cambio en el paso."
     },
     "statusGroupTitle": "{{status}} ({{taskCount, number}})",
     "sortBy": "Ordenar por",
@@ -179,7 +196,7 @@
       "fourth": "Cuarto",
       "last": "Último"
     },
-    "createError": "No se pudo crear la tarea. Vuelve a intentarlo.",
+    "createError": "No se pudo crear la tarea.",
     "complete": "Completar «{{title}}»",
     "reopen": "Reabrir «{{title}}»",
     "clearDueDate": "Quitar fecha",
@@ -189,7 +206,7 @@
       "chooseYear": "Elegir año",
       "chooseDay": "Elegir día"
     },
-    "updateError": "No se pudo actualizar la tarea. Vuelve a intentarlo.",
+    "updateError": "No se pudo actualizar la tarea.",
     "open": "Pendientes",
     "completed": "Completadas",
     "important": "Importante",
@@ -197,6 +214,7 @@
     "repeat_week_many": "Cada {{count}} semanas",
     "repeat_month_many": "Cada {{count}} meses",
     "repeat_year_many": "Cada {{count}} años",
-    "recurrenceOccurrences_many": "{{count}} veces"
+    "recurrenceOccurrences_many": "{{count}} veces",
+    "dueDateError": "No se pudo guardar la fecha de vencimiento."
   }
 }

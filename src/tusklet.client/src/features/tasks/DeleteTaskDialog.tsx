@@ -1,5 +1,4 @@
 import {
-  Alert,
   Button,
   Dialog,
   DialogActions,
@@ -14,13 +13,11 @@ import { useTranslation } from "react-i18next";
 export default function DeleteTaskDialog({
   title,
   saving,
-  failed,
   onCancel,
   onConfirm,
 }: {
   title: string;
   saving: boolean;
-  failed: boolean;
   onCancel: () => void;
   onConfirm: () => void;
 }) {
@@ -57,11 +54,6 @@ export default function DeleteTaskDialog({
         <DialogContentText id={messageId} sx={{ overflowWrap: "anywhere" }}>
           {t("tasks.deleteConfirm", { title })}
         </DialogContentText>
-        {failed && (
-          <Alert severity="error" sx={{ mt: 2 }}>
-            {t("tasks.deleteError")}
-          </Alert>
-        )}
       </DialogContent>
       <DialogActions
         sx={{

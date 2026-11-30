@@ -16,7 +16,7 @@ import type { OpenIdSettings, OpenIdSettingsInput } from "./accountsApi";
 type Props = {
   settings: OpenIdSettings | null;
   isSaving: boolean;
-  saveFailed: boolean;
+  saveError: string | null;
   onSave: (input: OpenIdSettingsInput) => void;
   saveSucceeded: boolean;
   onEdit: () => void;
@@ -25,7 +25,7 @@ type Props = {
 export default function ProviderForm({
   settings,
   isSaving,
-  saveFailed,
+  saveError,
   onSave,
   saveSucceeded,
   onEdit,
@@ -83,7 +83,7 @@ export default function ProviderForm({
       aria-busy={isSaving}
     >
       {saveSucceeded && <Alert severity="success">{t("provider.saved")}</Alert>}
-      {saveFailed && <Alert severity="error">{t("provider.saveError")}</Alert>}
+      {saveError && <Alert severity="error">{saveError}</Alert>}
       <TextField
         name="issuer"
         label={t("provider.issuer")}

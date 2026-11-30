@@ -3,6 +3,7 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useId, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import type { VirtuosoHandle } from "react-virtuoso";
+import { apiErrorMessage } from "../../shared/apiErrorMessage";
 import PageProgress from "../../shared/PageProgress";
 import AccountPageLayout, {
   type AccountPage,
@@ -72,7 +73,7 @@ export default function Workspace(account: AccountPage) {
   const taskLists = lists.data ?? [];
   const defaultList = taskLists.find((list) => list.isInbox) ?? taskLists[0];
   const active = taskLists.find((list) => list.id === selectedId);
-  const { rows, entries, headings, loading, retryItems } = useTaskWorkspaceRows(
+  const taskRows = useTaskWorkspaceRows(
     ownerId,
     taskLists,
     active,
@@ -81,12 +82,14 @@ export default function Workspace(account: AccountPage) {
     searchOpen ? search : "",
     lists.isPending,
   );
-  const loadFailed = lists.isLoadingError || retryItems !== undefined;
+  const { rows, entries, headings, loading, retryItems } = taskRows;
+  const loadError = lists.isLoadingError ? lists.error : taskRows.loadError;
   const hasEntries = entries.length > 0;
   const currentTask = rows.find((task) => task.id === taskId);
   const detailsOpen = currentTask !== undefined;
 
   const create = useMutation({
+    meta: { errorTitle: "tasks.createError" },
     mutationFn: (input: CreateTaskInput) => createTask(input, taskRequest()),
     onSuccess: async () => {
       setCreating(false);
@@ -219,7 +222,7 @@ export default function Workspace(account: AccountPage) {
       </Typography>
       <Box sx={taskWorkspaceLayout(detailsOpen)}>
         <Stack spacing={2} useFlexGap sx={taskListColumn}>
-          {loadFailed && (
+          {loadError && (
             <Alert
               severity="error"
               sx={taskListNotice}
@@ -229,10 +232,11 @@ export default function Workspace(account: AccountPage) {
                 </Button>
               }
             >
-              {t("tasks.loadError")}
+              <span>{t("tasks.loadError")}</span>{" "}
+              {apiErrorMessage(loadError, t)}
             </Alert>
           )}
-          {!loading && !loadFailed && !hasEntries && (
+          {!loading && !loadError && !hasEntries && (
             <Typography color="text.secondary" sx={taskListNotice}>
               {t(
                 searchOpen && search.trim()
@@ -240,11 +244,6 @@ export default function Workspace(account: AccountPage) {
                   : "tasks.empty",
               )}
             </Typography>
-          )}
-          {completion.isError && (
-            <Alert severity="error" sx={taskListNotice}>
-              {t("tasks.updateError")}
-            </Alert>
           )}
           <Paper variant="outlined" hidden={!hasEntries} sx={taskListFrame}>
             <Box
@@ -290,7 +289,6 @@ export default function Workspace(account: AccountPage) {
         <DeleteTaskDialog
           title={deletion.task.title}
           saving={deletion.saving}
-          failed={deletion.failed}
           onCancel={deletion.close}
           onConfirm={deletion.confirm}
         />
@@ -300,7 +298,6 @@ export default function Workspace(account: AccountPage) {
           listId={active?.id ?? defaultList?.id ?? null}
           lists={active ? [] : taskLists}
           saving={create.isPending}
-          failed={create.isError}
           onSave={create.mutate}
           onClose={() => setCreating(false)}
         />

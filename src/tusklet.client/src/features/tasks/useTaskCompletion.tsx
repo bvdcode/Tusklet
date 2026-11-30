@@ -39,7 +39,8 @@ export default function useTaskCompletion(
     };
   }, [closeSnackbar]);
 
-  const { mutate, isPending, isError } = useMutation({
+  const { mutate, isPending } = useMutation({
+    meta: { errorTitle: "tasks.updateError" },
     scope: { id: `task-completion:${ownerId}` },
     mutationFn: ({
       task,
@@ -103,5 +104,5 @@ export default function useTaskCompletion(
     [closeSnackbar, mutate],
   );
 
-  return { changeCompletion, isPending, isError };
+  return { changeCompletion, isPending };
 }

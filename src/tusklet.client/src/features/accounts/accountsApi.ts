@@ -1,3 +1,4 @@
+import { fetchApi } from "../../shared/apiRequest";
 import type { UserPreferences } from "./userPreferences";
 
 export type SessionUser = {
@@ -31,20 +32,14 @@ export type OpenIdSettingsInput = Omit<OpenIdSettings, "hasClientSecret"> & {
 export const sessionKey = ["session"];
 
 export async function readSession(signal: AbortSignal): Promise<SessionStatus> {
-  const response = await fetch("/api/auth/session", { signal });
-  if (!response.ok) {
-    throw new Error("session");
-  }
+  const response = await fetchApi("/api/auth/session", { signal });
   return response.json();
 }
 
 export async function readOpenIdSettings(
   signal: AbortSignal,
 ): Promise<OpenIdSettings | null> {
-  const response = await fetch("/api/admin/openid", { signal });
-  if (!response.ok) {
-    throw new Error("openid");
-  }
+  const response = await fetchApi("/api/admin/openid", { signal });
   return response.status === 204 ? null : response.json();
 }
 
@@ -54,7 +49,7 @@ export async function changeAccount(
   method: "POST" | "PUT" | "DELETE",
   input?: object,
 ): Promise<void> {
-  const response = await fetch(path, {
+  await fetchApi(path, {
     method,
     headers: {
       "X-CSRF-Token": requestToken,
@@ -62,7 +57,4 @@ export async function changeAccount(
     },
     body: input === undefined ? undefined : JSON.stringify(input),
   });
-  if (!response.ok) {
-    throw new Error(String(response.status));
-  }
 }
