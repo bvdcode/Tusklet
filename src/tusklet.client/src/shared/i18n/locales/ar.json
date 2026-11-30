@@ -162,7 +162,6 @@
   },
   "tasks": {
     "showArchived": "إظهار المهام المؤرشفة",
-    "archive": "الأرشيف",
     "archiveAction": "أرشفة المهمة",
     "restoreFromArchive": "استعادة من الأرشيف",
     "emptyArchive": "لا توجد مهام مؤرشفة.",

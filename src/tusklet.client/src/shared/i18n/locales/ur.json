@@ -154,7 +154,6 @@
   },
   "tasks": {
     "showArchived": "محفوظ شدہ کام دکھائیں",
-    "archive": "آرکائیو",
     "archiveAction": "کام آرکائیو کریں",
     "restoreFromArchive": "آرکائیو سے واپس لائیں",
     "emptyArchive": "آرکائیو میں کوئی کام نہیں ہے۔",

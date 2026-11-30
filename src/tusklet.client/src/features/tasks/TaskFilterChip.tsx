@@ -3,17 +3,21 @@ import { useTranslation } from "react-i18next";
 import type { TaskDueFilter } from "./taskRoutes";
 
 export default function TaskFilterChip({
-  label,
+  filter,
   clear,
 }: {
-  label: "tasks.archive" | `tasks.dueFilter.${TaskDueFilter}` | null;
+  filter: TaskDueFilter | null;
   clear: () => void;
 }) {
   const { t } = useTranslation();
   return (
-    label && (
+    filter && (
       <Box sx={{ px: { xs: 2, sm: 0 }, pt: { xs: 1, sm: 0 } }}>
-        <Chip label={t(label)} size="small" onDelete={clear} />
+        <Chip
+          label={t(`tasks.dueFilter.${filter}`)}
+          size="small"
+          onDelete={clear}
+        />
       </Box>
     )
   );

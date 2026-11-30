@@ -154,7 +154,6 @@
   },
   "tasks": {
     "showArchived": "Show archived",
-    "archive": "Archive",
     "archiveAction": "Archive task",
     "restoreFromArchive": "Restore from archive",
     "emptyArchive": "No archived tasks.",

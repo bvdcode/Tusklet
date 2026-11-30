@@ -39,22 +39,13 @@ export default function useTaskFilters(timeZone: string) {
     emptyLabel: archived
       ? ("tasks.emptyArchive" as const)
       : ("tasks.empty" as const),
-    label: archived
-      ? ("tasks.archive" as const)
-      : filter
-        ? (`tasks.dueFilter.${filter}` as const)
-        : null,
     today: new Intl.DateTimeFormat("sv-SE", {
       year: "numeric",
       month: "2-digit",
       day: "2-digit",
       timeZone,
     }).format(new Date()),
-    clear: () => {
-      if (archived) {
-        setArchived(false);
-        return;
-      }
+    clearDueFilter: () => {
       setParams(
         (previous) => {
           const next = new URLSearchParams(previous);

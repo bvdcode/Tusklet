@@ -233,7 +233,10 @@ export default function Workspace(account: AccountPage) {
       </Typography>
       <Box sx={taskWorkspaceLayout(detailsOpen)}>
         <Stack spacing={2} useFlexGap sx={taskListColumn}>
-          <TaskFilterChip label={filters.label} clear={filters.clear} />
+          <TaskFilterChip
+            filter={filters.filter}
+            clear={filters.clearDueFilter}
+          />
           {loadError && <TaskLoadError error={loadError} retry={retry} />}
           {!loading && !loadError && !hasEntries && (
             <Typography color="text.secondary" sx={taskListNotice}>

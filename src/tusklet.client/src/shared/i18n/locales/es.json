@@ -156,7 +156,6 @@
   },
   "tasks": {
     "showArchived": "Mostrar archivadas",
-    "archive": "Archivo",
     "archiveAction": "Archivar tarea",
     "restoreFromArchive": "Restaurar del archivo",
     "emptyArchive": "No hay tareas archivadas.",
