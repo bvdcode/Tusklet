@@ -22,6 +22,7 @@ namespace Tusklet.Server.Notifications
             PushSigningKey key = await keys.GetAsync(ct);
             string privateKey = keys.ReadPrivateKey(key);
             ConcurrentBag<Guid> retired = [];
+            int accepted = 0;
             await Parallel.ForEachAsync(targets, new ParallelOptions { MaxDegreeOfParallelism = 4, CancellationToken = ct },
                 async (target, token) =>
                 {
@@ -30,12 +31,16 @@ namespace Tusklet.Server.Notifications
                     {
                         retired.Add(target.Id);
                     }
+                    if (result == PushSendResult.Accepted)
+                    {
+                        Interlocked.Increment(ref accepted);
+                    }
                 });
             foreach (Guid id in retired)
             {
                 await mediator.Send(new RemovePushDevice(id, userId), ct);
             }
-            return targets.Count;
+            return accepted;
         }
     }
 }
