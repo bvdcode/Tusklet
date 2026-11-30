@@ -139,6 +139,10 @@
     "viewTasks": "Lihat tugas"
   },
   "tasks": {
+    "archive": "Arsip",
+    "archiveAction": "Arsipkan tugas",
+    "restoreFromArchive": "Pulihkan dari arsip",
+    "emptyArchive": "Belum ada tugas yang diarsipkan.",
     "dueFilter": {
       "today": "Jatuh tempo hari ini",
       "overdue": "Terlambat",

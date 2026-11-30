@@ -143,6 +143,10 @@
     "restored_many": "Восстановлены недостающие поля у {{count}} задач."
   },
   "tasks": {
+    "archive": "Архив",
+    "archiveAction": "В архив",
+    "restoreFromArchive": "Вернуть из архива",
+    "emptyArchive": "В архиве пока нет задач.",
     "dueFilter": {
       "today": "Срок сегодня",
       "overdue": "Просроченные",

@@ -141,6 +141,10 @@
     "restored_many": "Dados ausentes restaurados em {{count}} tarefas."
   },
   "tasks": {
+    "archive": "Arquivo",
+    "archiveAction": "Arquivar tarefa",
+    "restoreFromArchive": "Restaurar do arquivo",
+    "emptyArchive": "Nenhuma tarefa arquivada.",
     "dueFilter": {
       "today": "Vencem hoje",
       "overdue": "Atrasadas",

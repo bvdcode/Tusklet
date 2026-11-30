@@ -29,6 +29,7 @@ test("reports a failed due-date save outside the picker and keeps the picker ope
     listId: "inbox",
     title: "Review schedule",
     note: null,
+    archivedAt: null,
     dueDate: null,
     isImportant: false,
     isCompleted: false,

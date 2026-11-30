@@ -9,6 +9,7 @@ const task: TaskItem = {
   listId: "inbox",
   title: "Draft release notes",
   note: null,
+  archivedAt: null,
   dueDate: null,
   isImportant: false,
   isCompleted: false,

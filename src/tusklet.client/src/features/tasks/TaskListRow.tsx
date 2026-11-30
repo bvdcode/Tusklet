@@ -174,7 +174,11 @@ export default memo(function TaskListRow({
                 component="time"
                 dateTime={task.dueDate}
                 variant="body2"
-                color={dueDateColor(task.dueDate, today, task.isCompleted)}
+                color={dueDateColor(
+                  task.dueDate,
+                  today,
+                  task.isCompleted || task.archivedAt != null,
+                )}
                 noWrap
                 sx={{ flexShrink: { xs: 0, sm: 1 } }}
               >

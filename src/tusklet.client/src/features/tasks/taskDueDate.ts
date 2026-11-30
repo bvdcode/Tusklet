@@ -48,9 +48,9 @@ function addCalendarMonths(date: Date, months: number) {
 export function dueDateColor(
   dueDate: string,
   today: number,
-  isCompleted: boolean,
+  inactive: boolean,
 ) {
-  if (isCompleted) {
+  if (inactive) {
     return "textSecondary";
   }
   const deadline = Date.parse(dueDate);

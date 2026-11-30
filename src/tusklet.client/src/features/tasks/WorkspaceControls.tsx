@@ -2,9 +2,11 @@ import AddRounded from "@mui/icons-material/AddRounded";
 import FilterAltOutlined from "@mui/icons-material/FilterAltOutlined";
 import SearchRounded from "@mui/icons-material/SearchRounded";
 import {
+  FormControlLabel,
   IconButton,
   Popover,
   Stack,
+  Switch,
   TextField,
   useMediaQuery,
   useTheme,
@@ -22,6 +24,7 @@ import {
 type Props = {
   lists: TaskList[];
   activeId: string;
+  archived: boolean;
   grouping: TaskGrouping;
   sorting: TaskSorting;
   canCreate: boolean;
@@ -30,6 +33,7 @@ type Props = {
   searchButtonRef: Ref<HTMLButtonElement>;
   onSearchToggle: () => void;
   onListChange: (id: string) => void;
+  onArchiveChange: (archived: boolean) => void;
   onGroupingChange: (value: TaskGrouping) => void;
   onSortingChange: (value: TaskSorting) => void;
   onCreate: () => void;
@@ -43,6 +47,7 @@ const selectSlots = {
 export default function WorkspaceControls({
   lists,
   activeId,
+  archived,
   grouping,
   sorting,
   canCreate,
@@ -51,6 +56,7 @@ export default function WorkspaceControls({
   searchButtonRef,
   onSearchToggle,
   onListChange,
+  onArchiveChange,
   onGroupingChange,
   onSortingChange,
   onCreate,
@@ -187,6 +193,20 @@ export default function WorkspaceControls({
               </option>
             ))}
           </TextField>
+          <FormControlLabel
+            label={t("tasks.archive")}
+            labelPlacement="start"
+            sx={{ m: 0, justifyContent: "space-between" }}
+            control={
+              <Switch
+                checked={archived}
+                onChange={(_, checked) => {
+                  setAnchor(null);
+                  onArchiveChange(checked);
+                }}
+              />
+            }
+          />
         </Stack>
       </Popover>
     </Stack>

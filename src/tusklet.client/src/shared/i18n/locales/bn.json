@@ -139,6 +139,10 @@
     "viewTasks": "কাজ দেখুন"
   },
   "tasks": {
+    "archive": "আর্কাইভ",
+    "archiveAction": "কাজ আর্কাইভ করুন",
+    "restoreFromArchive": "আর্কাইভ থেকে ফেরান",
+    "emptyArchive": "আর্কাইভে কোনো কাজ নেই।",
     "dueFilter": {
       "today": "আজকের সময়সীমা",
       "overdue": "সময়সীমা পেরিয়েছে",

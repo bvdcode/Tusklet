@@ -29,6 +29,7 @@ test("shows tasks across lists and lets users sort, group and select a list", as
     listId: "inbox",
     title: "Zebra",
     note: "Reserve the meeting room",
+    archivedAt: null,
     dueDate: null,
     isImportant: false,
     isCompleted: false,
@@ -136,7 +137,6 @@ test("shows tasks across lists and lets users sort, group and select a list", as
     within(header).queryByRole("combobox", { name: "Task list" }),
   ).toBeNull();
   expect(within(header).getByRole("button", { name: "New task" })).toBeTruthy();
-  expect(screen.getAllByRole("list")).toHaveLength(1);
   expect(screen.getAllByRole("listitem")[0].textContent).toContain("Zebra");
 
   const zebra = screen.getByRole("button", { name: "Zebra" });

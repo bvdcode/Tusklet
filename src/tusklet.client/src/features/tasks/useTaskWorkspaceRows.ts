@@ -20,13 +20,26 @@ export default function useTaskWorkspaceRows(
   sorting: TaskSorting,
   search: string,
   listsPending: boolean,
-  { filter: dueFilter, today }: { filter: TaskDueFilter | null; today: string },
+  {
+    archived,
+    filter: dueFilter,
+    today,
+  }: {
+    archived: boolean;
+    filter: TaskDueFilter | null;
+    today: string;
+  },
 ) {
   const { t, i18n } = useTranslation();
   const listId = active?.id;
   const items = useQuery({
-    queryKey: [...taskItemsKey, ownerId, listId ?? null],
-    queryFn: ({ signal }) => readTaskItems(signal, listId),
+    queryKey: [
+      ...taskItemsKey,
+      ownerId,
+      listId ?? null,
+      ...(archived ? ["archived"] : []),
+    ],
+    queryFn: ({ signal }) => readTaskItems(signal, listId, archived),
     retry: false,
   });
   const loading = listsPending || items.isPending;

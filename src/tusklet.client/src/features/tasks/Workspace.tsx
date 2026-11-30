@@ -13,8 +13,7 @@ import DeleteTaskDialog from "./DeleteTaskDialog";
 import ScrollToTopButton from "./ScrollToTopButton";
 import TaskDetailsPanel from "./TaskDetailsPanel";
 import TaskLoadError from "./TaskLoadError";
-import TaskDueFilterChip from "./TaskDueFilterChip";
-import useTaskDueFilter from "./useTaskDueFilter";
+import TaskFilterChip from "./TaskFilterChip";
 import TaskGroupNavigation from "./TaskGroupNavigation";
 import TaskHeaderCenter from "./TaskHeaderCenter";
 import TaskSearchField from "./TaskSearchField";
@@ -40,6 +39,7 @@ import {
 import useTaskCompletion from "./useTaskCompletion";
 import useTaskDeletion from "./useTaskDeletion";
 import useTaskDetailRoute from "./useTaskDetailRoute";
+import useTaskFilters from "./useTaskFilters";
 import useTaskRequest from "./useTaskRequest";
 import useTaskWorkspaceRows from "./useTaskWorkspaceRows";
 import useTaskWorkspaceShortcuts from "./useTaskWorkspaceShortcuts";
@@ -54,7 +54,7 @@ export default function Workspace(account: AccountPage) {
     taskSorting: sorting,
     timeZone,
   } = preferences;
-  const due = useTaskDueFilter(timeZone);
+  const filters = useTaskFilters(timeZone);
   const titleId = useId();
   const titleRef = useRef<HTMLHeadingElement>(null);
   const searchId = useId();
@@ -88,7 +88,7 @@ export default function Workspace(account: AccountPage) {
     sorting,
     searchOpen ? search : "",
     lists.isPending,
-    due,
+    filters,
   );
   const { rows, entries, headings, loading, retryItems } = taskRows;
   const loadError = lists.isLoadingError ? lists.error : taskRows.loadError;
@@ -109,7 +109,8 @@ export default function Workspace(account: AccountPage) {
   });
   const completion = useTaskCompletion(ownerId, requestToken);
   const deletion = useTaskDeletion(ownerId, requestToken, closeDetails);
-  const canCreate = lists.data !== undefined && !create.isPending;
+  const canCreate =
+    !filters.archived && lists.data !== undefined && !create.isPending;
 
   function changeSearch(value: string) {
     scroller?.scrollTo({ top: 0, behavior: "instant" });
@@ -158,7 +159,10 @@ export default function Workspace(account: AccountPage) {
 
   async function saveTask(id: string, input: UpdateTaskInput) {
     await updateTask(id, input, taskRequest());
-    if (active && input.listId && input.listId !== active.id) {
+    if (
+      input.isArchived !== undefined ||
+      (active && input.listId && input.listId !== active.id)
+    ) {
       closeDetails(id);
     }
     await queryClient.invalidateQueries({ queryKey: itemsKey });
@@ -197,6 +201,8 @@ export default function Workspace(account: AccountPage) {
         <WorkspaceControls
           lists={taskLists}
           activeId={active?.id ?? ""}
+          archived={filters.archived}
+          onArchiveChange={filters.setArchived}
           grouping={grouping}
           sorting={sorting}
           canCreate={canCreate}
@@ -230,14 +236,14 @@ export default function Workspace(account: AccountPage) {
       </Typography>
       <Box sx={taskWorkspaceLayout(detailsOpen)}>
         <Stack spacing={2} useFlexGap sx={taskListColumn}>
-          <TaskDueFilterChip filter={due.filter} clear={due.clear} />
+          <TaskFilterChip label={filters.label} clear={filters.clear} />
           {loadError && <TaskLoadError error={loadError} retry={retry} />}
           {!loading && !loadError && !hasEntries && (
             <Typography color="text.secondary" sx={taskListNotice}>
               {t(
                 searchOpen && search.trim()
                   ? "tasks.noSearchResults"
-                  : "tasks.empty",
+                  : filters.emptyLabel,
               )}
             </Typography>
           )}
