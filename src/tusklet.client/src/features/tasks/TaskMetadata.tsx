@@ -40,9 +40,6 @@ export default function TaskMetadata({ task }: { task: TaskRow }) {
     month: "long",
     timeZone: "UTC",
   });
-  const reminderTime = task.reminderAt
-    ? dateTime.format(new Date(task.reminderAt))
-    : null;
   const { recurrence } = task;
 
   const dates =
@@ -108,21 +105,6 @@ export default function TaskMetadata({ task }: { task: TaskRow }) {
           <ListItemText
             primary={t("tasks.startDate")}
             secondary={dateTime.format(new Date(task.startsAt))}
-          />
-        </ListItem>
-      )}
-      {(task.reminderEnabled !== null || reminderTime) && (
-        <ListItem>
-          <ListItemText
-            primary={t("tasks.reminder")}
-            secondary={[
-              t(
-                task.reminderEnabled ? "tasks.reminderOn" : "tasks.reminderOff",
-              ),
-              reminderTime,
-            ]
-              .filter(Boolean)
-              .join(" · ")}
           />
         </ListItem>
       )}

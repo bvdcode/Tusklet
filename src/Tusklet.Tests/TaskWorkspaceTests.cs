@@ -1,13 +1,20 @@
 // SPDX-License-Identifier: MIT
 // Copyright (c) 2026 Vadim Belov <https://belov.us>
 
+using Microsoft.AspNetCore.Mvc.Testing;
+using Microsoft.AspNetCore.TestHost;
+using Microsoft.AspNetCore.WebUtilities;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
 using NUnit.Framework;
+using Quartz;
 using System.Net;
 using System.Net.Http.Json;
+using System.Security.Cryptography;
 using System.Text.Json;
+using Tusklet.Server;
 using Tusklet.Server.Database;
+using Tusklet.Server.Jobs;
 using Tusklet.Server.Models.Dto;
 
 namespace Tusklet.Tests
@@ -247,6 +254,76 @@ namespace Tusklet.Tests
             Assert.That(remaining!.Single().Steps.Single().Id, Is.EqualTo(firstStep.Id));
             Assert.That(remaining!.Single().Steps.Single().Title, Is.EqualTo("Print shipping labels"));
             Assert.That(remaining!.Single().Steps.Single().IsCompleted, Is.False);
+        }
+
+        [Test]
+        public async Task ConfiguresAndDeliversATaskReminderWithoutReplayingOldReminders()
+        {
+            await using TuskletFactory factory = new();
+            using TestPushService transport = new(taskReminder: true);
+            await using WebApplicationFactory<Program> app = factory.WithWebHostBuilder(builder => builder.ConfigureTestServices(services =>
+                services.AddHttpClient("WebPushSender").ConfigurePrimaryHttpMessageHandler(() => transport)));
+            using HttpClient browser = factory.CreateBrowser(app);
+            string initialToken = await GetRequestTokenAsync(browser);
+            using HttpResponseMessage setup = await SendAsync(browser, HttpMethod.Post, "/api/auth/setup", initialToken,
+                new { username = "workspace-admin", password = "local-test-passphrase" });
+            Assert.That(setup.StatusCode, Is.EqualTo(HttpStatusCode.NoContent));
+            string token = await GetRequestTokenAsync(browser);
+
+            using ECDiffieHellman key = ECDiffieHellman.Create(ECCurve.NamedCurves.nistP256);
+            ECPoint point = key.ExportParameters(false).Q;
+            string publicKey = WebEncoders.Base64UrlEncode([4, .. point.X!, .. point.Y!]);
+            string authSecret = WebEncoders.Base64UrlEncode(RandomNumberGenerator.GetBytes(16));
+            using HttpResponseMessage subscribe = await SendAsync(browser, HttpMethod.Put, "/api/push", token,
+                new { endpoint = "https://fcm.googleapis.com/task-reminders", publicKey, authSecret });
+            Assert.That(subscribe.StatusCode, Is.EqualTo(HttpStatusCode.NoContent));
+            using HttpResponseMessage create = await SendAsync(browser, HttpMethod.Post, "/api/tasks", token,
+                new { title = "Take out recycling" });
+            Assert.That(create.StatusCode, Is.EqualTo(HttpStatusCode.Created));
+            TaskItemSummaryDto created = (await browser.GetFromJsonAsync<TaskItemSummaryDto[]>("/api/tasks"))!.Single();
+            string path = $"/api/tasks/{created.Id}";
+
+            DateTimeOffset future = new(2035, 4, 1, 9, 0, 0, TimeSpan.FromHours(-7));
+            using HttpResponseMessage past = await SendAsync(browser, HttpMethod.Patch, path, token,
+                new { reminder = new { at = DateTimeOffset.UtcNow.AddMinutes(-1), timeZone = "America/Los_Angeles" } });
+            Assert.That(past.StatusCode, Is.EqualTo(HttpStatusCode.BadRequest));
+            using HttpResponseMessage schedule = await SendAsync(browser, HttpMethod.Patch, path, token,
+                new { reminder = new { at = future, timeZone = "America/Los_Angeles" } });
+            Assert.That(schedule.StatusCode, Is.EqualTo(HttpStatusCode.NoContent));
+            TaskItemSummaryDto stored = (await browser.GetFromJsonAsync<TaskItemSummaryDto[]>("/api/tasks"))!.Single();
+            Assert.That(stored.ReminderAt, Is.EqualTo(future.UtcDateTime));
+            Assert.That(stored.ReminderTimeZone, Is.EqualTo("America/Los_Angeles"));
+            Assert.That(stored.ReminderEnabled, Is.True);
+            using HttpResponseMessage disable = await SendAsync(browser, HttpMethod.Patch, path, token,
+                new { reminder = new { at = (DateTimeOffset?)null } });
+            Assert.That(disable.StatusCode, Is.EqualTo(HttpStatusCode.NoContent));
+            TaskItemSummaryDto stopped = (await browser.GetFromJsonAsync<TaskItemSummaryDto[]>("/api/tasks"))!.Single();
+            Assert.That(stopped.ReminderAt, Is.EqualTo(future.UtcDateTime));
+            Assert.That(stopped.ReminderEnabled, Is.False);
+
+            await using AsyncServiceScope scope = app.Services.CreateAsyncScope();
+            TuskletDbContext db = scope.ServiceProvider.GetRequiredService<TuskletDbContext>();
+            TaskItem task = await db.TaskItems.SingleAsync();
+            task.ReminderAt = DateTime.UtcNow.AddSeconds(-2);
+            task.ReminderEnabled = true;
+            db.TaskItems.Add(new TaskItem
+            {
+                TaskListId = task.TaskListId, Title = "An old imported task",
+                ReminderEnabled = true, ReminderAt = DateTime.UtcNow.AddDays(-7),
+            });
+            await db.SaveChangesAsync();
+
+            using CancellationTokenSource timeout = new(TimeSpan.FromSeconds(15));
+            IScheduler scheduler = await app.Services.GetRequiredService<ISchedulerFactory>().GetScheduler(timeout.Token);
+            await transport.Responses.Writer.WriteAsync(HttpStatusCode.Created, timeout.Token);
+            await scheduler.TriggerJob(new JobKey(nameof(TaskReminderJob)), timeout.Token);
+            Assert.That(await transport.Requests.Reader.ReadAsync(timeout.Token), Is.True);
+            while (await db.TaskItems.AnyAsync(item => item.Id == created.Id && item.ReminderEnabled == true, timeout.Token))
+            {
+                await Task.Delay(TimeSpan.FromMilliseconds(100), timeout.Token);
+            }
+            Assert.That(await db.TaskItems.CountAsync(item => item.ReminderEnabled == true), Is.EqualTo(1));
+            Assert.That(transport.Requests.Reader.TryPeek(out _), Is.False);
         }
 
         private static async Task<string> GetRequestTokenAsync(HttpClient browser)

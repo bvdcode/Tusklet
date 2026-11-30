@@ -28,6 +28,12 @@
     "http": "{{reason}} (HTTP {{status}})۔"
   },
   "pwa": {
+    "installTitle": "Tusklet انسٹال کریں؟",
+    "installDescription": "اپنے کام دسترس میں رکھیں اور یاد دہانیاں نوٹیفکیشنز کی صورت میں پائیں۔",
+    "installInstructions": "شیئر پر ٹیپ کریں، پھر ہوم اسکرین میں شامل کریں۔ ویب ایپ کے طور پر کھولیں فعال کریں اور شامل کریں پر ٹیپ کریں۔",
+    "installLater": "بعد میں",
+    "install": "انسٹال کریں",
+    "installError": "براؤزر انسٹالیشن کی ونڈو نہیں کھول سکا۔",
     "updateAvailable": "Tusklet کا نیا ورژن دستیاب ہے۔",
     "update": "اپ ڈیٹ کریں"
   },
@@ -175,6 +181,7 @@
     "reminder": "یاد دہانی",
     "reminderOn": "فعال",
     "reminderOff": "غیر فعال",
+    "reminderDisable": "بند کریں",
     "repeat": "تکرار",
     "repeat_day_one": "ہر روز",
     "repeat_day_other": "ہر {{count}} دن",
@@ -214,6 +221,7 @@
   },
   "notification": {
     "signInTitle": "نیا سائن ان",
-    "signInBody": "آپ کے Tusklet اکاؤنٹ میں {{date}} کو سائن ان ہوا۔"
+    "signInBody": "آپ کے Tusklet اکاؤنٹ میں {{date}} کو سائن ان ہوا۔",
+    "taskReminderTitle": "کام کی یاد دہانی"
   }
 }

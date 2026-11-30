@@ -13,18 +13,13 @@ import {
   ListItemButton,
   ListItemText,
   Stack,
-  Typography,
   useMediaQuery,
 } from "@mui/material";
 import { useId, useRef, useState, type KeyboardEvent } from "react";
 import { useTranslation } from "react-i18next";
 import { taskChecklistProgress } from "./taskChecklistProgress";
 import type { TaskStep } from "./tasksApi";
-import {
-  taskChecklistHeader,
-  taskStepTitle,
-  taskStepToggle,
-} from "./taskWorkspaceStyles";
+import { taskStepTitle, taskStepToggle } from "./taskWorkspaceStyles";
 import useTaskChecklist from "./useTaskChecklist";
 
 const stepControl = { p: 1, marginInlineEnd: 0.75 };
@@ -105,14 +100,16 @@ export default function TaskChecklist({
       }}
     >
       {hasSteps ? (
-        <Stack direction="row" sx={taskChecklistHeader}>
-          <Typography component="h3" variant="subtitle2" id={titleId}>
-            {sectionLabel}
-          </Typography>
-          <Typography variant="body2" color="text.secondary" role="status">
-            {taskChecklistProgress(steps, t)}
-          </Typography>
-        </Stack>
+        <ListItem component="div" dense sx={{ py: 0.5 }}>
+          <ListItemText
+            primary={sectionLabel}
+            secondary={taskChecklistProgress(steps, t)}
+            slotProps={{
+              primary: { id: titleId, component: "h3" },
+              secondary: { role: "status" },
+            }}
+          />
+        </ListItem>
       ) : (
         <ListItemButton
           dense
@@ -125,9 +122,9 @@ export default function TaskChecklist({
         >
           <ListItemText
             primary={sectionLabel}
+            secondary={<AddRounded fontSize="small" color="action" />}
             slotProps={{ primary: { id: titleId, component: "h3" } }}
           />
-          <AddRounded fontSize="small" color="action" />
         </ListItemButton>
       )}
       {hasSteps && (

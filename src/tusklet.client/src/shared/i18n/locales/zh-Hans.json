@@ -28,6 +28,12 @@
     "http": "{{reason}}（HTTP {{status}}）。"
   },
   "pwa": {
+    "installTitle": "安装 Tusklet？",
+    "installDescription": "随时查看任务，并通过通知接收提醒。",
+    "installInstructions": "轻点「分享」，然后选择「添加到主屏幕」。打开「作为网页 App 打开」，再轻点「添加」。",
+    "installLater": "稍后",
+    "install": "安装",
+    "installError": "浏览器无法打开安装窗口。",
     "updateAvailable": "Tusklet 有新版本可用。",
     "update": "更新"
   },
@@ -175,6 +181,7 @@
     "reminder": "提醒",
     "reminderOn": "开启",
     "reminderOff": "关闭",
+    "reminderDisable": "关闭",
     "repeat": "重复",
     "repeat_day_one": "每天",
     "repeat_day_other": "每 {{count}} 天",
@@ -214,6 +221,7 @@
   },
   "notification": {
     "signInTitle": "新的登录",
-    "signInBody": "你的 Tusklet 账户于 {{date}} 登录。"
+    "signInBody": "你的 Tusklet 账户于 {{date}} 登录。",
+    "taskReminderTitle": "任务提醒"
   }
 }

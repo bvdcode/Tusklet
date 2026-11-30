@@ -6,7 +6,7 @@ using System.Threading.Channels;
 
 namespace Tusklet.Tests
 {
-    internal class TestPushService : HttpMessageHandler
+    internal class TestPushService(bool taskReminder = false) : HttpMessageHandler
     {
         public Channel<HttpStatusCode> Responses { get; } = Channel.CreateUnbounded<HttpStatusCode>();
         public Channel<bool> Requests { get; } = Channel.CreateUnbounded<bool>();
@@ -18,7 +18,7 @@ namespace Tusklet.Tests
                 && request.Headers.TryGetValues("TTL", out IEnumerable<string>? values)
                 && int.TryParse(values.Single(), out int ttl) && ttl is > 86300 and <= 86400
                 && request.Headers.TryGetValues("Topic", out IEnumerable<string>? topics)
-                && topics.Single() == "sign-in"
+                && (taskReminder ? Guid.TryParseExact(topics.Single(), "N", out _) : topics.Single() == "sign-in")
                 && request.Content.Headers.ContentEncoding.Contains("aes128gcm") && payload.Length > 80;
             await Requests.Writer.WriteAsync(valid, ct);
             HttpStatusCode response = await Responses.Reader.ReadAsync(ct);

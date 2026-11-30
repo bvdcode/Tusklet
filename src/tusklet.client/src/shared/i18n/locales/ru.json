@@ -28,6 +28,12 @@
     "http": "{{reason}} (HTTP {{status}})."
   },
   "pwa": {
+    "installTitle": "Установить Tusklet?",
+    "installDescription": "Задачи будут под рукой, а напоминания придут уведомлениями.",
+    "installInstructions": "Нажмите «Поделиться», затем «На экран „Домой“». Включите «Открывать как веб-приложение» и нажмите «Добавить».",
+    "installLater": "Позже",
+    "install": "Установить",
+    "installError": "Браузер не открыл окно установки.",
     "updateAvailable": "Доступна новая версия Tusklet.",
     "update": "Обновить"
   },
@@ -179,6 +185,7 @@
     "reminder": "Напоминание",
     "reminderOn": "Включено",
     "reminderOff": "Выключено",
+    "reminderDisable": "Выключить",
     "repeat": "Повтор",
     "repeat_day_one": "Раз в {{count}} день",
     "repeat_day_other": "Раз в {{count}} дней",
@@ -228,6 +235,7 @@
   },
   "notification": {
     "signInTitle": "Новый вход",
-    "signInBody": "Вход в ваш аккаунт Tusklet выполнен {{date}}."
+    "signInBody": "Вход в ваш аккаунт Tusklet выполнен {{date}}.",
+    "taskReminderTitle": "Напоминание о задаче"
   }
 }

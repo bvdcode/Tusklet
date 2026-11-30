@@ -28,6 +28,12 @@
     "http": "{{reason}} (HTTP {{status}})."
   },
   "pwa": {
+    "installTitle": "¿Instalar Tusklet?",
+    "installDescription": "Ten tus tareas a mano y recibe los recordatorios como notificaciones.",
+    "installInstructions": "Toca Compartir y luego Añadir a pantalla de inicio. Activa Abrir como app web y toca Añadir.",
+    "installLater": "Más tarde",
+    "install": "Instalar",
+    "installError": "El navegador no pudo abrir la ventana de instalación.",
     "updateAvailable": "Hay una nueva versión de Tusklet.",
     "update": "Actualizar"
   },
@@ -177,6 +183,7 @@
     "reminder": "Recordatorio",
     "reminderOn": "Activado",
     "reminderOff": "Desactivado",
+    "reminderDisable": "Desactivar",
     "repeat": "Repetición",
     "repeat_day_one": "Cada día",
     "repeat_day_other": "Cada {{count}} días",
@@ -221,6 +228,7 @@
   },
   "notification": {
     "signInTitle": "Nuevo inicio de sesión",
-    "signInBody": "Se inició sesión en tu cuenta de Tusklet el {{date}}."
+    "signInBody": "Se inició sesión en tu cuenta de Tusklet el {{date}}.",
+    "taskReminderTitle": "Recordatorio de tarea"
   }
 }

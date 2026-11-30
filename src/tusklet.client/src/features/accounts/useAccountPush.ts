@@ -1,10 +1,14 @@
 import { useQueryClient } from "@tanstack/react-query";
-import { useEffect } from "react";
+import { useEffect, useEffectEvent } from "react";
 import { sessionKey, type SessionStatus } from "./accountsApi";
 import { readPushConfig, registerPushDevice } from "./pushApi";
 
-export default function useAccountPush(userId: string | undefined) {
+export default function useAccountPush(
+  userId: string | undefined,
+  showingInstallOffer: boolean,
+) {
   const cache = useQueryClient();
+  const canRequestPermission = useEffectEvent(() => !showingInstallOffer);
 
   useEffect(() => {
     if (
@@ -64,7 +68,11 @@ export default function useAccountPush(userId: string | undefined) {
     }
 
     function requestPermission(event: MouseEvent) {
-      if (!event.isTrusted || Notification.permission !== "default") {
+      if (
+        !event.isTrusted ||
+        !canRequestPermission() ||
+        Notification.permission !== "default"
+      ) {
         return;
       }
       document.removeEventListener("click", requestPermission, true);

@@ -7,6 +7,7 @@ import {
   Outlet,
   Route,
   Routes,
+  useMatch,
   useSearchParams,
 } from "react-router-dom";
 import { readSession, sessionKey } from "./features/accounts/accountsApi";
@@ -21,7 +22,9 @@ import { tasksPath } from "./features/tasks/taskRoutes";
 import TaskRealtimeProvider from "./features/tasks/TaskRealtimeProvider";
 import Workspace from "./features/tasks/Workspace";
 import { apiErrorMessage } from "./shared/apiErrorMessage";
+import AppInstallPrompt from "./shared/AppInstallPrompt";
 import PageProgress from "./shared/PageProgress";
+import usePwaInstall from "./shared/usePwaInstall";
 
 export default function App() {
   const { t } = useTranslation();
@@ -36,7 +39,10 @@ export default function App() {
     networkMode: "always",
     refetchOnReconnect: true,
   });
-  useAccountPush(session.data?.user?.id);
+  const pwaInstall = usePwaInstall();
+  const onTaskList = useMatch(tasksPath) !== null;
+  const showInstall = onTaskList && pwaInstall.method !== null;
+  useAccountPush(session.data?.user?.id, showInstall);
 
   useEffect(() => {
     if (searchParams.has("openid")) {
@@ -122,6 +128,7 @@ export default function App() {
             </Route>
           </Routes>
         </TaskRealtimeProvider>
+        <AppInstallPrompt open={showInstall} {...pwaInstall} />
       </UserPreferencesProvider>
     );
   }

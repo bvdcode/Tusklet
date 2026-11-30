@@ -9,7 +9,9 @@ using Microsoft.AspNetCore.TestHost;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.Logging.Abstractions;
 using Npgsql;
+using Quartz.Logging;
 using System.Globalization;
 using Tusklet.Server;
 using Tusklet.Server.Database;
@@ -36,6 +38,7 @@ namespace Tusklet.Tests
 
         protected override void ConfigureWebHost(IWebHostBuilder builder)
         {
+            LogContext.SetCurrentLogProvider(NullLoggerFactory.Instance);
             builder.ConfigureAppConfiguration(configuration =>
             {
                 configuration.AddInMemoryCollection(new Dictionary<string, string?>
