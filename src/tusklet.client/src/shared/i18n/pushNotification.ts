@@ -61,7 +61,11 @@ export function pushNotification(payload: object) {
   }
   const language = resolveLanguage(payload.language);
   const t = translator.getFixedT(language);
-  const options = { lang: language, icon: "/icons/tusklet-192.png" };
+  const options = {
+    lang: language,
+    icon: "/icons/tusklet-192.png",
+    badge: "/icons/tusklet-badge-96.png",
+  };
   switch (payload.type) {
     case "signIn": {
       if (
