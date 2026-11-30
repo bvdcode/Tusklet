@@ -1,27 +1,14 @@
-import CheckCircleOutlined from "@mui/icons-material/CheckCircleOutlined";
-import {
-  Avatar,
-  Button,
-  Divider,
-  Paper,
-  Stack,
-  Typography,
-} from "@mui/material";
-import { useMutation, useQueryClient } from "@tanstack/react-query";
-import { useId, useState } from "react";
+import { Avatar, Divider, Paper, Stack, Typography } from "@mui/material";
+import { useId } from "react";
 import { useTranslation } from "react-i18next";
 import { settingsPageSurface } from "../../shared/pageLayout";
 import LanguageSettings from "./LanguageSettings";
-import OpenIdButton from "./OpenIdButton";
+import ReminderSettings from "./ReminderSettings";
+import SecuritySettings from "./SecuritySettings";
 import TaskImportSettings from "./TaskImportSettings";
 import TimeZoneSettings from "./TimeZoneSettings";
 import ThemeSettings from "./ThemeSettings";
-import {
-  changeAccount,
-  type SessionStatus,
-  type SessionUser,
-  sessionKey,
-} from "./accountsApi";
+import type { SessionStatus, SessionUser } from "./accountsApi";
 import type { PushPermission } from "./useAccountPush";
 
 type Props = {
@@ -30,29 +17,12 @@ type Props = {
   pushPermission: PushPermission;
 };
 
-const notificationStatus = {
-  default: "profile.pushUndecided",
-  denied: "profile.pushDenied",
-  granted: "profile.pushGranted",
-  unsupported: "profile.pushUnsupported",
-} as const;
-
 export default function ProfilePage({ session, user, pushPermission }: Props) {
   const { t } = useTranslation();
-  const queryClient = useQueryClient();
   const appearanceId = useId();
   const remindersId = useId();
   const securityId = useId();
   const importId = useId();
-  const [redirecting, setRedirecting] = useState(false);
-
-  const unlink = useMutation({
-    meta: { errorTitle: "auth.unlinkError" },
-    mutationFn: () =>
-      changeAccount("/api/auth/openid/link", session.requestToken, "DELETE"),
-    onSuccess: () => queryClient.invalidateQueries({ queryKey: sessionKey }),
-  });
-
   return (
     <Paper variant="outlined" sx={settingsPageSurface}>
       <Stack spacing={3}>
@@ -100,74 +70,14 @@ export default function ProfilePage({ session, user, pushPermission }: Props) {
           <Typography component="h2" variant="h6" id={remindersId}>
             {t("profile.reminders")}
           </Typography>
-          <Stack
-            direction={{ xs: "column", sm: "row" }}
-            sx={{ justifyContent: "space-between", gap: { xs: 0.5, sm: 1.5 } }}
-          >
-            <Typography>{t("profile.deviceNotifications")}</Typography>
-            <Typography
-              color={
-                pushPermission === "granted" ? "success.main" : "text.secondary"
-              }
-              sx={{ textAlign: { sm: "end" } }}
-            >
-              {t(notificationStatus[pushPermission])}
-            </Typography>
-          </Stack>
+          <ReminderSettings pushPermission={pushPermission} />
         </Stack>
         <Divider />
         <Stack component="section" aria-labelledby={securityId} spacing={1.5}>
           <Typography component="h2" variant="h6" id={securityId}>
             {t("profile.security")}
           </Typography>
-          <Stack
-            direction={{ xs: "column", sm: "row" }}
-            sx={{
-              alignItems: { sm: "center" },
-              justifyContent: "space-between",
-              gap: 1.5,
-            }}
-          >
-            <Stack spacing={0.5}>
-              <Stack direction="row" sx={{ alignItems: "center", gap: 0.75 }}>
-                <Typography>{t("auth.openId")}</Typography>
-                {user.openIdLinked && (
-                  <CheckCircleOutlined
-                    color="success"
-                    fontSize="small"
-                    titleAccess={t("auth.linked")}
-                  />
-                )}
-              </Stack>
-              {!user.openIdLinked && (
-                <Typography variant="body2" color="text.secondary">
-                  {t(
-                    session.openIdEnabled
-                      ? "auth.notLinked"
-                      : "auth.openIdDisabled",
-                  )}
-                </Typography>
-              )}
-            </Stack>
-            {user.openIdLinked && (
-              <Button
-                variant="outlined"
-                onClick={() => unlink.mutate()}
-                loading={unlink.isPending}
-              >
-                {t("auth.unlinkOpenId")}
-              </Button>
-            )}
-            {!user.openIdLinked && session.openIdEnabled && (
-              <OpenIdButton
-                action="link"
-                requestToken={session.requestToken}
-                redirecting={redirecting}
-                setRedirecting={setRedirecting}
-                disabled={false}
-              />
-            )}
-          </Stack>
+          <SecuritySettings session={session} user={user} />
         </Stack>
         <Divider />
         <Stack component="section" aria-labelledby={importId} spacing={1.5}>

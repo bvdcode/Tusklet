@@ -1,0 +1,27 @@
+import { Alert, Button } from "@mui/material";
+import { useTranslation } from "react-i18next";
+import { apiErrorMessage } from "../../shared/apiErrorMessage";
+import { taskListNotice } from "./taskWorkspaceStyles";
+
+export default function TaskLoadError({
+  error,
+  retry,
+}: {
+  error: Error;
+  retry: () => void;
+}) {
+  const { t } = useTranslation();
+  return (
+    <Alert
+      severity="error"
+      sx={taskListNotice}
+      action={
+        <Button color="inherit" onClick={retry}>
+          {t("common.retry")}
+        </Button>
+      }
+    >
+      <span>{t("tasks.loadError")}</span> {apiErrorMessage(error, t)}
+    </Alert>
+  );
+}

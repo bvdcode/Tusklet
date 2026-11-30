@@ -28,13 +28,24 @@ export default function PreferenceSelect({
       sx={{
         alignItems: { sm: "center" },
         justifyContent: "space-between",
-        gap: 1.5,
+        gap: { xs: 0.25, sm: 1.5 },
       }}
     >
       <Typography id={labelId}>{label}</Typography>
-      <FormControl size="small" sx={{ width: { xs: "100%", sm: 256 } }}>
+      <FormControl
+        size="small"
+        variant="standard"
+        sx={{ width: { xs: "100%", sm: 256 } }}
+      >
         <Select
           labelId={labelId}
+          disableUnderline
+          sx={{
+            "& .MuiSelect-select": {
+              textAlign: { sm: "end" },
+              paddingInlineStart: 0,
+            },
+          }}
           value={value}
           onChange={({ target }) => onChange(target.value)}
         >

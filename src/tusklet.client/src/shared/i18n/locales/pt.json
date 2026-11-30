@@ -81,6 +81,8 @@
     "saveError": "Não foi possível salvar as configurações. Verifique o emissor HTTPS, a URL de retorno e o segredo do cliente."
   },
   "profile": {
+    "dueTodayReminders": "Vencem hoje",
+    "overdueReminders": "Atrasadas",
     "appearance": "Aparência",
     "reminders": "Lembretes",
     "security": "Segurança",
@@ -98,6 +100,25 @@
     "preferencesSaveError": "Não foi possível guardar as suas preferências.",
     "autoLanguage": "Automático",
     "timeZone": "Fuso horário"
+  },
+  "security": {
+    "password": "Senha",
+    "active": "Sessões ativas",
+    "history": "Histórico de acessos",
+    "change": "Alterar",
+    "view": "Ver",
+    "changePassword": "Alterar senha",
+    "currentPassword": "Senha atual",
+    "newPassword": "Nova senha",
+    "confirmPassword": "Confirme a nova senha",
+    "passwordMismatch": "As senhas não coincidem.",
+    "incorrectPassword": "A senha atual está incorreta.",
+    "passwordChanged": "Senha alterada.",
+    "currentSession": "Sessão atual",
+    "empty": {
+      "active": "Ainda não há sessões ativas registradas.",
+      "history": "Ainda não há acessos registrados."
+    }
   },
   "import": {
     "title": "Importar do Microsoft To Do",
@@ -120,6 +141,11 @@
     "restored_many": "Dados ausentes restaurados em {{count}} tarefas."
   },
   "tasks": {
+    "dueFilter": {
+      "today": "Vencem hoje",
+      "overdue": "Atrasadas",
+      "today-and-overdue": "Para hoje e atrasadas"
+    },
     "deleteTitle": "Excluir tarefa?",
     "deleteConfirm": "“{{title}}” será excluída permanentemente.",
     "deleteAction": "Excluir",
@@ -236,6 +262,9 @@
     "dueDateError": "Não foi possível salvar o prazo."
   },
   "notification": {
+    "digestTitle": "Resumo de tarefas",
+    "digestToday": "Para hoje: {{count}}",
+    "digestOverdue": "Atrasadas: {{count}}",
     "signInTitle": "Novo acesso",
     "signInBody": "Sua conta do Tusklet foi acessada em {{date}}.",
     "taskReminderTitle": "Lembrete de tarefa"

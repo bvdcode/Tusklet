@@ -49,3 +49,18 @@ test("opens the task from a localized task reminder", () => {
   ).toBe(`/tasks/${taskId}`);
   expect(pushNotificationPath({ taskId: "//example.com" })).toBe("/profile");
 });
+
+test("groups the daily counts and opens the matching due filter", () => {
+  const event = {
+    type: "reminderDigest",
+    language: "ru",
+    today: 2,
+    overdue: 3,
+  };
+  const message = pushNotification(event);
+  expect(message?.options.body).toBe("Срок сегодня: 2 · Просрочено: 3");
+  expect(pushNotificationPath({ due: "today-and-overdue" })).toBe(
+    "/tasks?due=today-and-overdue",
+  );
+  expect(pushNotification({ ...event, today: 0, overdue: 0 })).toBeNull();
+});

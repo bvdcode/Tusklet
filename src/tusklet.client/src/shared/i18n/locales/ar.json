@@ -81,6 +81,8 @@
     "saveError": "تعذّر حفظ الإعدادات. تحقّق من عنوان المُصدِر عبر HTTPS وعنوان معاودة الاتصال وسر العميل."
   },
   "profile": {
+    "dueTodayReminders": "موعدها اليوم",
+    "overdueReminders": "متأخرة",
     "appearance": "المظهر",
     "reminders": "التذكيرات",
     "security": "الأمان",
@@ -98,6 +100,25 @@
     "preferencesSaveError": "تعذّر حفظ تفضيلاتك.",
     "autoLanguage": "تلقائي",
     "timeZone": "المنطقة الزمنية"
+  },
+  "security": {
+    "password": "كلمة المرور",
+    "active": "الجلسات النشطة",
+    "history": "سجل تسجيل الدخول",
+    "change": "تغيير",
+    "view": "عرض",
+    "changePassword": "تغيير كلمة المرور",
+    "currentPassword": "كلمة المرور الحالية",
+    "newPassword": "كلمة المرور الجديدة",
+    "confirmPassword": "تأكيد كلمة المرور الجديدة",
+    "passwordMismatch": "كلمتا المرور غير متطابقتين.",
+    "incorrectPassword": "كلمة المرور الحالية غير صحيحة.",
+    "passwordChanged": "تم تغيير كلمة المرور.",
+    "currentSession": "الجلسة الحالية",
+    "empty": {
+      "active": "لا توجد جلسات نشطة مسجلة بعد.",
+      "history": "لا توجد عمليات تسجيل دخول مسجلة بعد."
+    }
   },
   "import": {
     "title": "الاستيراد من Microsoft To Do",
@@ -126,6 +147,11 @@
     "restored_many": "تمت استعادة التفاصيل الناقصة لـ {{count}} من المهام."
   },
   "tasks": {
+    "dueFilter": {
+      "today": "موعدها اليوم",
+      "overdue": "متأخرة",
+      "today-and-overdue": "مهام اليوم والمتأخرة"
+    },
     "deleteTitle": "حذف المهمة؟",
     "deleteConfirm": "ستُحذف «{{title}}» نهائيًا.",
     "deleteAction": "حذف",
@@ -257,6 +283,9 @@
     "dueDateError": "تعذّر حفظ تاريخ الاستحقاق."
   },
   "notification": {
+    "digestTitle": "ملخص المهام",
+    "digestToday": "موعدها اليوم: {{count}}",
+    "digestOverdue": "متأخرة: {{count}}",
     "signInTitle": "تسجيل دخول جديد",
     "signInBody": "تم تسجيل الدخول إلى حسابك في Tusklet بتاريخ {{date}}.",
     "taskReminderTitle": "تذكير بمهمة"

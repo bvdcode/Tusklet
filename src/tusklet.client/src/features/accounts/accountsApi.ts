@@ -29,6 +29,20 @@ export type OpenIdSettingsInput = Omit<OpenIdSettings, "hasClientSecret"> & {
   clientSecret: string | null;
 };
 
+export type AccountSession = {
+  id: string;
+  signedInAt: string;
+  method: 0 | 1;
+  ipAddress: string | null;
+  userAgent: string | null;
+  isCurrent: boolean;
+};
+
+type AccountActivity = {
+  active: AccountSession[];
+  history: AccountSession[];
+};
+
 export const sessionKey = ["session"];
 
 export async function readSession(
@@ -36,6 +50,12 @@ export async function readSession(
 ): Promise<SessionStatus> {
   const response = await fetchApi("/api/auth/session", { signal });
   return response.json();
+}
+
+export async function readAccountActivity(
+  signal: AbortSignal,
+): Promise<AccountActivity> {
+  return (await fetchApi("/api/auth/activity", { signal })).json();
 }
 
 export async function readOpenIdSettings(

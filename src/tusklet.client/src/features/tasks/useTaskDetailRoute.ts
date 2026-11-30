@@ -41,9 +41,12 @@ export default function useTaskDetailRoute() {
         void navigate(-1);
         return;
       }
-      void navigate(tasksPath, { replace: true });
+      void navigate(
+        { pathname: tasksPath, search: location.search },
+        { replace: true },
+      );
     },
-    [navigate],
+    [location.search, navigate],
   );
 
   const toggleDetails = useCallback(
@@ -59,12 +62,15 @@ export default function useTaskDetailRoute() {
       const nextState =
         previousId === undefined || state === fromList ? fromList : null;
       selection.current = { taskId, state: nextState };
-      void navigate(taskPath(taskId), {
-        replace: previousId !== undefined,
-        state: nextState,
-      });
+      void navigate(
+        { pathname: taskPath(taskId), search: location.search },
+        {
+          replace: previousId !== undefined,
+          state: nextState,
+        },
+      );
     },
-    [closeDetails, navigate],
+    [closeDetails, location.search, navigate],
   );
 
   return {

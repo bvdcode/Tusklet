@@ -81,6 +81,8 @@
     "saveError": "ترتیبات محفوظ نہیں ہو سکیں۔ HTTPS جاری کنندہ، کال بیک URL اور کلائنٹ سیکرٹ چیک کریں۔"
   },
   "profile": {
+    "dueTodayReminders": "آج کی آخری تاریخ",
+    "overdueReminders": "تاخیر شدہ",
     "appearance": "ظاہری شکل",
     "reminders": "یاد دہانیاں",
     "security": "سیکیورٹی",
@@ -98,6 +100,25 @@
     "preferencesSaveError": "آپ کی ترجیحات محفوظ نہیں ہو سکیں۔",
     "autoLanguage": "خودکار",
     "timeZone": "منطقۂ وقت"
+  },
+  "security": {
+    "password": "پاس ورڈ",
+    "active": "فعال سیشنز",
+    "history": "سائن ان کی ہسٹری",
+    "change": "تبدیل کریں",
+    "view": "دیکھیں",
+    "changePassword": "پاس ورڈ تبدیل کریں",
+    "currentPassword": "موجودہ پاس ورڈ",
+    "newPassword": "نیا پاس ورڈ",
+    "confirmPassword": "نئے پاس ورڈ کی تصدیق کریں",
+    "passwordMismatch": "پاس ورڈ ایک جیسے نہیں ہیں۔",
+    "incorrectPassword": "موجودہ پاس ورڈ غلط ہے۔",
+    "passwordChanged": "پاس ورڈ تبدیل ہو گیا۔",
+    "currentSession": "موجودہ سیشن",
+    "empty": {
+      "active": "ابھی کوئی فعال سیشن درج نہیں ہے۔",
+      "history": "ابھی کوئی سائن ان درج نہیں ہے۔"
+    }
   },
   "import": {
     "title": "Microsoft To Do سے درآمد کریں",
@@ -118,6 +139,11 @@
     "viewTasks": "کام دیکھیں"
   },
   "tasks": {
+    "dueFilter": {
+      "today": "آج کی آخری تاریخ",
+      "overdue": "تاخیر شدہ",
+      "today-and-overdue": "آج کے اور تاخیر شدہ"
+    },
     "deleteTitle": "کام حذف کریں؟",
     "deleteConfirm": "«{{title}}» مستقل طور پر حذف ہو جائے گا۔",
     "deleteAction": "حذف کریں",
@@ -229,6 +255,9 @@
     "dueDateError": "آخری تاریخ محفوظ نہیں ہو سکی۔"
   },
   "notification": {
+    "digestTitle": "کاموں کا خلاصہ",
+    "digestToday": "آج کی آخری تاریخ: {{count}}",
+    "digestOverdue": "تاخیر شدہ: {{count}}",
     "signInTitle": "نیا سائن ان",
     "signInBody": "آپ کے Tusklet اکاؤنٹ میں {{date}} کو سائن ان ہوا۔",
     "taskReminderTitle": "کام کی یاد دہانی"

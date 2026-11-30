@@ -2,6 +2,7 @@ import { useQuery } from "@tanstack/react-query";
 import { useMemo } from "react";
 import { useTranslation } from "react-i18next";
 import { readTaskItems, taskItemsKey, type TaskList } from "./tasksApi";
+import type { TaskDueFilter } from "./taskRoutes";
 import {
   arrangeTasks,
   flattenTaskGroups,
@@ -19,6 +20,7 @@ export default function useTaskWorkspaceRows(
   sorting: TaskSorting,
   search: string,
   listsPending: boolean,
+  { filter: dueFilter, today }: { filter: TaskDueFilter | null; today: string },
 ) {
   const { t, i18n } = useTranslation();
   const listId = active?.id;
@@ -51,7 +53,13 @@ export default function useTaskWorkspaceRows(
   const groups = useMemo(
     () =>
       arrangeTasks(
-        searchTasks(rows, search, language),
+        searchTasks(
+          dueFilter
+            ? rows.filter((task) => matchesDueFilter(task, dueFilter, today))
+            : rows,
+          search,
+          language,
+        ),
         grouping,
         sorting,
         language,
@@ -71,7 +79,7 @@ export default function useTaskWorkspaceRows(
                 })
               : group.title,
         })),
-    [grouping, language, rows, search, sorting, t],
+    [dueFilter, grouping, language, rows, search, sorting, t, today],
   );
   const { entries, headings } = useMemo(
     () => flattenTaskGroups(groups),
@@ -86,4 +94,18 @@ export default function useTaskWorkspaceRows(
     loadError: items.isLoadingError ? items.error : null,
     retryItems: items.isLoadingError ? items.refetch : undefined,
   };
+}
+
+function matchesDueFilter(task: TaskRow, filter: TaskDueFilter, today: string) {
+  if (task.isCompleted || !task.dueDate) {
+    return false;
+  }
+  switch (filter) {
+    case "today":
+      return task.dueDate === today;
+    case "overdue":
+      return task.dueDate < today;
+    case "today-and-overdue":
+      return task.dueDate <= today;
+  }
 }

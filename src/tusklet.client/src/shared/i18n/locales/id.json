@@ -81,6 +81,8 @@
     "saveError": "Pengaturan tidak dapat disimpan. Periksa penerbit HTTPS, URL panggilan balik, dan rahasia klien."
   },
   "profile": {
+    "dueTodayReminders": "Jatuh tempo hari ini",
+    "overdueReminders": "Terlambat",
     "appearance": "Tampilan",
     "reminders": "Pengingat",
     "security": "Keamanan",
@@ -98,6 +100,25 @@
     "preferencesSaveError": "Preferensi tidak dapat disimpan.",
     "autoLanguage": "Otomatis",
     "timeZone": "Zona waktu"
+  },
+  "security": {
+    "password": "Kata sandi",
+    "active": "Sesi aktif",
+    "history": "Riwayat masuk",
+    "change": "Ubah",
+    "view": "Lihat",
+    "changePassword": "Ubah kata sandi",
+    "currentPassword": "Kata sandi saat ini",
+    "newPassword": "Kata sandi baru",
+    "confirmPassword": "Konfirmasi kata sandi baru",
+    "passwordMismatch": "Kata sandi tidak cocok.",
+    "incorrectPassword": "Kata sandi saat ini salah.",
+    "passwordChanged": "Kata sandi diubah.",
+    "currentSession": "Sesi saat ini",
+    "empty": {
+      "active": "Belum ada sesi aktif yang tercatat.",
+      "history": "Belum ada riwayat masuk."
+    }
   },
   "import": {
     "title": "Impor dari Microsoft To Do",
@@ -118,6 +139,11 @@
     "viewTasks": "Lihat tugas"
   },
   "tasks": {
+    "dueFilter": {
+      "today": "Jatuh tempo hari ini",
+      "overdue": "Terlambat",
+      "today-and-overdue": "Hari ini dan terlambat"
+    },
     "deleteTitle": "Hapus tugas?",
     "deleteConfirm": "“{{title}}” akan dihapus secara permanen.",
     "deleteAction": "Hapus",
@@ -229,6 +255,9 @@
     "dueDateError": "Tenggat tidak dapat disimpan."
   },
   "notification": {
+    "digestTitle": "Ringkasan tugas",
+    "digestToday": "Hari ini: {{count}}",
+    "digestOverdue": "Terlambat: {{count}}",
     "signInTitle": "Login baru",
     "signInBody": "Akun Tusklet Anda diakses pada {{date}}.",
     "taskReminderTitle": "Pengingat tugas"

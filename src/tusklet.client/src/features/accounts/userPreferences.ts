@@ -9,6 +9,8 @@ export type UserPreferences = {
   taskGrouping: TaskGrouping;
   taskSorting: TaskSorting;
   taskDueDateShortcut: TaskDueDateShortcut;
+  dueTodayReminders: "on" | "off";
+  overdueReminders: "on" | "off";
 };
 
 type PreferenceKey = keyof UserPreferences;

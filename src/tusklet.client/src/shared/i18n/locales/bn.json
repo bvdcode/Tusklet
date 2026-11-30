@@ -81,6 +81,8 @@
     "saveError": "সেটিংস সংরক্ষণ করা যায়নি। HTTPS ইস্যুকারী, কলব্যাক URL ও ক্লায়েন্ট সিক্রেট পরীক্ষা করুন।"
   },
   "profile": {
+    "dueTodayReminders": "আজকের সময়সীমা",
+    "overdueReminders": "সময়সীমা পেরিয়েছে",
     "appearance": "চেহারা",
     "reminders": "রিমাইন্ডার",
     "security": "নিরাপত্তা",
@@ -98,6 +100,25 @@
     "preferencesSaveError": "আপনার পছন্দগুলো সংরক্ষণ করা যায়নি।",
     "autoLanguage": "স্বয়ংক্রিয়",
     "timeZone": "সময় অঞ্চল"
+  },
+  "security": {
+    "password": "পাসওয়ার্ড",
+    "active": "সক্রিয় সেশন",
+    "history": "সাইন-ইনের ইতিহাস",
+    "change": "বদলান",
+    "view": "দেখুন",
+    "changePassword": "পাসওয়ার্ড বদলান",
+    "currentPassword": "বর্তমান পাসওয়ার্ড",
+    "newPassword": "নতুন পাসওয়ার্ড",
+    "confirmPassword": "নতুন পাসওয়ার্ড নিশ্চিত করুন",
+    "passwordMismatch": "পাসওয়ার্ড দুটি মেলেনি।",
+    "incorrectPassword": "বর্তমান পাসওয়ার্ড ভুল।",
+    "passwordChanged": "পাসওয়ার্ড বদলানো হয়েছে।",
+    "currentSession": "বর্তমান সেশন",
+    "empty": {
+      "active": "এখনও কোনো সক্রিয় সেশন নথিভুক্ত নেই।",
+      "history": "এখনও কোনো সাইন-ইন নথিভুক্ত নেই।"
+    }
   },
   "import": {
     "title": "Microsoft To Do থেকে আমদানি",
@@ -118,6 +139,11 @@
     "viewTasks": "কাজ দেখুন"
   },
   "tasks": {
+    "dueFilter": {
+      "today": "আজকের সময়সীমা",
+      "overdue": "সময়সীমা পেরিয়েছে",
+      "today-and-overdue": "আজকের ও সময়সীমা পেরোনো"
+    },
     "deleteTitle": "কাজ মুছে ফেলবেন?",
     "deleteConfirm": "“{{title}}” স্থায়ীভাবে মুছে ফেলা হবে।",
     "deleteAction": "মুছে ফেলুন",
@@ -229,6 +255,9 @@
     "dueDateError": "সময়সীমা সংরক্ষণ করা যায়নি।"
   },
   "notification": {
+    "digestTitle": "কাজের সারাংশ",
+    "digestToday": "আজকের সময়সীমা: {{count}}",
+    "digestOverdue": "সময়সীমা পেরিয়েছে: {{count}}",
     "signInTitle": "নতুন সাইন-ইন",
     "signInBody": "আপনার Tusklet অ্যাকাউন্টে {{date}} তারিখে সাইন ইন করা হয়েছে।",
     "taskReminderTitle": "কাজের অনুস্মারক"

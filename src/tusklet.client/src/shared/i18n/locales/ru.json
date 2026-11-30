@@ -81,6 +81,8 @@
     "saveError": "Не удалось сохранить настройки. Проверьте HTTPS URL издателя, URL обратного вызова и секрет клиента."
   },
   "profile": {
+    "dueTodayReminders": "Срок сегодня",
+    "overdueReminders": "Просроченные",
     "appearance": "Оформление",
     "reminders": "Напоминания",
     "security": "Безопасность",
@@ -98,6 +100,25 @@
     "preferencesSaveError": "Не удалось сохранить настройки.",
     "autoLanguage": "Авто",
     "timeZone": "Часовой пояс"
+  },
+  "security": {
+    "password": "Пароль",
+    "active": "Активные сессии",
+    "history": "История входов",
+    "change": "Изменить",
+    "view": "Открыть",
+    "changePassword": "Изменить пароль",
+    "currentPassword": "Текущий пароль",
+    "newPassword": "Новый пароль",
+    "confirmPassword": "Повторите новый пароль",
+    "passwordMismatch": "Пароли не совпадают.",
+    "incorrectPassword": "Текущий пароль указан неверно.",
+    "passwordChanged": "Пароль изменён.",
+    "currentSession": "Текущая сессия",
+    "empty": {
+      "active": "Записей об активных сессиях пока нет.",
+      "history": "Записей о входах пока нет."
+    }
   },
   "import": {
     "title": "Импорт из Microsoft To Do",
@@ -122,6 +143,11 @@
     "restored_many": "Восстановлены недостающие поля у {{count}} задач."
   },
   "tasks": {
+    "dueFilter": {
+      "today": "Срок сегодня",
+      "overdue": "Просроченные",
+      "today-and-overdue": "Сегодня и просроченные"
+    },
     "deleteTitle": "Удалить задачу?",
     "deleteConfirm": "Задача «{{title}}» будет удалена навсегда.",
     "deleteAction": "Удалить",
@@ -243,6 +269,9 @@
     "dueDateError": "Не удалось сохранить срок."
   },
   "notification": {
+    "digestTitle": "Сводка задач",
+    "digestToday": "Срок сегодня: {{count}}",
+    "digestOverdue": "Просрочено: {{count}}",
     "signInTitle": "Новый вход",
     "signInBody": "Вход в ваш аккаунт Tusklet выполнен {{date}}.",
     "taskReminderTitle": "Напоминание о задаче"

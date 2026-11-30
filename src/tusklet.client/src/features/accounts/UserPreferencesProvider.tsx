@@ -42,6 +42,8 @@ export default function UserPreferencesProvider({
     taskGrouping: "none",
     taskSorting: "listOrder",
     taskDueDateShortcut: "none",
+    dueTodayReminders: "off",
+    overdueReminders: "off",
     ...(session?.user?.id === user.id ? session.user.preferences : undefined),
   };
   const updates = Object.values(pending);
