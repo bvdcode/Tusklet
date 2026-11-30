@@ -86,6 +86,7 @@ export type CreateTaskInput = {
 
 export type UpdateTaskInput = Partial<Omit<CreateTaskInput, "listId">> & {
   listId?: string;
+  reminder?: { at: string | null; timeZone: string };
 };
 
 export type TaskRequest = {

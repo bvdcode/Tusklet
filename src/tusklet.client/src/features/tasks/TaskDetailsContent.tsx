@@ -21,6 +21,7 @@ import TaskChecklist from "./TaskChecklist";
 import TaskDetailsHeader from "./TaskDetailsHeader";
 import TaskDueDatePicker from "./TaskDueDatePicker";
 import TaskMetadata from "./TaskMetadata";
+import TaskReminder from "./TaskReminder";
 import TaskStatus from "./TaskStatus";
 import TaskTextEditor from "./TaskTextEditor";
 import { dueDateColor, getLocalToday } from "./taskDueDate";
@@ -212,6 +213,7 @@ export default function TaskDetailsContent({
               />
             </ListItemButton>
           </ListItem>
+          <TaskReminder task={task} onUpdate={onUpdate} />
           <TaskMetadata task={task} />
         </List>
         <TaskTextEditor

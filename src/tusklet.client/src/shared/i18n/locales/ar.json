@@ -183,6 +183,7 @@
     "reminder": "تذكير",
     "reminderOn": "مفعّل",
     "reminderOff": "معطّل",
+    "reminderDisable": "إيقاف",
     "repeat": "تكرار",
     "repeat_day_one": "كل يوم",
     "repeat_day_other": "كل {{count}} يوم",
@@ -242,6 +243,7 @@
   },
   "notification": {
     "signInTitle": "تسجيل دخول جديد",
-    "signInBody": "تم تسجيل الدخول إلى حسابك في Tusklet بتاريخ {{date}}."
+    "signInBody": "تم تسجيل الدخول إلى حسابك في Tusklet بتاريخ {{date}}.",
+    "taskReminderTitle": "تذكير بمهمة"
   }
 }

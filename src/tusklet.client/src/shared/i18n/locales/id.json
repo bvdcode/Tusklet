@@ -175,6 +175,7 @@
     "reminder": "Pengingat",
     "reminderOn": "Aktif",
     "reminderOff": "Nonaktif",
+    "reminderDisable": "Nonaktifkan",
     "repeat": "Pengulangan",
     "repeat_day_one": "Setiap hari",
     "repeat_day_other": "Setiap {{count}} hari",
@@ -214,6 +215,7 @@
   },
   "notification": {
     "signInTitle": "Login baru",
-    "signInBody": "Akun Tusklet Anda diakses pada {{date}}."
+    "signInBody": "Akun Tusklet Anda diakses pada {{date}}.",
+    "taskReminderTitle": "Pengingat tugas"
   }
 }

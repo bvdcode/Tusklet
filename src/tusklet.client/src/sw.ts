@@ -11,7 +11,10 @@ import {
   registerPushDevice,
 } from "./features/accounts/pushApi";
 import { readSession, changeAccount } from "./features/accounts/accountsApi";
-import { signInNotification } from "./shared/i18n/signInNotification";
+import {
+  pushNotification,
+  pushNotificationPath,
+} from "./shared/i18n/pushNotification";
 
 declare const self: ServiceWorkerGlobalScope & {
   __WB_MANIFEST: PrecacheEntry[];
@@ -32,7 +35,7 @@ self.addEventListener("message", (event) => {
 self.addEventListener("push", (event) => {
   const data = event.data?.json();
   if (data && typeof data === "object") {
-    const notification = signInNotification(data);
+    const notification = pushNotification(data);
     if (notification) {
       event.waitUntil(
         self.registration.showNotification(
@@ -68,15 +71,17 @@ async function renewSubscription(event: PushSubscriptionChangeEvent) {
 
 self.addEventListener("notificationclick", (event) => {
   event.notification.close();
-  event.waitUntil(openProfile());
+  event.waitUntil(
+    openNotification(pushNotificationPath(event.notification.data)),
+  );
 });
 
-async function openProfile() {
-  const url = new URL("/profile", self.location.origin).href;
+async function openNotification(path: string) {
+  const url = new URL(path, self.location.origin).href;
   const windows = await self.clients.matchAll({ type: "window" });
-  const profile = windows.find((client) => client.url === url);
-  if (profile) {
-    await profile.focus();
+  const current = windows.find((client) => client.url === url);
+  if (current) {
+    await current.focus();
   } else {
     await self.clients.openWindow(url);
   }

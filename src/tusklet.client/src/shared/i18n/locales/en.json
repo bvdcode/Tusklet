@@ -175,6 +175,7 @@
     "reminder": "Reminder",
     "reminderOn": "On",
     "reminderOff": "Off",
+    "reminderDisable": "Turn off",
     "repeat": "Repeat",
     "repeat_day_one": "Every day",
     "repeat_day_other": "Every {{count}} days",
@@ -214,6 +215,7 @@
   },
   "notification": {
     "signInTitle": "New sign-in",
-    "signInBody": "Your Tusklet account was accessed on {{date}}."
+    "signInBody": "Your Tusklet account was accessed on {{date}}.",
+    "taskReminderTitle": "Task reminder"
   }
 }

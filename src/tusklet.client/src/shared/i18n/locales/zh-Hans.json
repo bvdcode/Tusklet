@@ -175,6 +175,7 @@
     "reminder": "提醒",
     "reminderOn": "开启",
     "reminderOff": "关闭",
+    "reminderDisable": "关闭",
     "repeat": "重复",
     "repeat_day_one": "每天",
     "repeat_day_other": "每 {{count}} 天",
@@ -214,6 +215,7 @@
   },
   "notification": {
     "signInTitle": "新的登录",
-    "signInBody": "你的 Tusklet 账户于 {{date}} 登录。"
+    "signInBody": "你的 Tusklet 账户于 {{date}} 登录。",
+    "taskReminderTitle": "任务提醒"
   }
 }

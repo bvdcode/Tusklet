@@ -175,6 +175,7 @@
     "reminder": "रिमाइंडर",
     "reminderOn": "चालू",
     "reminderOff": "बंद",
+    "reminderDisable": "बंद करें",
     "repeat": "दोहराव",
     "repeat_day_one": "हर दिन",
     "repeat_day_other": "हर {{count}} दिन",
@@ -214,6 +215,7 @@
   },
   "notification": {
     "signInTitle": "नया साइन इन",
-    "signInBody": "आपके Tusklet खाते में {{date}} को साइन इन हुआ।"
+    "signInBody": "आपके Tusklet खाते में {{date}} को साइन इन हुआ।",
+    "taskReminderTitle": "कार्य का रिमाइंडर"
   }
 }

@@ -175,6 +175,7 @@
     "reminder": "অনুস্মারক",
     "reminderOn": "চালু",
     "reminderOff": "বন্ধ",
+    "reminderDisable": "বন্ধ করুন",
     "repeat": "পুনরাবৃত্তি",
     "repeat_day_one": "প্রতিদিন",
     "repeat_day_other": "প্রতি {{count}} দিনে",
@@ -214,6 +215,7 @@
   },
   "notification": {
     "signInTitle": "নতুন সাইন-ইন",
-    "signInBody": "আপনার Tusklet অ্যাকাউন্টে {{date}} তারিখে সাইন ইন করা হয়েছে।"
+    "signInBody": "আপনার Tusklet অ্যাকাউন্টে {{date}} তারিখে সাইন ইন করা হয়েছে।",
+    "taskReminderTitle": "কাজের অনুস্মারক"
   }
 }

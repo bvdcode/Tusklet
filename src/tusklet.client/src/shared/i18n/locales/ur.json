@@ -175,6 +175,7 @@
     "reminder": "یاد دہانی",
     "reminderOn": "فعال",
     "reminderOff": "غیر فعال",
+    "reminderDisable": "بند کریں",
     "repeat": "تکرار",
     "repeat_day_one": "ہر روز",
     "repeat_day_other": "ہر {{count}} دن",
@@ -214,6 +215,7 @@
   },
   "notification": {
     "signInTitle": "نیا سائن ان",
-    "signInBody": "آپ کے Tusklet اکاؤنٹ میں {{date}} کو سائن ان ہوا۔"
+    "signInBody": "آپ کے Tusklet اکاؤنٹ میں {{date}} کو سائن ان ہوا۔",
+    "taskReminderTitle": "کام کی یاد دہانی"
   }
 }

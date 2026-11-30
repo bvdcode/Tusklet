@@ -177,6 +177,7 @@
     "reminder": "Lembrete",
     "reminderOn": "Ativado",
     "reminderOff": "Desativado",
+    "reminderDisable": "Desativar",
     "repeat": "Repetição",
     "repeat_day_one": "Todos os dias",
     "repeat_day_other": "A cada {{count}} dias",
@@ -221,6 +222,7 @@
   },
   "notification": {
     "signInTitle": "Novo acesso",
-    "signInBody": "Sua conta do Tusklet foi acessada em {{date}}."
+    "signInBody": "Sua conta do Tusklet foi acessada em {{date}}.",
+    "taskReminderTitle": "Lembrete de tarefa"
   }
 }

@@ -179,6 +179,7 @@
     "reminder": "Напоминание",
     "reminderOn": "Включено",
     "reminderOff": "Выключено",
+    "reminderDisable": "Выключить",
     "repeat": "Повтор",
     "repeat_day_one": "Раз в {{count}} день",
     "repeat_day_other": "Раз в {{count}} дней",
@@ -228,6 +229,7 @@
   },
   "notification": {
     "signInTitle": "Новый вход",
-    "signInBody": "Вход в ваш аккаунт Tusklet выполнен {{date}}."
+    "signInBody": "Вход в ваш аккаунт Tusklet выполнен {{date}}.",
+    "taskReminderTitle": "Напоминание о задаче"
   }
 }
