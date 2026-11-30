@@ -66,6 +66,11 @@ test("creates the initial admin and shows the workspace", async () => {
       timeZone: Intl.DateTimeFormat().resolvedOptions().timeZone,
     }),
   });
+  fireEvent.click(screen.getByRole("button", { name: "Account menu" }));
+  const development = await screen.findByRole("menuitem", { name: "dev" });
+  expect(development.getAttribute("href")).toBe(
+    "https://github.com/bvdcode/Tusklet/releases",
+  );
 });
 
 test("can retry loading the sign-in screen", async () => {

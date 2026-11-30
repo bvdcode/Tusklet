@@ -33,6 +33,8 @@ import {
   type SessionUser,
 } from "./accountsApi";
 
+const releasesUrl = "https://github.com/bvdcode/Tusklet/releases";
+
 type Props = {
   session: SessionStatus;
   user: SessionUser;
@@ -55,7 +57,15 @@ export default function AccountHeader({
   const [anchor, setAnchor] = useState<HTMLElement | null>(null);
   const open = anchor !== null;
   const version: string | undefined = import.meta.env.VITE_APP_VERSION;
-  const showRelease = version && version !== "0.0.0-dev";
+  const releaseVersion = version && version !== "0.0.0-dev" ? version : null;
+  const versionLabel = releaseVersion
+    ? `v${releaseVersion}`
+    : import.meta.env.DEV
+      ? "dev"
+      : null;
+  const versionUrl = releaseVersion
+    ? `${releasesUrl}/tag/v${encodeURIComponent(releaseVersion)}`
+    : releasesUrl;
 
   const logout = useMutation({
     meta: { errorTitle: "auth.logoutError" },
@@ -218,11 +228,11 @@ export default function AccountHeader({
               </ListItemIcon>
               <ListItemText>{t("auth.logout")}</ListItemText>
             </MenuItem>
-            {showRelease && <Divider />}
-            {showRelease && (
+            {versionLabel && <Divider />}
+            {versionLabel && (
               <MenuItem
                 component="a"
-                href={`https://github.com/bvdcode/Tusklet/releases/tag/v${encodeURIComponent(version)}`}
+                href={versionUrl}
                 target="_blank"
                 rel="noopener noreferrer"
                 onClick={close}
@@ -234,7 +244,7 @@ export default function AccountHeader({
                 }}
               >
                 <Typography component="span" variant="caption" dir="ltr">
-                  v{version}
+                  {versionLabel}
                 </Typography>
               </MenuItem>
             )}
