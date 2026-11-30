@@ -107,12 +107,8 @@ export default function AccountActivityDialog({
                   secondary={
                     <>
                       {session.ipAddress && (
-                        <Box
-                          component="span"
-                          dir="ltr"
-                          sx={{ display: "block", textAlign: "start" }}
-                        >
-                          {session.ipAddress}
+                        <Box component="span" sx={{ display: "block" }}>
+                          <bdi dir="ltr">{session.ipAddress}</bdi>
                         </Box>
                       )}
                       {session.userAgent && (
