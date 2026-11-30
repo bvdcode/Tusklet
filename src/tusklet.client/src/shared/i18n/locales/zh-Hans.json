@@ -144,6 +144,7 @@
     "create": "新建任务",
     "taskTitle": "标题",
     "note": "备注",
+    "notePlaceholder": "添加备注…",
     "dueDate": "截止日期",
     "quickActions": {
       "title": "任务操作",

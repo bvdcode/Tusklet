@@ -144,6 +144,7 @@
     "create": "নতুন কাজ",
     "taskTitle": "শিরোনাম",
     "note": "নোট",
+    "notePlaceholder": "নোট যোগ করুন…",
     "dueDate": "শেষ তারিখ",
     "quickActions": {
       "title": "কাজের অ্যাকশন",

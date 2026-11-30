@@ -146,6 +146,7 @@
     "create": "Nouvelle tâche",
     "taskTitle": "Titre",
     "note": "Note",
+    "notePlaceholder": "Ajouter une note…",
     "dueDate": "Date d’échéance",
     "quickActions": {
       "title": "Actions de la tâche",

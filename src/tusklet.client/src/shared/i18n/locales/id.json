@@ -144,6 +144,7 @@
     "create": "Tugas baru",
     "taskTitle": "Judul",
     "note": "Catatan",
+    "notePlaceholder": "Tambahkan catatan…",
     "dueDate": "Tenggat",
     "quickActions": {
       "title": "Tindakan tugas",
