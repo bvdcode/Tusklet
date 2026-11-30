@@ -50,7 +50,7 @@ export function signInNotification(payload: object) {
     options: {
       body: t("signInBody", { date }),
       lang: language,
-      icon: "/icons/icon-192.png",
+      icon: "/icons/tusklet-192.png",
       tag: "sign-in",
     },
   };

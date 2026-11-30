@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="src/tusklet.client/public/icons/icon-192.png" alt="" width="80" height="80">
+  <img src="src/tusklet.client/src/shared/assets/tusklet.svg" alt="" width="80" height="80">
 </p>
 
 <h1 align="center">Tusklet</h1>
