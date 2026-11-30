@@ -29,7 +29,7 @@ namespace Tusklet.Server.Handlers.Tasks
             db.TaskLinks.RemoveRange(task.Links);
             db.TaskItems.Remove(task);
             await db.SaveChangesAsync(ct);
-            await publisher.PublishAsync(request.OwnerId);
+            await publisher.PublishAsync(request.OwnerId, listsChanged: true);
             return true;
         }
     }

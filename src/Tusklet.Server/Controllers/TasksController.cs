@@ -19,14 +19,6 @@ namespace Tusklet.Server.Controllers
     [ResponseCache(NoStore = true, Location = ResponseCacheLocation.None)]
     public class TasksController(IMediator mediator, ILogger<TasksController> logger) : ControllerBase
     {
-        [HttpGet("lists")]
-        public async Task<IActionResult> GetListsAsync(CancellationToken ct)
-        {
-            return Session.GetUserId(User) is Guid ownerId
-                ? Ok(await mediator.Send(new ReadTaskLists(ownerId), ct))
-                : Unauthorized();
-        }
-
         [HttpGet]
         public async Task<IActionResult> GetTasksAsync([FromQuery] Guid? listId, [FromQuery] bool archived, CancellationToken ct)
         {

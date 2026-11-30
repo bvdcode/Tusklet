@@ -37,7 +37,6 @@ namespace Tusklet.Server.Handlers.Tasks
             TaskList? list = input.ListId is Guid listId
                 ? await lists.SingleOrDefaultAsync(list => list.Id == listId, ct)
                 : await lists.OrderBy(list => list.Position).ThenBy(list => list.Id).FirstOrDefaultAsync(ct);
-            bool listCreated = list is null;
             if (list is null)
             {
                 if (input.ListId.HasValue)
@@ -61,7 +60,7 @@ namespace Tusklet.Server.Handlers.Tasks
                 Position = (lastPosition ?? -1) + 1,
             });
             await db.SaveChangesAsync(ct);
-            await publisher.PublishAsync(request.OwnerId, listCreated);
+            await publisher.PublishAsync(request.OwnerId, listsChanged: true);
             return list.Id;
         }
     }

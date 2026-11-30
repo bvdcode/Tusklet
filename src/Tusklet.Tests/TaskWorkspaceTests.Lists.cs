@@ -1,0 +1,62 @@
+// SPDX-License-Identifier: MIT
+// Copyright (c) 2026 Vadim Belov <https://belov.us>
+
+using NUnit.Framework;
+using System.Net;
+using System.Net.Http.Json;
+using System.Text.Json;
+using Tusklet.Server.Models.Dto;
+
+namespace Tusklet.Tests
+{
+    public partial class TaskWorkspaceTests
+    {
+        [Test]
+        public async Task ManagesListsAndMovesArchivedTasksWhenDeletingAList()
+        {
+            await using TuskletFactory factory = new();
+            using HttpClient browser = factory.CreateBrowser();
+            string initialToken = await GetRequestTokenAsync(browser);
+            using HttpResponseMessage setup = await SendAsync(browser, HttpMethod.Post, "/api/auth/setup", initialToken,
+                new { username = "lists-admin", password = "local-test-passphrase" });
+            Assert.That(setup.StatusCode, Is.EqualTo(HttpStatusCode.NoContent));
+            string token = await GetRequestTokenAsync(browser);
+
+            using HttpResponseMessage inboxTask = await SendAsync(browser, HttpMethod.Post, "/api/tasks", token, new { title = "Inbox task" });
+            Guid inboxId = (await inboxTask.Content.ReadFromJsonAsync<JsonElement>()).GetProperty("listId").GetGuid();
+            using HttpResponseMessage creation = await SendAsync(browser, HttpMethod.Post, "/api/tasks/lists", token, new { name = "  Projects  " });
+            Assert.That(creation.StatusCode, Is.EqualTo(HttpStatusCode.Created));
+            TaskListSummaryDto created = (await creation.Content.ReadFromJsonAsync<TaskListSummaryDto>())!;
+            Assert.That(created.Name, Is.EqualTo("Projects"));
+            Assert.That(created.TaskCount, Is.Zero);
+            string listPath = $"/api/tasks/lists/{created.Id}";
+
+            using HttpResponseMessage renamed = await SendAsync(browser, HttpMethod.Put, listPath, token, new { name = "  Work  " });
+            using HttpResponseMessage protectedInbox = await SendAsync(browser, HttpMethod.Delete, $"/api/tasks/lists/{inboxId}", token);
+            using HttpResponseMessage createdTask = await SendAsync(browser, HttpMethod.Post, "/api/tasks", token,
+                new { title = "Keep this task", listId = created.Id });
+            Assert.That(createdTask.StatusCode, Is.EqualTo(HttpStatusCode.Created));
+            TaskItemSummaryDto[]? active = await browser.GetFromJsonAsync<TaskItemSummaryDto[]>($"/api/tasks?listId={created.Id}");
+            TaskItemSummaryDto task = active!.Single();
+            using HttpResponseMessage archived = await SendAsync(browser, HttpMethod.Patch, $"/api/tasks/{task.Id}", token, new { isArchived = true });
+            using HttpResponseMessage noDestination = await SendAsync(browser, HttpMethod.Delete, listPath, token);
+            TaskListSummaryDto[]? before = await browser.GetFromJsonAsync<TaskListSummaryDto[]>("/api/tasks/lists");
+            Assert.That(before!.Single(list => list.Id == created.Id).Name, Is.EqualTo("Work"));
+            Assert.That(before!.Single(list => list.Id == created.Id).TaskCount, Is.EqualTo(1));
+
+            using HttpResponseMessage deleted = await SendAsync(browser, HttpMethod.Delete, $"{listPath}?moveToListId={inboxId}", token);
+            TaskListSummaryDto[]? after = await browser.GetFromJsonAsync<TaskListSummaryDto[]>("/api/tasks/lists");
+            TaskItemSummaryDto[]? moved = await browser.GetFromJsonAsync<TaskItemSummaryDto[]>($"/api/tasks?listId={inboxId}&archived=true");
+            using (Assert.EnterMultipleScope())
+            {
+                Assert.That(renamed.StatusCode, Is.EqualTo(HttpStatusCode.NoContent));
+                Assert.That(protectedInbox.StatusCode, Is.EqualTo(HttpStatusCode.NotFound));
+                Assert.That(archived.StatusCode, Is.EqualTo(HttpStatusCode.NoContent));
+                Assert.That(noDestination.StatusCode, Is.EqualTo(HttpStatusCode.Conflict));
+                Assert.That(deleted.StatusCode, Is.EqualTo(HttpStatusCode.NoContent));
+                Assert.That(after!.Single().TaskCount, Is.EqualTo(2));
+                Assert.That(moved!.Single().Id, Is.EqualTo(task.Id));
+            }
+        }
+    }
+}

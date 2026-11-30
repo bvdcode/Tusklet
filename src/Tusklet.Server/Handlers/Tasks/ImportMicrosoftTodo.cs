@@ -72,7 +72,7 @@ namespace Tusklet.Server.Handlers.Tasks
                 db.TaskAttachments.AddRange(batch.Attachments.Where(file => newTaskIds.Contains(file.TaskItemId)));
                 db.TaskLinks.AddRange(newLinks);
                 await db.SaveChangesAsync(ct);
-                await publisher.PublishAsync(ownerId, newLists.Count > 0);
+                await publisher.PublishAsync(ownerId, listsChanged: newLists.Count > 0 || newTasks.Count > 0);
             }
 
             return new TaskImportReport(batch.Lists.Count, batch.Tasks.Count,

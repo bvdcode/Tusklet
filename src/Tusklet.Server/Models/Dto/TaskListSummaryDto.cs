@@ -9,5 +9,6 @@ namespace Tusklet.Server.Models.Dto
     {
         public required string Name { get; init; }
         public bool IsInbox { get; init; }
+        public int TaskCount { get; init; }
     }
 }
