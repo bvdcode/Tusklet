@@ -1,6 +1,7 @@
 import { useQuery } from "@tanstack/react-query";
 import { useMemo } from "react";
 import { useTranslation } from "react-i18next";
+import useRowTransitions from "../../shared/useRowTransitions";
 import { readTaskItems, taskItemsKey, type TaskList } from "./tasksApi";
 import type { TaskDueFilter } from "./taskRoutes";
 import {
@@ -14,7 +15,7 @@ import {
 
 export default function useTaskWorkspaceRows(
   ownerId: string,
-  lists: TaskList[],
+  lists: TaskList[] | undefined,
   active: TaskList | undefined,
   grouping: TaskGrouping,
   sorting: TaskSorting,
@@ -48,7 +49,7 @@ export default function useTaskWorkspaceRows(
       return [];
     }
     const names = new Map(
-      lists.map((list) => [
+      (lists ?? []).map((list) => [
         list.id,
         list.isInbox ? t("tasks.inbox") : list.name,
       ]),
@@ -62,14 +63,20 @@ export default function useTaskWorkspaceRows(
     }
     return visibleRows;
   }, [items.data, lists, loading, t]);
+  const presentation = useRowTransitions(
+    loading || !items.data ? undefined : rows,
+    `${ownerId}:${listId ?? ""}:${archived}`,
+  );
   const language = i18n.resolvedLanguage;
   const groups = useMemo(
     () =>
       arrangeTasks(
         searchTasks(
           dueFilter
-            ? rows.filter((task) => matchesDueFilter(task, dueFilter, today))
-            : rows,
+            ? presentation.rows.filter((task) =>
+                matchesDueFilter(task, dueFilter, today),
+              )
+            : presentation.rows,
           search,
           language,
         ),
@@ -92,17 +99,27 @@ export default function useTaskWorkspaceRows(
                 })
               : group.title,
         })),
-    [dueFilter, grouping, language, rows, search, sorting, t, today],
+    [
+      dueFilter,
+      grouping,
+      language,
+      presentation.rows,
+      search,
+      sorting,
+      t,
+      today,
+    ],
   );
   const { entries, headings } = useMemo(
-    () => flattenTaskGroups(groups),
-    [groups],
+    () => flattenTaskGroups(groups, presentation.transitions),
+    [groups, presentation.transitions],
   );
 
   return {
     rows,
     entries,
     headings,
+    rowTransitionDuration: presentation.duration,
     loading,
     loadError: items.isLoadingError ? items.error : null,
     retryItems: items.isLoadingError ? items.refetch : undefined,

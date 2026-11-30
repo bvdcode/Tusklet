@@ -1,4 +1,4 @@
-import { List, Typography } from "@mui/material";
+import { Collapse, List, Typography } from "@mui/material";
 import { OverlayScrollbars } from "overlayscrollbars";
 import "overlayscrollbars/overlayscrollbars.css";
 import { memo, useId, useLayoutEffect, useMemo, type Ref } from "react";
@@ -42,6 +42,8 @@ function TaskEntry({
       data-item-index={itemIndex}
       data-known-size={size}
       data-task-group={item.groupId}
+      data-row-transition={item.kind === "task" ? item.transition : undefined}
+      inert={item.kind === "task" && item.transition === "exit"}
       role={item.kind === "heading" ? "presentation" : undefined}
     >
       {children}
@@ -65,6 +67,7 @@ function entryKey(_: number, entry: TaskListEntry) {
 
 export default memo(function TaskVirtualList({
   entries,
+  rowTransitionDuration,
   listRef,
   scroller,
   showListName,
@@ -76,6 +79,7 @@ export default memo(function TaskVirtualList({
   onDelete,
 }: {
   entries: TaskListEntry[];
+  rowTransitionDuration: number;
   listRef: Ref<VirtuosoHandle>;
   scroller: HTMLElement;
   showListName: boolean;
@@ -102,7 +106,10 @@ export default memo(function TaskVirtualList({
   const menuEntry =
     menu.target &&
     entries.find(
-      (entry) => entry.kind === "task" && entry.task.id === menu.target?.taskId,
+      (entry) =>
+        entry.kind === "task" &&
+        entry.transition !== "exit" &&
+        entry.task.id === menu.target?.taskId,
     );
 
   useLayoutEffect(() => {
@@ -149,19 +156,26 @@ export default memo(function TaskVirtualList({
               );
             case "task":
               return (
-                <TaskListRow
-                  task={entry.task}
-                  divider={!entry.last}
-                  selected={selectedTaskId === entry.task.id}
-                  changing={changing}
-                  showListName={showListName}
-                  titleId={titleId}
-                  date={date}
-                  today={today}
-                  t={t}
-                  onTaskSelect={onTaskSelect}
-                  onCompletionChange={onCompletionChange}
-                />
+                <Collapse
+                  in={entry.transition !== "exit"}
+                  appear={entry.transition === "enter"}
+                  collapsedSize={1}
+                  timeout={rowTransitionDuration}
+                >
+                  <TaskListRow
+                    task={entry.task}
+                    divider={!entry.last}
+                    selected={selectedTaskId === entry.task.id}
+                    changing={changing}
+                    showListName={showListName}
+                    titleId={titleId}
+                    date={date}
+                    today={today}
+                    t={t}
+                    onTaskSelect={onTaskSelect}
+                    onCompletionChange={onCompletionChange}
+                  />
+                </Collapse>
               );
           }
         }}

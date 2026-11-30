@@ -4,6 +4,7 @@ import ArrowForwardRounded from "@mui/icons-material/ArrowForwardRounded";
 import MoreHorizRounded from "@mui/icons-material/MoreHorizRounded";
 import {
   Button,
+  Collapse,
   IconButton,
   List,
   ListItem,
@@ -21,6 +22,7 @@ import { useTranslation } from "react-i18next";
 import { useLocation, useNavigate } from "react-router-dom";
 import { pageScrollSurface } from "../../shared/pageLayout";
 import PageProgress from "../../shared/PageProgress";
+import useRowTransitions from "../../shared/useRowTransitions";
 import DeleteTaskListDialog from "./DeleteTaskListDialog";
 import TaskListNameForm from "./TaskListNameForm";
 import TaskLoadError from "./TaskLoadError";
@@ -67,6 +69,7 @@ export default function TaskListsPage({
     retry: false,
   });
   const deleting = lists.data?.find((list) => list.id === deletingId);
+  const displayLists = useRowTransitions(lists.data, ownerId);
 
   function refreshLists() {
     return client.invalidateQueries({ queryKey: listsKey });
@@ -147,47 +150,58 @@ export default function TaskListsPage({
         />
       )}
       {lists.isPending && <PageProgress />}
-      {(editing || (lists.data && lists.data.length > 0)) && (
+      {(editing || displayLists.rows.length > 0) && (
         <Paper variant="outlined" sx={pageScrollSurface}>
           <List disablePadding aria-label={t("taskLists.title")}>
-            {lists.data?.map((list, index, items) => {
+            {displayLists.rows.map((list, index, items) => {
               const name = list.isInbox ? t("tasks.inbox") : list.name;
+              const transition = displayLists.transitions.get(list.id);
               return (
-                <ListItem
+                <Collapse
+                  component="li"
                   key={list.id}
-                  divider={index + 1 < items.length}
-                  secondaryAction={
-                    !list.isInbox && (
-                      <IconButton
-                        size="small"
-                        aria-label={t("taskLists.actions", { name })}
-                        aria-haspopup="menu"
-                        aria-controls={
-                          menu?.list.id === list.id ? menuId : undefined
-                        }
-                        aria-expanded={menu?.list.id === list.id}
-                        disabled={save.isPending || remove.isPending}
-                        onClick={(event) =>
-                          setMenu({ anchor: event.currentTarget, list })
-                        }
-                      >
-                        <MoreHorizRounded fontSize="small" />
-                      </IconButton>
-                    )
-                  }
+                  in={transition !== "exit"}
+                  appear={transition === "enter"}
+                  timeout={displayLists.duration}
+                  inert={transition === "exit"}
+                  data-row-transition={transition}
                 >
-                  <ListItemText
-                    primary={
-                      list.taskCount
-                        ? t("tasks.statusGroupTitle", {
-                            status: name,
-                            taskCount: list.taskCount,
-                          })
-                        : name
+                  <ListItem
+                    component="div"
+                    divider={index + 1 < items.length}
+                    secondaryAction={
+                      !list.isInbox && (
+                        <IconButton
+                          size="small"
+                          aria-label={t("taskLists.actions", { name })}
+                          aria-haspopup="menu"
+                          aria-controls={
+                            menu?.list.id === list.id ? menuId : undefined
+                          }
+                          aria-expanded={menu?.list.id === list.id}
+                          disabled={save.isPending || remove.isPending}
+                          onClick={(event) =>
+                            setMenu({ anchor: event.currentTarget, list })
+                          }
+                        >
+                          <MoreHorizRounded fontSize="small" />
+                        </IconButton>
+                      )
                     }
-                    sx={{ minWidth: 0, overflowWrap: "anywhere" }}
-                  />
-                </ListItem>
+                  >
+                    <ListItemText
+                      primary={
+                        list.taskCount
+                          ? t("tasks.statusGroupTitle", {
+                              status: name,
+                              taskCount: list.taskCount,
+                            })
+                          : name
+                      }
+                      sx={{ minWidth: 0, overflowWrap: "anywhere" }}
+                    />
+                  </ListItem>
+                </Collapse>
               );
             })}
           </List>

@@ -87,7 +87,7 @@ export default function useTaskWorkspaceShortcuts({
       index += direction
     ) {
       const entry = entries[index];
-      if (entry.kind !== "task") {
+      if (entry.kind !== "task" || entry.transition === "exit") {
         continue;
       }
       const id = entry.task.id;
