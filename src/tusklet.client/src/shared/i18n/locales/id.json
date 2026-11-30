@@ -81,7 +81,8 @@
     "darkTheme": "Gelap",
     "language": "Bahasa",
     "preferencesSaveError": "Preferensi tidak dapat disimpan.",
-    "autoLanguage": "Otomatis"
+    "autoLanguage": "Otomatis",
+    "timeZone": "Zona waktu"
   },
   "import": {
     "title": "Impor dari Microsoft To Do",
@@ -209,5 +210,9 @@
     "completed": "Selesai",
     "important": "Penting",
     "dueDateError": "Tenggat tidak dapat disimpan."
+  },
+  "notification": {
+    "signInTitle": "Login baru",
+    "signInBody": "Akun Tusklet Anda diakses pada {{date}}."
   }
 }

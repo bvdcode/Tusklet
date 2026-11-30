@@ -81,7 +81,8 @@
     "darkTheme": "داكن",
     "language": "اللغة",
     "preferencesSaveError": "تعذّر حفظ تفضيلاتك.",
-    "autoLanguage": "تلقائي"
+    "autoLanguage": "تلقائي",
+    "timeZone": "المنطقة الزمنية"
   },
   "import": {
     "title": "الاستيراد من Microsoft To Do",
@@ -237,5 +238,9 @@
     "recurrenceOccurrences_few": "{{count}} مرات",
     "recurrenceOccurrences_many": "{{count}} مرة",
     "dueDateError": "تعذّر حفظ تاريخ الاستحقاق."
+  },
+  "notification": {
+    "signInTitle": "تسجيل دخول جديد",
+    "signInBody": "تم تسجيل الدخول إلى حسابك في Tusklet بتاريخ {{date}}."
   }
 }

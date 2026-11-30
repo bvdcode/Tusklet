@@ -62,6 +62,7 @@ test("creates the initial admin and shows the workspace", async () => {
     body: JSON.stringify({
       username: "admin",
       password: "sample-test-password",
+      timeZone: Intl.DateTimeFormat().resolvedOptions().timeZone,
     }),
   });
 });

@@ -81,7 +81,8 @@
     "darkTheme": "گہری",
     "language": "زبان",
     "preferencesSaveError": "آپ کی ترجیحات محفوظ نہیں ہو سکیں۔",
-    "autoLanguage": "خودکار"
+    "autoLanguage": "خودکار",
+    "timeZone": "منطقۂ وقت"
   },
   "import": {
     "title": "Microsoft To Do سے درآمد کریں",
@@ -209,5 +210,9 @@
     "completed": "مکمل شدہ",
     "important": "اہم",
     "dueDateError": "آخری تاریخ محفوظ نہیں ہو سکی۔"
+  },
+  "notification": {
+    "signInTitle": "نیا سائن ان",
+    "signInBody": "آپ کے Tusklet اکاؤنٹ میں {{date}} کو سائن ان ہوا۔"
   }
 }

@@ -81,7 +81,8 @@
     "darkTheme": "Escuro",
     "language": "Idioma",
     "preferencesSaveError": "Não foi possível guardar as suas preferências.",
-    "autoLanguage": "Automático"
+    "autoLanguage": "Automático",
+    "timeZone": "Fuso horário"
   },
   "import": {
     "title": "Importar do Microsoft To Do",
@@ -216,5 +217,9 @@
     "repeat_year_many": "A cada {{count}} anos",
     "recurrenceOccurrences_many": "{{count}} ocorrências",
     "dueDateError": "Não foi possível salvar o prazo."
+  },
+  "notification": {
+    "signInTitle": "Novo acesso",
+    "signInBody": "Sua conta do Tusklet foi acessada em {{date}}."
   }
 }

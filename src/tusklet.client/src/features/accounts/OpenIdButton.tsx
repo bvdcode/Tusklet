@@ -51,6 +51,13 @@ export default function OpenIdButton({
         name="__RequestVerificationToken"
         value={requestToken}
       />
+      {action === "login" && (
+        <input
+          type="hidden"
+          name="timeZone"
+          value={Intl.DateTimeFormat().resolvedOptions().timeZone}
+        />
+      )}
       <Button
         type="submit"
         variant="outlined"

@@ -15,6 +15,7 @@ import AccountLayout from "./features/accounts/AccountLayout";
 import AdminPage from "./features/accounts/AdminPage";
 import ProfilePage from "./features/accounts/ProfilePage";
 import SignInForm from "./features/accounts/SignInForm";
+import useAccountPush from "./features/accounts/useAccountPush";
 import UserPreferencesProvider from "./features/accounts/UserPreferencesProvider";
 import { tasksPath } from "./features/tasks/taskRoutes";
 import TaskRealtimeProvider from "./features/tasks/TaskRealtimeProvider";
@@ -35,6 +36,7 @@ export default function App() {
     networkMode: "always",
     refetchOnReconnect: true,
   });
+  useAccountPush(session.data?.user?.id);
 
   useEffect(() => {
     if (searchParams.has("openid")) {

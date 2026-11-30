@@ -52,6 +52,12 @@ Configure one OpenID Connect provider per Tusklet instance.
 
 The local password remains available for administration. OpenID sign-in is limited to accounts linked from a signed-in profile.
 
+## Sign-in notifications
+
+Sign in and allow notifications when the browser asks. Tusklet registers browsers that already have permission automatically and sends sign-in alerts to every registered browser on the account. Alerts continue after signing out. Use HTTPS for a hosted instance. On iOS, open Tusklet from the Home Screen.
+
+Tusklet signs and encrypts Web Push messages using keys stored in PostgreSQL. The browser displays them in the profile language, or its own language when the profile uses **Auto**. The push service retains the latest pending sign-in alert per browser for up to one day. Set the optional `TUSKLET_PUSH_CONTACT` to the instance operator's `mailto:` or HTTPS contact URI for push services.
+
 ## Import from Microsoft To Do
 
 In **Profile settings**, choose a Microsoft To Do backup ZIP in `microsoft-todo-export` format (version 1). The archive contains `tasks.json` and its referenced attachment files. Review the preview, then choose **Import tasks** or **Restore details**. Repeat imports fill missing imported details on existing tasks and preserve edits in Tusklet.

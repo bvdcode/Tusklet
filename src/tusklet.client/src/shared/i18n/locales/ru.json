@@ -81,7 +81,8 @@
     "darkTheme": "Тёмная",
     "language": "Язык",
     "preferencesSaveError": "Не удалось сохранить настройки.",
-    "autoLanguage": "Авто"
+    "autoLanguage": "Авто",
+    "timeZone": "Часовой пояс"
   },
   "import": {
     "title": "Импорт из Microsoft To Do",
@@ -223,5 +224,9 @@
     "recurrenceOccurrences_few": "{{count}} повтора",
     "recurrenceOccurrences_many": "{{count}} повторов",
     "dueDateError": "Не удалось сохранить срок."
+  },
+  "notification": {
+    "signInTitle": "Новый вход",
+    "signInBody": "Вход в ваш аккаунт Tusklet выполнен {{date}}."
   }
 }

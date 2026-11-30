@@ -81,7 +81,8 @@
     "darkTheme": "গাঢ়",
     "language": "ভাষা",
     "preferencesSaveError": "আপনার পছন্দগুলো সংরক্ষণ করা যায়নি।",
-    "autoLanguage": "স্বয়ংক্রিয়"
+    "autoLanguage": "স্বয়ংক্রিয়",
+    "timeZone": "সময় অঞ্চল"
   },
   "import": {
     "title": "Microsoft To Do থেকে আমদানি",
@@ -209,5 +210,9 @@
     "completed": "সম্পন্ন",
     "important": "গুরুত্বপূর্ণ",
     "dueDateError": "সময়সীমা সংরক্ষণ করা যায়নি।"
+  },
+  "notification": {
+    "signInTitle": "নতুন সাইন-ইন",
+    "signInBody": "আপনার Tusklet অ্যাকাউন্টে {{date}} তারিখে সাইন ইন করা হয়েছে।"
   }
 }

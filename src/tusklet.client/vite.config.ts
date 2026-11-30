@@ -12,12 +12,10 @@ export default defineConfig({
     VitePWA({
       registerType: "prompt",
       injectRegister: false,
-      workbox: {
-        globPatterns: ["**/*.{css,html,js,png,svg,woff2}"],
-        navigateFallbackAllowlist: [
-          /^\/(?:tasks(?:\/[^/?]+)?\/?|profile\/?|admin\/?)?(?:\?|$)/,
-        ],
-      },
+      strategies: "injectManifest",
+      srcDir: "src",
+      filename: "sw.ts",
+      injectManifest: { globPatterns: ["**/*.{css,html,js,png,svg,woff2}"] },
       manifest: {
         id: "/",
         name: "Tusklet",
