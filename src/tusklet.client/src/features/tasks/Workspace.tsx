@@ -47,7 +47,6 @@ import useTaskWorkspaceShortcuts from "./useTaskWorkspaceShortcuts";
 export default function Workspace(account: AccountPage) {
   const { t } = useTranslation();
   const queryClient = useQueryClient();
-  const [selectedId, setSelectedId] = useState("");
   const { preferences, changePreference } = useUserPreferences();
   const {
     taskGrouping: grouping,
@@ -55,6 +54,7 @@ export default function Workspace(account: AccountPage) {
     timeZone,
   } = preferences;
   const filters = useTaskFilters(timeZone);
+  const selectedId = filters.listId;
   const titleId = useId();
   const titleRef = useRef<HTMLHeadingElement>(null);
   const searchId = useId();
@@ -210,10 +210,7 @@ export default function Workspace(account: AccountPage) {
           searchId={searchId}
           searchButtonRef={searchButtonRef}
           onSearchToggle={searchOpen ? closeSearch : openSearch}
-          onListChange={(id) => {
-            setSelectedId(id);
-            closeDetails();
-          }}
+          onListChange={filters.setListId}
           onGroupingChange={(value) =>
             changePreference({ key: "taskGrouping", value })
           }

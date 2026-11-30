@@ -1,4 +1,6 @@
 export const tasksPath = "/tasks";
+export const taskListsPath = "/lists";
+export const fromTaskWorkspace = "task-workspace";
 
 export function isTaskDueFilter(
   value: string | null,

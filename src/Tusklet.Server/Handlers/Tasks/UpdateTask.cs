@@ -22,6 +22,7 @@ namespace Tusklet.Server.Handlers.Tasks
                 return false;
             }
 
+            Guid previousListId = task.TaskListId;
             UpdateTaskInput input = request.Input;
             if (input.ListId is Guid listId && listId != task.TaskListId)
             {
@@ -67,7 +68,7 @@ namespace Tusklet.Server.Handlers.Tasks
 
             if (await db.SaveChangesAsync(ct) > 0)
             {
-                await publisher.PublishAsync(request.OwnerId);
+                await publisher.PublishAsync(request.OwnerId, listsChanged: previousListId != task.TaskListId);
             }
             return true;
         }

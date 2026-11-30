@@ -19,7 +19,7 @@ using Tusklet.Server.Models.Dto;
 
 namespace Tusklet.Tests
 {
-    public class TaskWorkspaceTests
+    public partial class TaskWorkspaceTests
     {
         [Test]
         public async Task CreatesTasksInTheRequestedListAndUpdatesCompletionForTheOwner()

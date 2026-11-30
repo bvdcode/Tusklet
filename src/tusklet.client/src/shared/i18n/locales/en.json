@@ -138,7 +138,22 @@
     "restoreAction": "Restore details",
     "viewTasks": "View tasks"
   },
+  "taskLists": {
+    "edit": "Edit…",
+    "title": "Task lists",
+    "add": "New list",
+    "name": "List name",
+    "rename": "Rename",
+    "actions": "Actions for “{{name}}”",
+    "deleteTitle": "Delete “{{name}}”?",
+    "moveTo": "Move tasks to",
+    "noDestination": "Create another list to move the tasks to.",
+    "loadError": "Could not load lists.",
+    "saveError": "Could not save the list.",
+    "deleteError": "Could not delete the list."
+  },
   "tasks": {
+    "showArchived": "Show archived",
     "archive": "Archive",
     "archiveAction": "Archive task",
     "restoreFromArchive": "Restore from archive",

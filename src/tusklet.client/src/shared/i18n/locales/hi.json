@@ -138,7 +138,22 @@
     "restoreAction": "विवरण बहाल करें",
     "viewTasks": "कार्य देखें"
   },
+  "taskLists": {
+    "edit": "संपादित करें…",
+    "title": "कार्य सूचियाँ",
+    "add": "नई सूची",
+    "name": "सूची का नाम",
+    "rename": "नाम बदलें",
+    "actions": "“{{name}}” के लिए कार्रवाइयाँ",
+    "deleteTitle": "“{{name}}” हटाएँ?",
+    "moveTo": "कार्य यहाँ ले जाएँ",
+    "noDestination": "कार्य ले जाने के लिए दूसरी सूची बनाएँ।",
+    "loadError": "सूचियाँ लोड नहीं हो सकीं।",
+    "saveError": "सूची सहेजी नहीं जा सकी।",
+    "deleteError": "सूची हटाई नहीं जा सकी।"
+  },
   "tasks": {
+    "showArchived": "संग्रहित कार्य दिखाएँ",
     "archive": "संग्रह",
     "archiveAction": "काम संग्रहित करें",
     "restoreFromArchive": "संग्रह से वापस लाएँ",

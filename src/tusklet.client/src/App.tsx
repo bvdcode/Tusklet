@@ -18,7 +18,8 @@ import ProfilePage from "./features/accounts/ProfilePage";
 import SignInForm from "./features/accounts/SignInForm";
 import useAccountPush from "./features/accounts/useAccountPush";
 import UserPreferencesProvider from "./features/accounts/UserPreferencesProvider";
-import { tasksPath } from "./features/tasks/taskRoutes";
+import TaskListsPage from "./features/tasks/TaskListsPage";
+import { taskListsPath, tasksPath } from "./features/tasks/taskRoutes";
 import TaskRealtimeProvider from "./features/tasks/TaskRealtimeProvider";
 import Workspace from "./features/tasks/Workspace";
 import { apiErrorMessage } from "./shared/apiErrorMessage";
@@ -111,6 +112,15 @@ export default function App() {
                 </AccountPageLayout>
               }
             >
+              <Route
+                path={taskListsPath}
+                element={
+                  <TaskListsPage
+                    ownerId={user.id}
+                    requestToken={requestToken}
+                  />
+                }
+              />
               <Route
                 path="/profile"
                 element={

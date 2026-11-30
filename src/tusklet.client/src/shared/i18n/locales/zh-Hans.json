@@ -138,7 +138,22 @@
     "restoreAction": "恢复信息",
     "viewTasks": "查看任务"
   },
+  "taskLists": {
+    "edit": "编辑…",
+    "title": "任务列表",
+    "add": "新建列表",
+    "name": "列表名称",
+    "rename": "重命名",
+    "actions": "“{{name}}”的操作",
+    "deleteTitle": "删除“{{name}}”？",
+    "moveTo": "将任务移至",
+    "noDestination": "请创建另一个列表以移动任务。",
+    "loadError": "无法加载列表。",
+    "saveError": "无法保存列表。",
+    "deleteError": "无法删除列表。"
+  },
   "tasks": {
+    "showArchived": "显示已归档任务",
     "archive": "归档",
     "archiveAction": "归档任务",
     "restoreFromArchive": "从归档中恢复",

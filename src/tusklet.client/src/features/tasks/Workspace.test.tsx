@@ -197,9 +197,7 @@ test("shows tasks across lists and lets users sort, group and select a list", as
 
   fireEvent.click(filters);
   const taskList = screen.getByRole("combobox", { name: "Task list" });
-  expect(
-    within(taskList).getByRole("option", { name: "All tasks", selected: true }),
-  ).toBeTruthy();
+  expect(taskList.textContent).toBe("All tasks");
   fireEvent.change(screen.getByRole("combobox", { name: "Sort by" }), {
     target: { value: "title" },
   });
@@ -296,8 +294,8 @@ test("shows tasks across lists and lets users sort, group and select a list", as
   ).length;
   fireEvent.click(filters);
   const selector = screen.getByRole("combobox", { name: "Task list" });
-  fireEvent.change(selector, { target: { value: "personal" } });
-  fireEvent.keyDown(selector, { key: "Escape" });
+  fireEvent.mouseDown(selector);
+  fireEvent.click(await screen.findByRole("option", { name: "Personal" }));
   await waitFor(() =>
     expect(screen.queryByRole("dialog", { name: "Filters" })).toBeNull(),
   );

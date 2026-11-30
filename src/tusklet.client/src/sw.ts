@@ -24,7 +24,9 @@ precacheAndRoute(self.__WB_MANIFEST);
 cleanupOutdatedCaches();
 registerRoute(
   new NavigationRoute(createHandlerBoundToURL("index.html"), {
-    allowlist: [/^\/(?:tasks(?:\/[^/?]+)?\/?|profile\/?|admin\/?)?(?:\?|$)/],
+    allowlist: [
+      /^\/(?:tasks(?:\/[^/?]+)?\/?|lists\/?|profile\/?|admin\/?)?(?:\?|$)/,
+    ],
   }),
 );
 self.addEventListener("message", (event) => {

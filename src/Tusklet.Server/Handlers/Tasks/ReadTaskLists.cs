@@ -16,7 +16,13 @@ namespace Tusklet.Server.Handlers.Tasks
         {
             return db.TaskLists.Where(list => list.OwnerId == request.OwnerId)
                 .OrderBy(list => list.Position).ThenBy(list => list.Id)
-                .Select(list => new TaskListSummaryDto { Id = list.Id, Name = list.Name, IsInbox = list.Id == list.OwnerId })
+                .Select(list => new TaskListSummaryDto
+                {
+                    Id = list.Id,
+                    Name = list.Name,
+                    IsInbox = list.Id == list.OwnerId,
+                    TaskCount = db.TaskItems.Count(task => task.TaskListId == list.Id),
+                })
                 .ToListAsync(ct);
         }
     }

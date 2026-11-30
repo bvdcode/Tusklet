@@ -80,7 +80,7 @@ namespace Tusklet.Tests
             using HttpResponseMessage deleted = await SendAsync(owner, HttpMethod.Delete, $"/api/tasks/{taskId}",
                 ownerToken, origin: "owner-origin");
             Assert.That(deleted.StatusCode, Is.EqualTo(HttpStatusCode.NoContent));
-            Assert.That(await peerEvents.Reader.ReadAsync(timeout.Token), Is.EqualTo((false, "owner-origin")));
+            Assert.That(await peerEvents.Reader.ReadAsync(timeout.Token), Is.EqualTo((true, "owner-origin")));
 
             using HttpResponseMessage otherCreated = await SendAsync(other, HttpMethod.Post, "/api/tasks", otherToken,
                 new { title = "Another account's task" }, "other-origin");
