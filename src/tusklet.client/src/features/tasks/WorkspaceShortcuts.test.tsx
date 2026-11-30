@@ -32,6 +32,7 @@ test("uses workspace shortcuts, skips group headings and requires confirmation f
     dueDate: null,
     isImportant: false,
     isCompleted: false,
+    completedAt: null,
     progress: null,
     startsAt: null,
     reminderAt: null,

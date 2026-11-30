@@ -1,7 +1,9 @@
 import DoneRounded from "@mui/icons-material/DoneRounded";
 import UndoRounded from "@mui/icons-material/UndoRounded";
 import { ListItem, ListItemButton, ListItemText, Stack } from "@mui/material";
+import { useId } from "react";
 import { useTranslation } from "react-i18next";
+import { useUserPreferences } from "../accounts/userPreferences";
 import type { TaskRow } from "./taskView";
 import type { ChangeTaskCompletion } from "./useTaskCompletion";
 
@@ -14,7 +16,17 @@ export default function TaskStatus({
   pending: boolean;
   onChange: ChangeTaskCompletion;
 }) {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
+  const { preferences } = useUserPreferences();
+  const completedAt = task.isCompleted ? task.completedAt : null;
+  const timeId = useId();
+  const completionTime = completedAt
+    ? new Intl.DateTimeFormat(i18n.resolvedLanguage, {
+        dateStyle: "medium",
+        timeStyle: "short",
+        timeZone: preferences.timeZone,
+      }).format(new Date(completedAt))
+    : null;
   const status = task.isCompleted
     ? "Completed"
     : (task.progress ?? "NotStarted");
@@ -27,6 +39,7 @@ export default function TaskStatus({
     <ListItem disablePadding>
       <ListItemButton
         aria-label={action}
+        aria-describedby={completionTime ? timeId : undefined}
         title={action}
         disabled={pending}
         onClick={() => onChange(task, !task.isCompleted)}
@@ -37,9 +50,19 @@ export default function TaskStatus({
             <Stack
               component="span"
               direction="row"
-              sx={{ alignItems: "center", gap: 0.5 }}
+              sx={{ alignItems: "center", gap: 0.5, minWidth: 0 }}
             >
-              <span>{t(`tasks.progress.${status}`)}</span>
+              <span>
+                {t(`tasks.progress.${status}`)}
+                {completionTime && completedAt && (
+                  <>
+                    {" · "}
+                    <time id={timeId} dateTime={completedAt}>
+                      {completionTime}
+                    </time>
+                  </>
+                )}
+              </span>
               <Icon fontSize="small" color="action" sx={{ flexShrink: 0 }} />
             </Stack>
           }

@@ -13,6 +13,7 @@ const task: TaskItem = {
   dueDate: null,
   isImportant: false,
   isCompleted: false,
+  completedAt: null,
   progress: null,
   startsAt: null,
   reminderAt: null,

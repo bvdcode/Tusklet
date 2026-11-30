@@ -68,6 +68,7 @@ export type TaskItem = {
   archivedAt: string | null;
   isImportant: boolean;
   isCompleted: boolean;
+  completedAt: string | null;
   progress: TaskProgress | null;
   startsAt: string | null;
   reminderAt: string | null;

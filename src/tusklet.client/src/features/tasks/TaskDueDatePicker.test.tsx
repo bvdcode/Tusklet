@@ -33,6 +33,7 @@ test("reports a failed due-date save outside the picker and keeps the picker ope
     dueDate: null,
     isImportant: false,
     isCompleted: false,
+    completedAt: null,
     progress: null,
     startsAt: null,
     reminderAt: null,

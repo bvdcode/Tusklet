@@ -93,6 +93,7 @@ namespace Tusklet.Tests
                 Assert.That(lists?.Single().Name, Is.EqualTo("Renamed list"));
                 Assert.That(restoredTask.Title, Is.EqualTo("Edited in Tusklet"));
                 Assert.That(restoredTask.IsCompleted, Is.True);
+                Assert.That(restoredTask.CompletedAt, Is.EqualTo(task.CompletedAt));
                 Assert.That(restoredTask.Progress, Is.EqualTo(TaskProgress.InProgress));
                 Assert.That(restoredTask.StartsAt, Is.EqualTo(new DateTime(2026, 11, 26, 8, 0, 0, DateTimeKind.Utc)));
                 Assert.That(restoredTask.StartTimeZone, Is.EqualTo("W. Europe Standard Time"));

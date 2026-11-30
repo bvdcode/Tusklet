@@ -32,6 +32,7 @@ test("edits a task checklist and updates progress in details and the list", asyn
     dueDate: null,
     isImportant: false,
     isCompleted: false,
+    completedAt: null,
     progress: null,
     startsAt: null,
     reminderAt: null,
