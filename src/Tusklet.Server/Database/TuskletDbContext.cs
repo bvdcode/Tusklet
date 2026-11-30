@@ -18,6 +18,8 @@ namespace Tusklet.Server.Database
         public DbSet<TaskStep> TaskSteps => Set<TaskStep>();
         public DbSet<TaskAttachment> TaskAttachments => Set<TaskAttachment>();
         public DbSet<TaskLink> TaskLinks => Set<TaskLink>();
+        public DbSet<PushSubscription> PushSubscriptions => Set<PushSubscription>();
+        public DbSet<PushSigningKey> PushSigningKeys => Set<PushSigningKey>();
         public DbSet<DataProtectionKey> DataProtectionKeys => Set<DataProtectionKey>();
     }
 }
