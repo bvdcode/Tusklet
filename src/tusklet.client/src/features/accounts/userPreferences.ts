@@ -22,8 +22,6 @@ export type PreferenceChange = {
 export const UserPreferencesContext = createContext<{
   preferences: UserPreferences;
   changePreference: (change: PreferenceChange) => void;
-  saveError: Error | null;
-  retry: () => void;
 } | null>(null);
 
 export function useUserPreferences() {

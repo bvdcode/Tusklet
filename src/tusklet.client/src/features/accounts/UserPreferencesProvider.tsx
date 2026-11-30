@@ -19,9 +19,8 @@ import {
   type UserPreferences,
 } from "./userPreferences";
 
-type PendingPreference = { change: PreferenceChange; error?: Error };
 type PendingPreferences = Partial<
-  Record<PreferenceChange["key"], PendingPreference>
+  Record<PreferenceChange["key"], PreferenceChange>
 >;
 
 export default function UserPreferencesProvider({
@@ -46,8 +45,7 @@ export default function UserPreferencesProvider({
     overdueReminders: "off",
     ...(session?.user?.id === user.id ? session.user.preferences : undefined),
   };
-  const updates = Object.values(pending);
-  for (const { change } of updates) {
+  for (const change of Object.values(pending)) {
     Object.assign(preferences, { [change.key]: change.value });
   }
   const language = preferences.language;
@@ -58,6 +56,7 @@ export default function UserPreferencesProvider({
   }, [i18n, language]);
 
   const save = useMutation({
+    meta: { errorTitle: "profile.preferencesSaveError" },
     scope: { id: `preferences-${user.id}` },
     retry: (failureCount, error) =>
       failureCount < 2 &&
@@ -91,8 +90,10 @@ export default function UserPreferencesProvider({
           },
         };
       });
+    },
+    onSettled: (_, _error, change) => {
       setPending((current) => {
-        if (current[change.key]?.change !== change) {
+        if (current[change.key] !== change) {
           return current;
         }
         const next = { ...current };
@@ -100,38 +101,18 @@ export default function UserPreferencesProvider({
         return next;
       });
     },
-    onError: (error, change) => {
-      setPending((current) =>
-        current[change.key]?.change === change
-          ? { ...current, [change.key]: { change, error } }
-          : current,
-      );
-    },
   });
 
   function changePreference(change: PreferenceChange) {
     setPending((current) => ({
       ...current,
-      [change.key]: { change },
+      [change.key]: change,
     }));
     save.mutate(change);
   }
 
-  const failed = updates.filter((update) => update.error);
-
   return (
-    <UserPreferencesContext
-      value={{
-        preferences,
-        changePreference,
-        saveError: failed[0]?.error ?? null,
-        retry: () => {
-          for (const { change } of failed) {
-            changePreference(change);
-          }
-        },
-      }}
-    >
+    <UserPreferencesContext value={{ preferences, changePreference }}>
       {children}
     </UserPreferencesContext>
   );
