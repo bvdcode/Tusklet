@@ -28,6 +28,12 @@
     "http": "{{reason}} (HTTP {{status}})."
   },
   "pwa": {
+    "installTitle": "Instalar o Tusklet?",
+    "installDescription": "Tenha suas tarefas à mão e receba lembretes por notificação.",
+    "installInstructions": "Toque em Compartilhar e em Adicionar à Tela de Início. Ative Abrir como App da Web e toque em Adicionar.",
+    "installLater": "Mais tarde",
+    "install": "Instalar",
+    "installError": "O navegador não conseguiu abrir a janela de instalação.",
     "updateAvailable": "Está disponível uma nova versão do Tusklet.",
     "update": "Atualizar"
   },

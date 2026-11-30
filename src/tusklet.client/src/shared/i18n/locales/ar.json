@@ -28,6 +28,12 @@
     "http": "{{reason}} (HTTP {{status}})."
   },
   "pwa": {
+    "installTitle": "هل تريد تثبيت Tusklet؟",
+    "installDescription": "أبقِ مهامك في متناول يدك وتلقَّ التذكيرات عبر الإشعارات.",
+    "installInstructions": "اضغط على مشاركة، ثم إضافة إلى الشاشة الرئيسية. فعّل فتح كتطبيق ويب واضغط على إضافة.",
+    "installLater": "لاحقًا",
+    "install": "تثبيت",
+    "installError": "تعذّر على المتصفح فتح نافذة التثبيت.",
     "updateAvailable": "يتوفر إصدار جديد من Tusklet.",
     "update": "تحديث"
   },

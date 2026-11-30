@@ -28,6 +28,12 @@
     "http": "{{reason}} (HTTP {{status}})."
   },
   "pwa": {
+    "installTitle": "Instal Tusklet?",
+    "installDescription": "Akses tugas dengan mudah dan terima pengingat sebagai notifikasi.",
+    "installInstructions": "Ketuk Bagikan, lalu Tambahkan ke Layar Utama. Aktifkan Buka sebagai App Web dan ketuk Tambah.",
+    "installLater": "Nanti",
+    "install": "Instal",
+    "installError": "Browser tidak dapat membuka jendela penginstalan.",
     "updateAvailable": "Versi baru Tusklet tersedia.",
     "update": "Perbarui"
   },

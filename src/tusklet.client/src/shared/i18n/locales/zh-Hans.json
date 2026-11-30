@@ -28,6 +28,12 @@
     "http": "{{reason}}（HTTP {{status}}）。"
   },
   "pwa": {
+    "installTitle": "安装 Tusklet？",
+    "installDescription": "随时查看任务，并通过通知接收提醒。",
+    "installInstructions": "轻点「分享」，然后选择「添加到主屏幕」。打开「作为网页 App 打开」，再轻点「添加」。",
+    "installLater": "稍后",
+    "install": "安装",
+    "installError": "浏览器无法打开安装窗口。",
     "updateAvailable": "Tusklet 有新版本可用。",
     "update": "更新"
   },

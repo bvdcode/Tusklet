@@ -28,6 +28,12 @@
     "http": "{{reason}} (HTTP {{status}})."
   },
   "pwa": {
+    "installTitle": "Installer Tusklet ?",
+    "installDescription": "Gardez vos tâches à portée de main et recevez vos rappels par notification.",
+    "installInstructions": "Touchez Partager, puis Sur l’écran d’accueil. Activez Ouvrir comme app web et touchez Ajouter.",
+    "installLater": "Plus tard",
+    "install": "Installer",
+    "installError": "Le navigateur n’a pas pu ouvrir la fenêtre d’installation.",
     "updateAvailable": "Une nouvelle version de Tusklet est disponible.",
     "update": "Mettre à jour"
   },

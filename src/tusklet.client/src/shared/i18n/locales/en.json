@@ -28,6 +28,12 @@
     "http": "{{reason}} (HTTP {{status}})."
   },
   "pwa": {
+    "installTitle": "Install Tusklet?",
+    "installDescription": "Keep your tasks handy and get reminders as notifications.",
+    "installInstructions": "Tap Share, then Add to Home Screen. Turn on Open as Web App and tap Add.",
+    "installLater": "Later",
+    "install": "Install",
+    "installError": "The browser could not open the installation prompt.",
     "updateAvailable": "A new version of Tusklet is available.",
     "update": "Update"
   },

@@ -28,6 +28,12 @@
     "http": "{{reason}} (HTTP {{status}})।"
   },
   "pwa": {
+    "installTitle": "Tusklet इंस्टॉल करें?",
+    "installDescription": "अपने काम और सूचनाओं में मिलने वाले रिमाइंडर हमेशा साथ रखें।",
+    "installInstructions": "शेयर पर टैप करें, फिर होम स्क्रीन में जोड़ें चुनें। वेब ऐप के रूप में खोलें चालू करें और जोड़ें पर टैप करें।",
+    "installLater": "बाद में",
+    "install": "इंस्टॉल करें",
+    "installError": "ब्राउज़र इंस्टॉलेशन विंडो नहीं खोल सका।",
     "updateAvailable": "Tusklet का नया संस्करण उपलब्ध है।",
     "update": "अपडेट करें"
   },
