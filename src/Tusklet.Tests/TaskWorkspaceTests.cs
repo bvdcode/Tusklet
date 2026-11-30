@@ -58,10 +58,13 @@ namespace Tusklet.Tests
             }
 
             string completionPath = $"/api/tasks/{task.Id}/completion";
+            DateTime completingAt = DateTime.UtcNow;
             using HttpResponseMessage completed = await SendAsync(browser, HttpMethod.Put, completionPath, token, new { isCompleted = true });
             Assert.That(completed.StatusCode, Is.EqualTo(HttpStatusCode.NoContent));
             TaskItemSummaryDto[]? completedItems = await browser.GetFromJsonAsync<TaskItemSummaryDto[]>($"/api/tasks?listId={listId}");
-            Assert.That(completedItems?.Single(item => item.Id == task.Id).IsCompleted, Is.True);
+            TaskItemSummaryDto finished = completedItems!.Single(item => item.Id == task.Id);
+            Assert.That(finished.IsCompleted, Is.True);
+            Assert.That(finished.CompletedAt, Is.InRange(completingAt, DateTime.UtcNow));
             using HttpResponseMessage reopened = await SendAsync(browser, HttpMethod.Put, completionPath, token, new { isCompleted = false });
             Assert.That(reopened.StatusCode, Is.EqualTo(HttpStatusCode.NoContent));
 
@@ -131,6 +134,7 @@ namespace Tusklet.Tests
                 Assert.That(forbiddenCompletion.StatusCode, Is.EqualTo(HttpStatusCode.NotFound));
                 Assert.That(clearedTask.Note, Is.Null);
                 Assert.That(clearedTask.DueDate, Is.Null);
+                Assert.That(clearedTask.CompletedAt, Is.Null);
                 Assert.That(await db.TaskItems.AnyAsync(item => item.TaskListId == selected.Id && item.Title == "In the selected list"), Is.True);
                 Assert.That(await db.TaskItems.AnyAsync(item => item.Id == task.Id && item.CompletedAt == null), Is.True);
                 Assert.That(allTasks?.Select(item => item.ListId), Is.EqualTo(new[] { listId, selected.Id, selected.Id }));
@@ -251,6 +255,7 @@ namespace Tusklet.Tests
 
             TaskItemSummaryDto[]? remaining = await browser.GetFromJsonAsync<TaskItemSummaryDto[]>("/api/tasks");
             Assert.That(remaining!.Single().IsCompleted, Is.True);
+            Assert.That(remaining!.Single().CompletedAt, Is.Not.Null);
             Assert.That(remaining!.Single().Steps.Single().Id, Is.EqualTo(firstStep.Id));
             Assert.That(remaining!.Single().Steps.Single().Title, Is.EqualTo("Print shipping labels"));
             Assert.That(remaining!.Single().Steps.Single().IsCompleted, Is.False);

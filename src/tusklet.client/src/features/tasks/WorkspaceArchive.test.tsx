@@ -24,6 +24,7 @@ test("moves an unfinished task between the main list and the archive", async () 
     dueDate: "2026-11-28",
     archivedAt: null,
     isCompleted: false,
+    completedAt: null,
     isImportant: false,
     note: null,
     progress: null,

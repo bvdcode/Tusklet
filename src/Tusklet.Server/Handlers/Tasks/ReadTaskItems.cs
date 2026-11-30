@@ -30,6 +30,7 @@ namespace Tusklet.Server.Handlers.Tasks
                     Title = task.Title,
                     Note = task.Note,
                     DueDate = task.DueDate,
+                    CompletedAt = task.CompletedAt,
                     ArchivedAt = task.ArchivedAt,
                     Progress = task.Progress,
                     StartsAt = task.StartsAt,
