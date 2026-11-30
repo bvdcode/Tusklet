@@ -28,6 +28,7 @@ test("uses workspace shortcuts, skips group headings and requires confirmation f
     listId: "inbox",
     title: "Review schedule",
     note: null,
+    archivedAt: null,
     dueDate: null,
     isImportant: false,
     isCompleted: false,

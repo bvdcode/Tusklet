@@ -147,6 +147,10 @@
     "restored_many": "تمت استعادة التفاصيل الناقصة لـ {{count}} من المهام."
   },
   "tasks": {
+    "archive": "الأرشيف",
+    "archiveAction": "أرشفة المهمة",
+    "restoreFromArchive": "استعادة من الأرشيف",
+    "emptyArchive": "لا توجد مهام مؤرشفة.",
     "dueFilter": {
       "today": "موعدها اليوم",
       "overdue": "متأخرة",

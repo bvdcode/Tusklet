@@ -65,6 +65,7 @@ export type TaskItem = {
   title: string;
   note: string | null;
   dueDate: string | null;
+  archivedAt: string | null;
   isImportant: boolean;
   isCompleted: boolean;
   progress: TaskProgress | null;
@@ -86,6 +87,7 @@ export type CreateTaskInput = {
 
 export type UpdateTaskInput = Partial<Omit<CreateTaskInput, "listId">> & {
   listId?: string;
+  isArchived?: boolean;
   reminder?: { at: string | null; timeZone: string };
 };
 
@@ -115,11 +117,19 @@ export async function readTaskLists(signal: AbortSignal): Promise<TaskList[]> {
 export async function readTaskItems(
   signal: AbortSignal,
   listId?: string,
+  archived = false,
 ): Promise<TaskItem[]> {
-  const path = listId
-    ? `/api/tasks?${new URLSearchParams({ listId })}`
-    : "/api/tasks";
-  const response = await fetchApi(path, { signal });
+  const params = new URLSearchParams();
+  if (listId) {
+    params.set("listId", listId);
+  }
+  if (archived) {
+    params.set("archived", "true");
+  }
+  const response = await fetchApi(
+    params.size ? `/api/tasks?${params}` : "/api/tasks",
+    { signal },
+  );
   return response.json();
 }
 

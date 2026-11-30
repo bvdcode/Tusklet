@@ -28,6 +28,7 @@ test("edits a task checklist and updates progress in details and the list", asyn
     listId: "inbox",
     title: "Print the pack",
     note: null,
+    archivedAt: null,
     dueDate: null,
     isImportant: false,
     isCompleted: false,

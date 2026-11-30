@@ -139,6 +139,10 @@
     "viewTasks": "کام دیکھیں"
   },
   "tasks": {
+    "archive": "آرکائیو",
+    "archiveAction": "کام آرکائیو کریں",
+    "restoreFromArchive": "آرکائیو سے واپس لائیں",
+    "emptyArchive": "آرکائیو میں کوئی کام نہیں ہے۔",
     "dueFilter": {
       "today": "آج کی آخری تاریخ",
       "overdue": "تاخیر شدہ",

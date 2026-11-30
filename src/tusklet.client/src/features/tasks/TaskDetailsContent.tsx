@@ -179,7 +179,7 @@ export default function TaskDetailsContent({
                         color={dueDateColor(
                           task.dueDate,
                           getLocalToday(),
-                          task.isCompleted,
+                          task.isCompleted || task.archivedAt != null,
                         )}
                       >
                         {date.format(new Date(task.dueDate))}

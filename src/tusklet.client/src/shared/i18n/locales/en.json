@@ -139,6 +139,10 @@
     "viewTasks": "View tasks"
   },
   "tasks": {
+    "archive": "Archive",
+    "archiveAction": "Archive task",
+    "restoreFromArchive": "Restore from archive",
+    "emptyArchive": "No archived tasks.",
     "dueFilter": {
       "today": "Due today",
       "overdue": "Overdue",

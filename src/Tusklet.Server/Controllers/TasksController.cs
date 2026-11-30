@@ -28,10 +28,10 @@ namespace Tusklet.Server.Controllers
         }
 
         [HttpGet]
-        public async Task<IActionResult> GetTasksAsync([FromQuery] Guid? listId, CancellationToken ct)
+        public async Task<IActionResult> GetTasksAsync([FromQuery] Guid? listId, [FromQuery] bool archived, CancellationToken ct)
         {
             return Session.GetUserId(User) is Guid ownerId
-                ? Ok(await mediator.Send(new ReadTaskItems(ownerId, listId), ct))
+                ? Ok(await mediator.Send(new ReadTaskItems(ownerId, listId, archived), ct))
                 : Unauthorized();
         }
 

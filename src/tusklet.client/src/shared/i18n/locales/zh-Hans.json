@@ -139,6 +139,10 @@
     "viewTasks": "查看任务"
   },
   "tasks": {
+    "archive": "归档",
+    "archiveAction": "归档任务",
+    "restoreFromArchive": "从归档中恢复",
+    "emptyArchive": "没有已归档的任务。",
     "dueFilter": {
       "today": "今天到期",
       "overdue": "已逾期",

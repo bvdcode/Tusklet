@@ -1,3 +1,4 @@
+import ArchiveOutlined from "@mui/icons-material/ArchiveOutlined";
 import DateRangeOutlined from "@mui/icons-material/DateRangeOutlined";
 import DeleteOutlineRounded from "@mui/icons-material/DeleteOutlineRounded";
 import DoneRounded from "@mui/icons-material/DoneRounded";
@@ -6,6 +7,7 @@ import StarBorderRounded from "@mui/icons-material/StarBorderRounded";
 import StarRounded from "@mui/icons-material/StarRounded";
 import TodayOutlined from "@mui/icons-material/TodayOutlined";
 import UndoRounded from "@mui/icons-material/UndoRounded";
+import UnarchiveOutlined from "@mui/icons-material/UnarchiveOutlined";
 import {
   Divider,
   Fade,
@@ -69,6 +71,8 @@ export default function TaskActionsMenu({
 
   const CompletionIcon = task.isCompleted ? UndoRounded : DoneRounded;
   const ImportanceIcon = task.isImportant ? StarRounded : StarBorderRounded;
+  const isArchived = task.archivedAt != null;
+  const ArchiveIcon = isArchived ? UnarchiveOutlined : ArchiveOutlined;
   const patch = (input: UpdateTaskInput) => {
     onClose();
     update.mutate({ id: task.id, input });
@@ -134,6 +138,19 @@ export default function TaskActionsMenu({
         );
       })}
       <Divider component="li" />
+      <MenuItem
+        disabled={update.isPending}
+        onClick={() => patch({ isArchived: !isArchived })}
+      >
+        <ListItemIcon>
+          <ArchiveIcon fontSize="small" />
+        </ListItemIcon>
+        <ListItemText
+          primary={t(
+            isArchived ? "tasks.restoreFromArchive" : "tasks.archiveAction",
+          )}
+        />
+      </MenuItem>
       <MenuItem
         sx={{ color: "error.main" }}
         onClick={() => {

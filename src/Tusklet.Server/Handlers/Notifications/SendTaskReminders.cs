@@ -26,7 +26,7 @@ namespace Tusklet.Server.Handlers.Notifications
             DateTime oldest = now - Lifetime;
             var due = await db.TaskItems.AsNoTracking()
                 .Where(item => item.ReminderEnabled == true && item.CompletedAt == null
-                    && item.ReminderAt > oldest && item.ReminderAt <= now)
+                    && item.ArchivedAt == null && item.ReminderAt > oldest && item.ReminderAt <= now)
                 .OrderBy(item => item.ReminderAt).ThenBy(item => item.Id)
                 .Take(BatchSize)
                 .Select(item => new { item.Id, item.Title, At = item.ReminderAt!.Value,
@@ -55,7 +55,7 @@ namespace Tusklet.Server.Handlers.Notifications
         {
             await using IDbContextTransaction transaction = await db.Database.BeginTransactionAsync(IsolationLevel.RepeatableRead, ct);
             TaskItem? task = await db.TaskItems.SingleOrDefaultAsync(item =>
-                item.Id == id && item.ReminderAt == at && item.ReminderEnabled == true, ct);
+                item.Id == id && item.ArchivedAt == null && item.ReminderAt == at && item.ReminderEnabled == true, ct);
             if (task is null)
             {
                 return false;

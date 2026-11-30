@@ -139,6 +139,10 @@
     "viewTasks": "कार्य देखें"
   },
   "tasks": {
+    "archive": "संग्रह",
+    "archiveAction": "काम संग्रहित करें",
+    "restoreFromArchive": "संग्रह से वापस लाएँ",
+    "emptyArchive": "संग्रह में कोई काम नहीं है।",
     "dueFilter": {
       "today": "आज की समय-सीमा",
       "overdue": "समय-सीमा पार",

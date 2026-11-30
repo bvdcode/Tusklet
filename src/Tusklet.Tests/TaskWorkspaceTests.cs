@@ -257,6 +257,54 @@ namespace Tusklet.Tests
         }
 
         [Test]
+        public async Task ArchivesAndRestoresAnUnfinishedTaskWithoutChangingItsDetails()
+        {
+            await using TuskletFactory factory = new();
+            using HttpClient browser = factory.CreateBrowser();
+            string initialToken = await GetRequestTokenAsync(browser);
+            using HttpResponseMessage setup = await SendAsync(browser, HttpMethod.Post, "/api/auth/setup", initialToken,
+                new { username = "workspace-admin", password = "local-test-passphrase" });
+            Assert.That(setup.StatusCode, Is.EqualTo(HttpStatusCode.NoContent));
+            string token = await GetRequestTokenAsync(browser);
+
+            DateOnly dueDate = new(2026, 11, 28);
+            using HttpResponseMessage create = await SendAsync(browser, HttpMethod.Post, "/api/tasks", token,
+                new { title = "Revisit the prototype", note = "Keep the original sketches", dueDate, isImportant = true });
+            Assert.That(create.StatusCode, Is.EqualTo(HttpStatusCode.Created));
+            TaskItemSummaryDto task = (await browser.GetFromJsonAsync<TaskItemSummaryDto[]>("/api/tasks"))!.Single();
+            string path = $"/api/tasks/{task.Id}";
+            using HttpResponseMessage step = await SendAsync(browser, HttpMethod.Post, path + "/steps", token,
+                new { title = "Compare versions" });
+            Assert.That(step.StatusCode, Is.EqualTo(HttpStatusCode.Created));
+
+            using HttpResponseMessage archive = await SendAsync(browser, HttpMethod.Patch, path, token, new { isArchived = true });
+            Assert.That(archive.StatusCode, Is.EqualTo(HttpStatusCode.NoContent));
+            Assert.That(await browser.GetFromJsonAsync<TaskItemSummaryDto[]>("/api/tasks"), Is.Empty);
+            string archivePath = $"/api/tasks?listId={task.ListId}&archived=true";
+            TaskItemSummaryDto archived = (await browser.GetFromJsonAsync<TaskItemSummaryDto[]>(archivePath))!.Single();
+            using HttpResponseMessage archiveAgain = await SendAsync(browser, HttpMethod.Patch, path, token, new { isArchived = true });
+            Assert.That(archiveAgain.StatusCode, Is.EqualTo(HttpStatusCode.NoContent));
+            TaskItemSummaryDto unchanged = (await browser.GetFromJsonAsync<TaskItemSummaryDto[]>(archivePath))!.Single();
+
+            using HttpResponseMessage restore = await SendAsync(browser, HttpMethod.Patch, path, token, new { isArchived = false });
+            Assert.That(restore.StatusCode, Is.EqualTo(HttpStatusCode.NoContent));
+            TaskItemSummaryDto restored = (await browser.GetFromJsonAsync<TaskItemSummaryDto[]>("/api/tasks"))!.Single();
+            using (Assert.EnterMultipleScope())
+            {
+                Assert.That(archived.ArchivedAt, Is.Not.Null);
+                Assert.That(unchanged.ArchivedAt, Is.EqualTo(archived.ArchivedAt));
+                Assert.That(restored.Id, Is.EqualTo(task.Id));
+                Assert.That(restored.ArchivedAt, Is.Null);
+                Assert.That(restored.IsCompleted, Is.False);
+                Assert.That(restored.IsImportant, Is.True);
+                Assert.That(restored.DueDate, Is.EqualTo(dueDate));
+                Assert.That(restored.Note, Is.EqualTo(task.Note));
+                Assert.That(restored.Steps.Single().Title, Is.EqualTo("Compare versions"));
+                Assert.That(await browser.GetFromJsonAsync<TaskItemSummaryDto[]>(archivePath), Is.Empty);
+            }
+        }
+
+        [Test]
         public async Task ConfiguresAndDeliversATaskReminderWithoutReplayingOldReminders()
         {
             await using TuskletFactory factory = new();
@@ -311,6 +359,11 @@ namespace Tusklet.Tests
                 TaskListId = task.TaskListId, Title = "An old imported task",
                 ReminderEnabled = true, ReminderAt = DateTime.UtcNow.AddDays(-7),
             });
+            db.TaskItems.Add(new TaskItem
+            {
+                TaskListId = task.TaskListId, Title = "An archived task",
+                ArchivedAt = DateTime.UtcNow, ReminderEnabled = true, ReminderAt = DateTime.UtcNow.AddMinutes(-1),
+            });
             await db.SaveChangesAsync();
 
             using CancellationTokenSource timeout = new(TimeSpan.FromSeconds(15));
@@ -322,7 +375,7 @@ namespace Tusklet.Tests
             {
                 await Task.Delay(TimeSpan.FromMilliseconds(100), timeout.Token);
             }
-            Assert.That(await db.TaskItems.CountAsync(item => item.ReminderEnabled == true), Is.EqualTo(1));
+            Assert.That(await db.TaskItems.CountAsync(item => item.ReminderEnabled == true), Is.EqualTo(2));
             Assert.That(transport.Requests.Reader.TryPeek(out _), Is.False);
         }
 
