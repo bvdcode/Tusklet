@@ -23,6 +23,7 @@ namespace Tusklet.Server.Extensions
         {
             services.AddHostedService<AccountStartup>();
             services.AddScoped<PushKeyStore>();
+            services.AddScoped<PushDelivery>();
             services.AddHttpClient<WebPushSender>(client => client.Timeout = TimeSpan.FromSeconds(4))
                 .RemoveAllLoggers()
                 .ConfigurePrimaryHttpMessageHandler(() => new HttpClientHandler { AllowAutoRedirect = false });

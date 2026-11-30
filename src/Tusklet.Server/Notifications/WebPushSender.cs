@@ -14,7 +14,7 @@ namespace Tusklet.Server.Notifications
         private const int MaxAttempts = 3;
         private static readonly TimeSpan MaxRetryDelay = TimeSpan.FromSeconds(5);
 
-        public async Task<PushSendResult> SendAsync(Database.PushSubscription target, string payload, DateTime expiresAt,
+        public async Task<PushSendResult> SendAsync(Database.PushSubscription target, string payload, string topic, DateTime expiresAt,
             string publicKey, string privateKey, CancellationToken ct)
         {
             BrowserSubscription browser = new() { Endpoint = target.Endpoint };
@@ -35,7 +35,7 @@ namespace Tusklet.Server.Notifications
                 TimeSpan delay = TimeSpan.FromSeconds(1 << (attempt - 1));
                 try
                 {
-                    PushMessage message = new(payload) { TimeToLive = ttl, Topic = "sign-in" };
+                    PushMessage message = new(payload) { TimeToLive = ttl, Topic = topic };
                     await client.RequestPushMessageDeliveryAsync(browser, message, auth, ct);
                     return PushSendResult.Accepted;
                 }

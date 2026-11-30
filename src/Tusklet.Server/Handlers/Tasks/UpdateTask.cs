@@ -51,6 +51,15 @@ namespace Tusklet.Server.Handlers.Tasks
             {
                 task.Priority = important ? TaskPriority.High : TaskPriority.Normal;
             }
+            if (input.Reminder is TaskReminderInput reminder)
+            {
+                task.ReminderEnabled = reminder.At.HasValue;
+                if (reminder.At is DateTimeOffset at)
+                {
+                    task.ReminderAt = at.UtcDateTime;
+                    task.ReminderTimeZone = reminder.TimeZone;
+                }
+            }
 
             if (await db.SaveChangesAsync(ct) > 0)
             {

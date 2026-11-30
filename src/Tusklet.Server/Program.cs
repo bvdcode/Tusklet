@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: MIT
 // Copyright (c) 2026 Vadim Belov <https://belov.us>
 
+using EasyExtensions.Quartz.Extensions;
 using Tusklet.Server.Extensions;
 using Tusklet.Server.Services;
 
@@ -15,6 +16,11 @@ namespace Tusklet.Server
             builder.Services.AddHealthChecks();
             builder.Services.AddMediator();
             builder.Services.AddAccounts();
+            builder.Services.AddQuartzJobs(configureService: options =>
+            {
+                options.AwaitApplicationStarted = false;
+                options.StartDelay = null;
+            });
             builder.Services.AddTaskRealtime();
             builder.Services.AddSingleton<CounterState>();
 
