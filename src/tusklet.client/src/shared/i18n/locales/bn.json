@@ -81,6 +81,15 @@
     "saveError": "সেটিংস সংরক্ষণ করা যায়নি। HTTPS ইস্যুকারী, কলব্যাক URL ও ক্লায়েন্ট সিক্রেট পরীক্ষা করুন।"
   },
   "profile": {
+    "appearance": "চেহারা",
+    "reminders": "রিমাইন্ডার",
+    "security": "নিরাপত্তা",
+    "import": "ইমপোর্ট",
+    "deviceNotifications": "এই ডিভাইসে বিজ্ঞপ্তি",
+    "pushUndecided": "অনুমতি নির্ধারণ করা হয়নি",
+    "pushDenied": "ব্রাউজারে বন্ধ",
+    "pushGranted": "অনুমোদিত",
+    "pushUnsupported": "এখানে উপলভ্য নয়",
     "theme": "থিম",
     "systemTheme": "সিস্টেমের থিম",
     "lightTheme": "হালকা",

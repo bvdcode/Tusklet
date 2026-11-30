@@ -81,6 +81,15 @@
     "saveError": "ترتیبات محفوظ نہیں ہو سکیں۔ HTTPS جاری کنندہ، کال بیک URL اور کلائنٹ سیکرٹ چیک کریں۔"
   },
   "profile": {
+    "appearance": "ظاہری شکل",
+    "reminders": "یاد دہانیاں",
+    "security": "سیکیورٹی",
+    "import": "درآمد",
+    "deviceNotifications": "اس ڈیوائس پر نوٹیفکیشنز",
+    "pushUndecided": "اجازت کا فیصلہ نہیں ہوا",
+    "pushDenied": "براؤزر میں بلاک ہیں",
+    "pushGranted": "اجازت ہے",
+    "pushUnsupported": "یہاں دستیاب نہیں ہیں",
     "theme": "تھیم",
     "systemTheme": "سسٹم کے مطابق",
     "lightTheme": "ہلکی",

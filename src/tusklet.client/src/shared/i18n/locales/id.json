@@ -81,6 +81,15 @@
     "saveError": "Pengaturan tidak dapat disimpan. Periksa penerbit HTTPS, URL panggilan balik, dan rahasia klien."
   },
   "profile": {
+    "appearance": "Tampilan",
+    "reminders": "Pengingat",
+    "security": "Keamanan",
+    "import": "Impor",
+    "deviceNotifications": "Notifikasi di perangkat ini",
+    "pushUndecided": "Izin belum ditentukan",
+    "pushDenied": "Diblokir di browser",
+    "pushGranted": "Diizinkan",
+    "pushUnsupported": "Tidak tersedia di sini",
     "theme": "Tema",
     "systemTheme": "Sistem",
     "lightTheme": "Terang",

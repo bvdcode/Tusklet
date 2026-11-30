@@ -81,6 +81,15 @@
     "saveError": "Не удалось сохранить настройки. Проверьте HTTPS URL издателя, URL обратного вызова и секрет клиента."
   },
   "profile": {
+    "appearance": "Оформление",
+    "reminders": "Напоминания",
+    "security": "Безопасность",
+    "import": "Импорт",
+    "deviceNotifications": "Уведомления на этом устройстве",
+    "pushUndecided": "Разрешение не выбрано",
+    "pushDenied": "Заблокированы браузером",
+    "pushGranted": "Разрешены",
+    "pushUnsupported": "Здесь недоступны",
     "theme": "Тема",
     "systemTheme": "Системная",
     "lightTheme": "Светлая",

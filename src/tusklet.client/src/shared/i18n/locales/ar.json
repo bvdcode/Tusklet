@@ -81,6 +81,15 @@
     "saveError": "تعذّر حفظ الإعدادات. تحقّق من عنوان المُصدِر عبر HTTPS وعنوان معاودة الاتصال وسر العميل."
   },
   "profile": {
+    "appearance": "المظهر",
+    "reminders": "التذكيرات",
+    "security": "الأمان",
+    "import": "الاستيراد",
+    "deviceNotifications": "الإشعارات على هذا الجهاز",
+    "pushUndecided": "لم يُحدّد الإذن",
+    "pushDenied": "محظورة في المتصفح",
+    "pushGranted": "مسموح بها",
+    "pushUnsupported": "غير متاحة هنا",
     "theme": "المظهر",
     "systemTheme": "حسب النظام",
     "lightTheme": "فاتح",

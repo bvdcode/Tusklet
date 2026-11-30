@@ -81,6 +81,15 @@
     "saveError": "No se pudo guardar la configuración. Comprueba el emisor HTTPS, la URL de devolución y el secreto del cliente."
   },
   "profile": {
+    "appearance": "Apariencia",
+    "reminders": "Recordatorios",
+    "security": "Seguridad",
+    "import": "Importar",
+    "deviceNotifications": "Notificaciones en este dispositivo",
+    "pushUndecided": "Permiso sin decidir",
+    "pushDenied": "Bloqueadas en el navegador",
+    "pushGranted": "Permitidas",
+    "pushUnsupported": "No disponibles aquí",
     "theme": "Tema",
     "systemTheme": "Del sistema",
     "lightTheme": "Claro",

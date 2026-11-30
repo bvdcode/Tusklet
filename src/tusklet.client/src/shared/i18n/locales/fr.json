@@ -81,6 +81,15 @@
     "saveError": "Impossible d’enregistrer les paramètres. Vérifiez l’émetteur HTTPS, l’URL de rappel et le secret client."
   },
   "profile": {
+    "appearance": "Apparence",
+    "reminders": "Rappels",
+    "security": "Sécurité",
+    "import": "Importation",
+    "deviceNotifications": "Notifications sur cet appareil",
+    "pushUndecided": "Autorisation indéterminée",
+    "pushDenied": "Bloquées dans le navigateur",
+    "pushGranted": "Autorisées",
+    "pushUnsupported": "Indisponibles ici",
     "theme": "Thème",
     "systemTheme": "Système",
     "lightTheme": "Clair",

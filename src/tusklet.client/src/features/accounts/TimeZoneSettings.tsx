@@ -20,7 +20,7 @@ export default function TimeZoneSettings() {
         gap: 1.5,
       }}
     >
-      <Typography component="label" htmlFor={id} variant="h6">
+      <Typography component="label" htmlFor={id}>
         {t("profile.timeZone")}
       </Typography>
       <Autocomplete

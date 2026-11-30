@@ -31,10 +31,8 @@ export default function PreferenceSelect({
         gap: 1.5,
       }}
     >
-      <Typography component="h2" variant="h6" id={labelId}>
-        {label}
-      </Typography>
-      <FormControl size="small" sx={{ width: { xs: "100%", sm: 184 } }}>
+      <Typography id={labelId}>{label}</Typography>
+      <FormControl size="small" sx={{ width: { xs: "100%", sm: 256 } }}>
         <Select
           labelId={labelId}
           value={value}

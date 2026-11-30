@@ -81,6 +81,15 @@
     "saveError": "सेटिंग सहेजी नहीं जा सकीं। HTTPS जारीकर्ता, कॉलबैक URL और क्लाइंट सीक्रेट जाँचें।"
   },
   "profile": {
+    "appearance": "दिखावट",
+    "reminders": "रिमाइंडर",
+    "security": "सुरक्षा",
+    "import": "इंपोर्ट",
+    "deviceNotifications": "इस डिवाइस पर सूचनाएँ",
+    "pushUndecided": "अनुमति तय नहीं है",
+    "pushDenied": "ब्राउज़र में ब्लॉक हैं",
+    "pushGranted": "अनुमति है",
+    "pushUnsupported": "यहाँ उपलब्ध नहीं हैं",
     "theme": "थीम",
     "systemTheme": "सिस्टम",
     "lightTheme": "हल्की",

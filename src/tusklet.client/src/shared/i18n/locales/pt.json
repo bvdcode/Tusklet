@@ -81,6 +81,15 @@
     "saveError": "Não foi possível salvar as configurações. Verifique o emissor HTTPS, a URL de retorno e o segredo do cliente."
   },
   "profile": {
+    "appearance": "Aparência",
+    "reminders": "Lembretes",
+    "security": "Segurança",
+    "import": "Importação",
+    "deviceNotifications": "Notificações neste dispositivo",
+    "pushUndecided": "Permissão indefinida",
+    "pushDenied": "Bloqueadas no navegador",
+    "pushGranted": "Permitidas",
+    "pushUnsupported": "Indisponíveis aqui",
     "theme": "Tema",
     "systemTheme": "Do sistema",
     "lightTheme": "Claro",

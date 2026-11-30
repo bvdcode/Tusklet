@@ -81,6 +81,15 @@
     "saveError": "Could not save settings. Check the HTTPS issuer, callback URL and client secret."
   },
   "profile": {
+    "appearance": "Appearance",
+    "reminders": "Reminders",
+    "security": "Security",
+    "import": "Import",
+    "deviceNotifications": "Notifications on this device",
+    "pushUndecided": "Permission undecided",
+    "pushDenied": "Blocked in the browser",
+    "pushGranted": "Allowed",
+    "pushUnsupported": "Unavailable here",
     "theme": "Theme",
     "systemTheme": "System",
     "lightTheme": "Light",

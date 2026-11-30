@@ -81,6 +81,15 @@
     "saveError": "无法保存设置。请检查 HTTPS 颁发者 URL、回调 URL 和客户端密钥。"
   },
   "profile": {
+    "appearance": "外观",
+    "reminders": "提醒",
+    "security": "安全",
+    "import": "导入",
+    "deviceNotifications": "此设备上的通知",
+    "pushUndecided": "尚未决定是否授权",
+    "pushDenied": "已被浏览器阻止",
+    "pushGranted": "已允许",
+    "pushUnsupported": "此处不可用",
     "theme": "主题",
     "systemTheme": "跟随系统",
     "lightTheme": "浅色",
