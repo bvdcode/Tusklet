@@ -14,6 +14,7 @@ import { settingsPageSurface } from "../../shared/pageLayout";
 import LanguageSettings from "./LanguageSettings";
 import OpenIdButton from "./OpenIdButton";
 import TaskImportSettings from "./TaskImportSettings";
+import TimeZoneSettings from "./TimeZoneSettings";
 import ThemeSettings from "./ThemeSettings";
 import {
   changeAccount,
@@ -127,6 +128,8 @@ export default function ProfilePage({ session, user }: Props) {
         <ThemeSettings />
         <Divider />
         <LanguageSettings />
+        <Divider />
+        <TimeZoneSettings />
         <Divider />
         <TaskImportSettings requestToken={session.requestToken} />
       </Stack>

@@ -10,6 +10,7 @@ using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Options;
 using System.Threading.RateLimiting;
 using Tusklet.Server.Auth;
+using Tusklet.Server.Notifications;
 using Tusklet.Server.Services;
 
 namespace Tusklet.Server.Extensions
@@ -21,6 +22,10 @@ namespace Tusklet.Server.Extensions
         public static IServiceCollection AddAccounts(this IServiceCollection services)
         {
             services.AddHostedService<AccountStartup>();
+            services.AddScoped<PushKeyStore>();
+            services.AddHttpClient<WebPushSender>(client => client.Timeout = TimeSpan.FromSeconds(4))
+                .RemoveAllLoggers()
+                .ConfigurePrimaryHttpMessageHandler(() => new HttpClientHandler { AllowAutoRedirect = false });
             services.AddDbContext<TuskletDbContext>((provider, options) =>
             {
                 IConfiguration configuration = provider.GetRequiredService<IConfiguration>();

@@ -81,7 +81,8 @@
     "darkTheme": "Dark",
     "language": "Language",
     "preferencesSaveError": "Could not save your preferences.",
-    "autoLanguage": "Auto"
+    "autoLanguage": "Auto",
+    "timeZone": "Time zone"
   },
   "import": {
     "title": "Import from Microsoft To Do",
@@ -209,5 +210,9 @@
     "completed": "Completed",
     "important": "Important",
     "dueDateError": "Could not save the due date."
+  },
+  "notification": {
+    "signInTitle": "New sign-in",
+    "signInBody": "Your Tusklet account was accessed on {{date}}."
   }
 }

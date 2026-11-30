@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="src/tusklet.client/public/icons/icon-192.png" alt="" width="80" height="80">
+  <img src="src/tusklet.client/src/shared/assets/tusklet.svg" alt="" width="80" height="80">
 </p>
 
 <h1 align="center">Tusklet</h1>
@@ -51,6 +51,12 @@ Configure one OpenID Connect provider per Tusklet instance.
 4. Choose **Profile settings** from the account menu, select **Link OpenID account**, and sign in with the provider. The next time you sign in to Tusklet you can choose **Sign in with OpenID**.
 
 The local password remains available for administration. OpenID sign-in is limited to accounts linked from a signed-in profile.
+
+## Sign-in notifications
+
+Sign in and allow notifications when the browser asks. Tusklet registers browsers that already have permission automatically and sends sign-in alerts to every registered browser on the account. Alerts continue after signing out. Use HTTPS for a hosted instance. On iOS, open Tusklet from the Home Screen.
+
+Tusklet signs and encrypts Web Push messages using keys stored in PostgreSQL. The browser displays them in the profile language, or its own language when the profile uses **Auto**. The push service retains the latest pending sign-in alert per browser for up to one day. Set the optional `TUSKLET_PUSH_CONTACT` to the instance operator's `mailto:` or HTTPS contact URI for push services.
 
 ## Import from Microsoft To Do
 

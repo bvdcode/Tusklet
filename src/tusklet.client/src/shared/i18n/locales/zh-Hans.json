@@ -81,7 +81,8 @@
     "darkTheme": "深色",
     "language": "语言",
     "preferencesSaveError": "无法保存你的偏好设置。",
-    "autoLanguage": "自动"
+    "autoLanguage": "自动",
+    "timeZone": "时区"
   },
   "import": {
     "title": "从 Microsoft To Do 导入",
@@ -209,5 +210,9 @@
     "completed": "已完成",
     "important": "重要",
     "dueDateError": "无法保存截止日期。"
+  },
+  "notification": {
+    "signInTitle": "新的登录",
+    "signInBody": "你的 Tusklet 账户于 {{date}} 登录。"
   }
 }

@@ -2,6 +2,9 @@
 // Copyright (c) 2026 Vadim Belov <https://belov.us>
 
 using Microsoft.AspNetCore.Mvc.Testing;
+using Microsoft.AspNetCore.TestHost;
+using Microsoft.AspNetCore.WebUtilities;
+using System.Security.Cryptography;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
 using NUnit.Framework;
@@ -110,6 +113,7 @@ namespace Tusklet.Tests
             Assert.That(loginResult.Headers.Location?.OriginalString, Is.EqualTo("/"));
             JsonElement signedIn = await SessionAsync(replacementBrowser);
             Assert.That(signedIn.GetProperty("user").GetProperty("username").GetString(), Is.EqualTo("admin"));
+            Assert.That(signedIn.GetProperty("user").GetProperty("preferences").GetProperty("timeZone").GetString(), Is.EqualTo("Asia/Tokyo"));
             Assert.That(signedIn.GetProperty("user").GetProperty("pictureUrl").GetString(), Is.EqualTo(updatedPicture));
             using HttpResponseMessage secondLogout = await SendAsync(
                 replacementBrowser, signedIn, HttpMethod.Post, "/api/auth/logout");
@@ -190,6 +194,76 @@ namespace Tusklet.Tests
             Assert.That((await SessionAsync(guest)).GetProperty("user").ValueKind, Is.EqualTo(JsonValueKind.Null));
         }
 
+        [Test]
+        public async Task SignInPushReachesEachSubscribedBrowserAndRetriesTransientFailures()
+        {
+            await using TuskletFactory factory = new();
+            using TestPushService transport = new();
+            await using WebApplicationFactory<Program> app = factory.WithWebHostBuilder(builder =>
+                builder.ConfigureTestServices(services => services.AddHttpClient("WebPushSender")
+                    .ConfigurePrimaryHttpMessageHandler(() => transport)));
+            using HttpClient device = factory.CreateBrowser(app);
+            using HttpClient visitor = factory.CreateBrowser(app);
+            using HttpResponseMessage setup = await SendAsync(device, await SessionAsync(device), HttpMethod.Post,
+                "/api/auth/setup", new { username = "admin", password = Password, timeZone = "Europe/Paris" });
+            JsonElement owner = await SessionAsync(device);
+            Assert.That(owner.GetProperty("user").GetProperty("preferences").GetProperty("timeZone").GetString(), Is.EqualTo("Europe/Paris"));
+            using HttpResponseMessage manual = await SendAsync(device, owner, HttpMethod.Put, "/api/auth/preferences/timeZone",
+                new { value = "America/Los_Angeles" });
+            Assert.That(manual.StatusCode, Is.EqualTo(HttpStatusCode.NoContent));
+            JsonElement key = await device.GetFromJsonAsync<JsonElement>("/api/push");
+            Assert.That(key.GetProperty("publicKey").GetString(), Has.Length.EqualTo(87));
+            using ECDiffieHellman ecdh = ECDiffieHellman.Create(ECCurve.NamedCurves.nistP256);
+            ECPoint point = ecdh.ExportParameters(false).Q;
+            string publicKey = WebEncoders.Base64UrlEncode([4, .. point.X!, .. point.Y!]);
+            string authSecret = WebEncoders.Base64UrlEncode(RandomNumberGenerator.GetBytes(16));
+            const string endpoint = "https://fcm.googleapis.com/test-device";
+            using HttpResponseMessage invalid = await SendAsync(device, owner, HttpMethod.Put, "/api/push",
+                new { endpoint = "https://localhost/private", publicKey, authSecret });
+            Assert.That(invalid.StatusCode, Is.EqualTo(HttpStatusCode.BadRequest));
+            using HttpResponseMessage subscribe = await SendAsync(device, owner, HttpMethod.Put, "/api/push",
+                new { endpoint, publicKey, authSecret });
+            Assert.That(subscribe.StatusCode, Is.EqualTo(HttpStatusCode.NoContent));
+            JsonElement state = await device.GetFromJsonAsync<JsonElement>("/api/push");
+            Assert.That(state.GetProperty("endpoint").GetString(), Is.EqualTo(endpoint));
+            using HttpResponseMessage failed = await SendAsync(visitor, await SessionAsync(visitor), HttpMethod.Post,
+                "/api/auth/login", new { username = "admin", password = "incorrect" });
+            Assert.That(failed.StatusCode, Is.EqualTo(HttpStatusCode.Unauthorized));
+            Assert.That(transport.Requests.Reader.TryPeek(out _), Is.False);
+
+            using CancellationTokenSource timeout = new(TimeSpan.FromSeconds(12));
+            using HttpResponseMessage login = await SendAsync(visitor, await SessionAsync(visitor), HttpMethod.Post,
+                "/api/auth/login", new { username = "admin", password = Password, timeZone = "Asia/Tokyo" });
+            Assert.That(login.StatusCode, Is.EqualTo(HttpStatusCode.NoContent));
+            Assert.That(await transport.Requests.Reader.ReadAsync(timeout.Token), Is.True);
+            await transport.Responses.Writer.WriteAsync(HttpStatusCode.ServiceUnavailable);
+            Assert.That(await transport.Requests.Reader.ReadAsync(timeout.Token), Is.True);
+            await transport.Responses.Writer.WriteAsync(HttpStatusCode.Created);
+            JsonElement saved = await SessionAsync(visitor);
+            Assert.That(saved.GetProperty("user").GetProperty("preferences").GetProperty("timeZone").GetString(),
+                Is.EqualTo("America/Los_Angeles"));
+            using HttpResponseMessage secondSubscription = await SendAsync(visitor, saved, HttpMethod.Put, "/api/push",
+                new { endpoint = "https://fcm.googleapis.com/other-device", publicKey, authSecret });
+            Assert.That(secondSubscription.StatusCode, Is.EqualTo(HttpStatusCode.NoContent));
+            using HttpResponseMessage logout = await SendAsync(device, owner, HttpMethod.Post, "/api/auth/logout");
+            Assert.That(logout.StatusCode, Is.EqualTo(HttpStatusCode.NoContent));
+            Assert.That((await SessionAsync(device)).GetProperty("user").ValueKind, Is.EqualTo(JsonValueKind.Null));
+
+            using HttpClient next = factory.CreateBrowser(app);
+            using HttpResponseMessage anotherLogin = await SendAsync(next, await SessionAsync(next), HttpMethod.Post,
+                "/api/auth/login", new { username = "admin", password = Password });
+            Assert.That(anotherLogin.StatusCode, Is.EqualTo(HttpStatusCode.NoContent));
+            Assert.That(await transport.Requests.Reader.ReadAsync(timeout.Token), Is.True);
+            await transport.Responses.Writer.WriteAsync(HttpStatusCode.Created);
+            Assert.That(await transport.Requests.Reader.ReadAsync(timeout.Token), Is.True);
+            await transport.Responses.Writer.WriteAsync(HttpStatusCode.Created);
+
+            await using AsyncServiceScope scope = app.Services.CreateAsyncScope();
+            TuskletDbContext db = scope.ServiceProvider.GetRequiredService<TuskletDbContext>();
+            Assert.That(await db.PushSubscriptions.CountAsync(), Is.EqualTo(2));
+            Assert.That(await db.PushSigningKeys.CountAsync(), Is.EqualTo(1));
+        }
+
         private static Task<JsonElement> SessionAsync(HttpClient browser)
         {
             return browser.GetFromJsonAsync<JsonElement>("/api/auth/session");
@@ -212,6 +286,7 @@ namespace Tusklet.Tests
             using FormUrlEncodedContent form = new(new Dictionary<string, string>
             {
                 ["__RequestVerificationToken"] = session.GetProperty("requestToken").GetString()!,
+                ["timeZone"] = "Asia/Tokyo",
             });
             return await browser.PostAsync($"/api/auth/openid/{action}", form);
         }

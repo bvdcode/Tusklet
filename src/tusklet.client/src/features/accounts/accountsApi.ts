@@ -31,7 +31,9 @@ export type OpenIdSettingsInput = Omit<OpenIdSettings, "hasClientSecret"> & {
 
 export const sessionKey = ["session"];
 
-export async function readSession(signal: AbortSignal): Promise<SessionStatus> {
+export async function readSession(
+  signal?: AbortSignal,
+): Promise<SessionStatus> {
   const response = await fetchApi("/api/auth/session", { signal });
   return response.json();
 }
@@ -48,9 +50,11 @@ export async function changeAccount(
   requestToken: string,
   method: "POST" | "PUT" | "DELETE",
   input?: object,
+  signal?: AbortSignal,
 ): Promise<void> {
   await fetchApi(path, {
     method,
+    ...(signal && { signal }),
     headers: {
       "X-CSRF-Token": requestToken,
       "Content-Type": "application/json",

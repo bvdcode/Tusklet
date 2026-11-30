@@ -43,7 +43,7 @@ namespace Tusklet.Server.Controllers
         public async Task<IActionResult> SetupAsync(InitialAdminInput input, CancellationToken ct)
         {
             User? user = await mediator.Send(new CreateInitialAdmin(input), ct);
-            return await SignInAsync(user);
+            return await SignInAsync(user, input.TimeZone);
         }
 
         [HttpPost("login")]
@@ -51,7 +51,7 @@ namespace Tusklet.Server.Controllers
         public async Task<IActionResult> LoginAsync(Credentials input, CancellationToken ct)
         {
             User? user = await mediator.Send(new VerifyPassword(input), ct);
-            return await SignInAsync(user);
+            return await SignInAsync(user, input.TimeZone);
         }
 
         [HttpPost("logout")]
@@ -83,9 +83,9 @@ namespace Tusklet.Server.Controllers
 
         [HttpPost("openid/login")]
         [EnableRateLimiting(AccountsRegistration.AnonymousAuthRateLimit)]
-        public Task<IActionResult> LoginWithOpenIdAsync()
+        public Task<IActionResult> LoginWithOpenIdAsync([FromForm] string? timeZone)
         {
-            return StartOpenIdAsync(null);
+            return StartOpenIdAsync(null, timeZone);
         }
 
         [HttpPost("openid/link")]
@@ -108,17 +108,17 @@ namespace Tusklet.Server.Controllers
             return NoContent();
         }
 
-        private async Task<IActionResult> SignInAsync(User? user)
+        private async Task<IActionResult> SignInAsync(User? user, string? timeZone)
         {
             if (user is null)
             {
                 return Unauthorized();
             }
-            await Session.SignInAsync(HttpContext, user);
+            await Session.SignInAsync(HttpContext, user, timeZone);
             return NoContent();
         }
 
-        private async Task<IActionResult> StartOpenIdAsync(string? linkSession)
+        private async Task<IActionResult> StartOpenIdAsync(string? linkSession, string? timeZone = null)
         {
             if (!HttpContext.RequestServices.GetRequiredService<OpenIdOptions>().Enabled)
             {
@@ -126,6 +126,10 @@ namespace Tusklet.Server.Controllers
             }
 
             AuthenticationProperties properties = new() { RedirectUri = "/" };
+            if (timeZone is not null && UserPreferences.IsValid("timeZone", timeZone))
+            {
+                properties.SetString("timeZone", timeZone);
+            }
             if (linkSession is not null)
             {
                 properties.SetString(OpenIdOptions.LinkSessionKey, linkSession);

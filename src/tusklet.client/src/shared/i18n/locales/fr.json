@@ -81,7 +81,8 @@
     "darkTheme": "Sombre",
     "language": "Langue",
     "preferencesSaveError": "Impossible d’enregistrer vos préférences.",
-    "autoLanguage": "Automatique"
+    "autoLanguage": "Automatique",
+    "timeZone": "Fuseau horaire"
   },
   "import": {
     "title": "Importer depuis Microsoft To Do",
@@ -216,5 +217,9 @@
     "repeat_year_many": "Tous les {{count}} ans",
     "recurrenceOccurrences_many": "{{count}} occurrences",
     "dueDateError": "Impossible d’enregistrer l’échéance."
+  },
+  "notification": {
+    "signInTitle": "Nouvelle connexion",
+    "signInBody": "Connexion à votre compte Tusklet le {{date}}."
   }
 }

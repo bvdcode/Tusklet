@@ -87,7 +87,7 @@ jobs:
           while IFS= read -r icon; do
             curl -fsS -o /dev/null "$base_url$icon"
           done < <(jq -r '.icons[].src' <<< "$manifest")
-          curl -fsS -o /dev/null "$base_url/icons/apple-touch-icon.png"
+          curl -fsS -o /dev/null "$base_url/icons/tusklet-apple-touch-180.png"
           curl -fsS -o /dev/null "$base_url/sw.js"
           session="$(curl -fsS -c "$cookie_jar" "$base_url/api/auth/session")"
           jq -e '.setupRequired and (.user == null)' <<< "$session"

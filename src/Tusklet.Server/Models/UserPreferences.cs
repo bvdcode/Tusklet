@@ -13,6 +13,8 @@ namespace Tusklet.Server.Models
                 "taskSorting" => value is "listOrder" or "title" or "dueDate" or "importance",
                 "taskDueDateShortcut" => value is "none" or "today" or "tomorrow" or "week" or "month"
                     or "twoMonths" or "halfYear" or "year",
+                "timeZone" => value.Length <= 128 && (value == "UTC"
+                    || TimeZoneInfo.TryFindSystemTimeZoneById(value, out TimeZoneInfo? zone) && zone.HasIanaId),
                 "language" => value is "auto" or "en" or "ru" or "es" or "fr" or "pt"
                     or "id" or "zh-Hans" or "hi" or "bn" or "ar" or "ur",
                 _ => false,

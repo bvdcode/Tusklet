@@ -5,6 +5,7 @@ import type { TaskGrouping, TaskSorting } from "../tasks/taskView";
 
 export type UserPreferences = {
   language: LanguagePreference;
+  timeZone: string;
   taskGrouping: TaskGrouping;
   taskSorting: TaskSorting;
   taskDueDateShortcut: TaskDueDateShortcut;

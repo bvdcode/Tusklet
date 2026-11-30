@@ -38,6 +38,7 @@ export default function UserPreferencesProvider({
   const session = queryClient.getQueryData<SessionStatus>(sessionKey);
   const preferences: UserPreferences = {
     language: deviceLanguage,
+    timeZone: Intl.DateTimeFormat().resolvedOptions().timeZone,
     taskGrouping: "none",
     taskSorting: "listOrder",
     taskDueDateShortcut: "none",

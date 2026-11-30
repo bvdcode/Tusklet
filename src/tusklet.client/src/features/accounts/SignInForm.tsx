@@ -29,6 +29,7 @@ export default function SignInForm({ session }: Props) {
       const input = {
         username: String(form.get("username")).trim(),
         password: String(form.get("password")),
+        timeZone: Intl.DateTimeFormat().resolvedOptions().timeZone,
       };
       const path = setupRequired ? "/api/auth/setup" : "/api/auth/login";
       return changeAccount(path, requestToken, "POST", input);
