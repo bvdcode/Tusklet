@@ -73,7 +73,7 @@ namespace Tusklet.Server.Auth
 
             if (linkUserId is null)
             {
-                await Session.SignInAsync(http, user);
+                await Session.SignInAsync(http, user, context.Properties?.GetString("timeZone"));
             }
             context.Response.Redirect(linkUserId is null ? "/" : "/profile?openid=linked");
         }

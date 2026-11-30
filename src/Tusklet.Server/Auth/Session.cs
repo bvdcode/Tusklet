@@ -1,9 +1,13 @@
 // SPDX-License-Identifier: MIT
 // Copyright (c) 2026 Vadim Belov <https://belov.us>
 
+using EasyExtensions.Mediator;
 using Microsoft.AspNetCore.Authentication;
 using Microsoft.AspNetCore.Authentication.Cookies;
 using System.Security.Claims;
+using Tusklet.Server.Handlers.Auth;
+using Tusklet.Server.Handlers.Notifications;
+using Tusklet.Server.Notifications;
 
 namespace Tusklet.Server.Auth
 {
@@ -20,7 +24,7 @@ namespace Tusklet.Server.Auth
                 : null;
         }
 
-        public static Task SignInAsync(HttpContext http, User user)
+        public static async Task SignInAsync(HttpContext http, User user, string? timeZone)
         {
             List<Claim> claims =
             [
@@ -33,7 +37,20 @@ namespace Tusklet.Server.Auth
                 claims.Add(new(ClaimTypes.Role, AdminRole));
             }
             ClaimsPrincipal principal = new(new ClaimsIdentity(claims, Scheme));
-            return http.SignInAsync(Scheme, principal);
+            IMediator mediator = http.RequestServices.GetRequiredService<IMediator>();
+            if (timeZone is not null && user.Preferences?.ContainsKey("timeZone") != true)
+            {
+                await mediator.Send(new UpdateUserPreference(user.Id, "timeZone", timeZone, OnlyIfMissing: true), http.RequestAborted);
+            }
+            if (PushDeviceCookie.Read(http) is Guid deviceId)
+            {
+                if (await mediator.Send(new RemovePushDevice(deviceId, user.Id, PreviousAccount: true), http.RequestAborted) > 0)
+                {
+                    PushDeviceCookie.Clear(http);
+                }
+            }
+            await http.SignInAsync(Scheme, principal);
+            SignInNotifications.AfterResponse(http, user);
         }
     }
 }

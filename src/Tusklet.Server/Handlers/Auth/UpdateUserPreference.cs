@@ -8,7 +8,7 @@ using Tusklet.Server.Models;
 
 namespace Tusklet.Server.Handlers.Auth
 {
-    internal record UpdateUserPreference(Guid UserId, string Key, string Value) : IRequest<PreferenceUpdateResult>;
+    internal record UpdateUserPreference(Guid UserId, string Key, string Value, bool OnlyIfMissing = false) : IRequest<PreferenceUpdateResult>;
 
     internal class UpdateUserPreferenceHandler(TuskletDbContext db) : IRequestHandler<UpdateUserPreference, PreferenceUpdateResult>
     {
@@ -29,7 +29,7 @@ namespace Tusklet.Server.Handlers.Auth
                 }
 
                 Dictionary<string, string> preferences = user.Preferences ?? [];
-                if (preferences.TryGetValue(request.Key, out string? savedValue) && savedValue == request.Value)
+                if (preferences.TryGetValue(request.Key, out string? savedValue) && (request.OnlyIfMissing || savedValue == request.Value))
                 {
                     return PreferenceUpdateResult.Updated;
                 }
