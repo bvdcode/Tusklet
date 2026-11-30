@@ -158,7 +158,6 @@
   },
   "tasks": {
     "showArchived": "Показать архивированные",
-    "archive": "Архив",
     "archiveAction": "В архив",
     "restoreFromArchive": "Вернуть из архива",
     "emptyArchive": "В архиве пока нет задач.",

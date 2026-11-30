@@ -154,7 +154,6 @@
   },
   "tasks": {
     "showArchived": "Tampilkan tugas yang diarsipkan",
-    "archive": "Arsip",
     "archiveAction": "Arsipkan tugas",
     "restoreFromArchive": "Pulihkan dari arsip",
     "emptyArchive": "Belum ada tugas yang diarsipkan.",

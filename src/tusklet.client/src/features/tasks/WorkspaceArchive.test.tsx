@@ -87,6 +87,7 @@ test("moves an unfinished task between the main list and the archive", async () 
   await waitFor(() =>
     expect(screen.queryByRole("dialog", filtersLabel)).toBeNull(),
   );
+  expect(screen.queryByText("Archive", { exact: true })).toBeNull();
   fireEvent.contextMenu(await screen.findByRole("button", taskLabel));
   fireEvent.click(
     await screen.findByRole("menuitem", { name: "Restore from archive" }),

@@ -154,7 +154,6 @@
   },
   "tasks": {
     "showArchived": "显示已归档任务",
-    "archive": "归档",
     "archiveAction": "归档任务",
     "restoreFromArchive": "从归档中恢复",
     "emptyArchive": "没有已归档的任务。",

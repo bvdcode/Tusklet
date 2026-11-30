@@ -154,7 +154,6 @@
   },
   "tasks": {
     "showArchived": "संग्रहित कार्य दिखाएँ",
-    "archive": "संग्रह",
     "archiveAction": "काम संग्रहित करें",
     "restoreFromArchive": "संग्रह से वापस लाएँ",
     "emptyArchive": "संग्रह में कोई काम नहीं है।",
