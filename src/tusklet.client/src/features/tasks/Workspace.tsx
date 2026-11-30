@@ -82,7 +82,7 @@ export default function Workspace(account: AccountPage) {
   const active = taskLists.find((list) => list.id === selectedId);
   const taskRows = useTaskWorkspaceRows(
     ownerId,
-    taskLists,
+    lists.data,
     active,
     grouping,
     sorting,
@@ -260,6 +260,7 @@ export default function Workspace(account: AccountPage) {
               {scroller && hasEntries && (
                 <TaskVirtualList
                   entries={entries}
+                  rowTransitionDuration={taskRows.rowTransitionDuration}
                   listRef={listRef}
                   scroller={scroller}
                   showListName={!active && grouping !== "list"}

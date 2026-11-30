@@ -1,3 +1,4 @@
+import type { RowTransition } from "../../shared/useRowTransitions";
 import type { TaskItem } from "./tasksApi";
 
 export const groupingOptions = ["none", "list", "status"] as const;
@@ -20,6 +21,7 @@ export type TaskListEntry =
       groupId: string;
       task: TaskRow;
       last: boolean;
+      transition?: RowTransition;
     };
 
 export type TaskGroupHeading = { id: string; title: string; index: number };
@@ -44,6 +46,7 @@ export function searchTasks(
 
 export function flattenTaskGroups(
   groups: { id: string; title?: string; tasks: TaskRow[] }[],
+  transitions: ReadonlyMap<string, RowTransition>,
 ) {
   const entries: TaskListEntry[] = [];
   const headings: TaskGroupHeading[] = [];
@@ -60,6 +63,7 @@ export function flattenTaskGroups(
         groupId: id,
         task,
         last: index === tasks.length - 1,
+        transition: transitions.get(task.id),
       });
     });
   });
