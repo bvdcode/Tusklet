@@ -22,6 +22,7 @@ import PageProgress from "../../shared/PageProgress";
 import useRowTransitions from "../../shared/useRowTransitions";
 import TaskLoadError from "./TaskLoadError";
 import { fromTaskWorkspace, tasksPath } from "./taskRoutes";
+import { taskListActionRow } from "./taskListActionStyles";
 import TaskListManagement from "./TaskListManagement";
 import { readTaskLists, taskListsKey } from "./tasksApi";
 
@@ -60,7 +61,7 @@ export default function TaskListsPage({
       requestToken={requestToken}
       lists={lists.data}
     >
-      {({ add, actionsFor, nameForm, saving }) => (
+      {({ add, actionsFor, nameForm, saving, actionsRoot }) => (
         <Stack spacing={1.5} sx={{ flex: 1, minHeight: 0 }}>
           <Stack
             direction="row"
@@ -94,7 +95,7 @@ export default function TaskListsPage({
           )}
           {lists.isPending && <PageProgress />}
           {(nameForm || displayLists.rows.length > 0) && (
-            <Paper variant="outlined" sx={pageScrollSurface}>
+            <Paper variant="outlined" sx={pageScrollSurface} ref={actionsRoot}>
               <List disablePadding aria-label={t("taskLists.title")}>
                 {displayLists.rows.map((list, index, items) => {
                   const name = list.isInbox ? t("tasks.inbox") : list.name;
@@ -112,6 +113,8 @@ export default function TaskListsPage({
                       <ListItem
                         component="div"
                         divider={index + 1 < items.length}
+                        data-list-action-id={list.isInbox ? undefined : list.id}
+                        sx={taskListActionRow}
                         secondaryAction={actionsFor(list)}
                       >
                         {list.isShared && (
@@ -122,6 +125,7 @@ export default function TaskListsPage({
                           />
                         )}
                         <ListItemText
+                          title={name}
                           primary={
                             list.taskCount
                               ? t("tasks.statusGroupTitle", {
@@ -130,7 +134,8 @@ export default function TaskListsPage({
                                 })
                               : name
                           }
-                          sx={{ minWidth: 0, overflowWrap: "anywhere" }}
+                          slotProps={{ primary: { noWrap: true } }}
+                          sx={{ minWidth: 0 }}
                         />
                       </ListItem>
                     </Collapse>

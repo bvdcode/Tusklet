@@ -5,7 +5,7 @@ import {
   pagePadding,
 } from "../../shared/pageLayout";
 
-export const taskSidebarWidth = "15rem";
+export const taskSidebarWidth = "15.5rem";
 export const taskSidebarGap = "1rem";
 const taskDetailsWidth = "448px";
 

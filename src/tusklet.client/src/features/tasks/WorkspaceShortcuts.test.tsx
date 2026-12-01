@@ -107,6 +107,23 @@ test("uses workspace shortcuts, skips group headings and requires confirmation f
   await waitFor(() =>
     expect(screen.queryByRole("dialog", { name: "New task" })).toBeNull(),
   );
+  expect(
+    fireEvent.keyDown(search, {
+      ctrlKey: true,
+      shiftKey: true,
+      code: "KeyN",
+      key: "Т",
+    }),
+  ).toBe(false);
+  const createList = await screen.findByRole("dialog", { name: "New list" });
+  expect(screen.queryByRole("dialog", { name: "New task" })).toBeNull();
+  expect(document.activeElement).toBe(
+    within(createList).getByRole("textbox", { name: "List name" }),
+  );
+  fireEvent.click(within(createList).getByRole("button", { name: "Cancel" }));
+  await waitFor(() =>
+    expect(screen.queryByRole("dialog", { name: "New list" })).toBeNull(),
+  );
   fireEvent.keyDown(search, { key: "Escape" });
 
   fireEvent.keyDown(scroller, down);

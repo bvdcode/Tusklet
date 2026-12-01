@@ -2,7 +2,9 @@ import MoreHorizRounded from "@mui/icons-material/MoreHorizRounded";
 import { Dialog, DialogTitle, IconButton } from "@mui/material";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { useId, useState, type ReactNode } from "react";
+import { useHotkeys } from "react-hotkeys-hook";
 import { useTranslation } from "react-i18next";
+import useRowActionsMenu from "../../shared/useRowActionsMenu";
 import DeleteTaskListDialog from "./DeleteTaskListDialog";
 import { removeMember } from "./listSharingApi";
 import ListSharingDialog from "./ListSharingDialog";
@@ -17,6 +19,17 @@ import {
   type TaskList,
 } from "./tasksApi";
 import useTaskRequest from "./useTaskRequest";
+
+function findListActionRow(target: EventTarget | null) {
+  if (target instanceof Element) {
+    const element = target.closest<HTMLElement>("[data-list-action-id]");
+    const id = element?.dataset.listActionId;
+    if (element && id) {
+      return { id, element };
+    }
+  }
+  return undefined;
+}
 
 export default function TaskListManagement({
   ownerId,
@@ -34,12 +47,15 @@ export default function TaskListManagement({
     actionsFor: (list: TaskList) => ReactNode;
     nameForm: ReactNode;
     saving: boolean;
+    actionsRoot: (node: HTMLElement | null) => void;
   }) => ReactNode;
 }) {
   const { t } = useTranslation();
   const menuId = useId();
   const client = useQueryClient();
   const request = useTaskRequest(requestToken);
+  const [root, setRoot] = useState<HTMLElement | null>(null);
+  const contextMenu = useRowActionsMenu(root, findListActionRow);
   const [menu, setMenu] = useState<{
     anchor: HTMLElement;
     list: TaskList;
@@ -54,6 +70,27 @@ export default function TaskListManagement({
     (list) => list.id === sharingId && !list.isMember,
   );
   const deleting = lists?.find((list) => list.id === deletingId);
+  const menuList =
+    menu?.list ?? lists?.find((list) => list.id === contextMenu.target?.id);
+
+  function add() {
+    setEditing({ list: null });
+  }
+
+  useHotkeys("ctrl+shift+n", add, {
+    enabled: editInDialog,
+    enableOnFormTags: true,
+    preventDefault: true,
+    ignoreEventWhen: (event) =>
+      event.repeat ||
+      event.defaultPrevented ||
+      event.isComposing ||
+      (event.target instanceof Element &&
+        event.target.closest(
+          '[role="dialog"], [role="menu"], [role="listbox"]',
+        ) !== null),
+  });
+
   function refreshLists() {
     return client.invalidateQueries({ queryKey: listsKey });
   }
@@ -122,8 +159,8 @@ export default function TaskListManagement({
           size="small"
           aria-label={t("taskLists.actions", { name })}
           aria-haspopup="menu"
-          aria-controls={menu?.list.id === list.id ? menuId : undefined}
-          aria-expanded={menu?.list.id === list.id}
+          aria-controls={menuList?.id === list.id ? menuId : undefined}
+          aria-expanded={menuList?.id === list.id}
           disabled={save.isPending || remove.isPending || leave.isPending}
           onClick={(event) => setMenu({ anchor: event.currentTarget, list })}
         >
@@ -136,10 +173,11 @@ export default function TaskListManagement({
   return (
     <>
       {children({
-        add: () => setEditing({ list: null }),
+        add,
         actionsFor,
         nameForm: editInDialog ? null : nameForm,
         saving: save.isPending,
+        actionsRoot: setRoot,
       })}
       {editInDialog && editing && (
         <Dialog
@@ -155,12 +193,16 @@ export default function TaskListManagement({
           {nameForm}
         </Dialog>
       )}
-      {menu && (
+      {menuList && (
         <TaskListActionsMenu
           id={menuId}
-          anchor={menu.anchor}
-          list={menu.list}
-          onClose={() => setMenu(null)}
+          anchor={menu?.anchor}
+          position={menu ? undefined : contextMenu.target?.position}
+          list={menuList}
+          onClose={() => {
+            setMenu(null);
+            contextMenu.close();
+          }}
           onLeave={(list) => leave.mutate(list.id)}
           onShare={(list) => setSharingId(list.id)}
           onRename={(list) => setEditing({ list })}

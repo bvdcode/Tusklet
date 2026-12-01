@@ -1,4 +1,4 @@
-import { Menu, MenuItem } from "@mui/material";
+import { Menu, MenuItem, type MenuProps } from "@mui/material";
 import { useTranslation } from "react-i18next";
 import type { TaskList } from "./tasksApi";
 
@@ -7,6 +7,7 @@ type Action = (list: TaskList) => void;
 export default function TaskListActionsMenu({
   id,
   anchor,
+  position,
   list,
   onClose,
   onLeave,
@@ -15,7 +16,8 @@ export default function TaskListActionsMenu({
   onDelete,
 }: {
   id: string;
-  anchor: HTMLElement;
+  anchor?: HTMLElement;
+  position?: MenuProps["anchorPosition"];
   list: TaskList;
   onClose: () => void;
   onLeave: Action;
@@ -29,7 +31,14 @@ export default function TaskListActionsMenu({
     action(list);
   }
   return (
-    <Menu anchorEl={anchor} open onClose={onClose} slotProps={{ list: { id } }}>
+    <Menu
+      anchorEl={anchor}
+      anchorReference={position ? "anchorPosition" : "anchorEl"}
+      anchorPosition={position}
+      open
+      onClose={onClose}
+      slotProps={{ list: { id } }}
+    >
       {list.isMember ? (
         <MenuItem onClick={() => act(onLeave)}>{t("sharing.leave")}</MenuItem>
       ) : (

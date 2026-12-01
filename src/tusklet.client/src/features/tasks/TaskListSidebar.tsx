@@ -14,6 +14,7 @@ import { pageScrollSurface } from "../../shared/pageLayout";
 import useRowTransitions from "../../shared/useRowTransitions";
 import type { AccountPage } from "../accounts/AccountPageLayout";
 import TaskListManagement from "./TaskListManagement";
+import { taskListActionRow } from "./taskListActionStyles";
 import type { TaskList } from "./tasksApi";
 import {
   taskSidebarGap,
@@ -44,30 +45,31 @@ export default function TaskListSidebar({
   }
 
   return (
-    <Paper
-      component="nav"
-      aria-label={t("taskLists.title")}
-      variant="outlined"
-      sx={(theme) => ({
-        ...pageScrollSurface(theme),
-        display: "none",
-        gridColumn: 1,
-        gridRow: 1,
-        alignSelf: "start",
-        justifySelf: "end",
-        width: taskSidebarWidth,
-        marginInlineEnd: taskSidebarGap,
-        maxHeight: "100%",
-        [taskSidebarMedia(theme, detailsOpen)]: { display: "block" },
-      })}
+    <TaskListManagement
+      ownerId={user.id}
+      requestToken={session.requestToken}
+      lists={lists}
+      editInDialog
     >
-      <TaskListManagement
-        ownerId={user.id}
-        requestToken={session.requestToken}
-        lists={lists}
-        editInDialog
-      >
-        {({ add, actionsFor, saving }) => (
+      {({ add, actionsFor, saving, actionsRoot }) => (
+        <Paper
+          component="nav"
+          ref={actionsRoot}
+          aria-label={t("taskLists.title")}
+          variant="outlined"
+          sx={(theme) => ({
+            ...pageScrollSurface(theme),
+            display: "none",
+            gridColumn: 1,
+            gridRow: 1,
+            alignSelf: "start",
+            justifySelf: "end",
+            width: taskSidebarWidth,
+            marginInlineEnd: taskSidebarGap,
+            maxHeight: "100%",
+            [taskSidebarMedia(theme, detailsOpen)]: { display: "block" },
+          })}
+        >
           <List component="div" dense disablePadding>
             <ListItemButton
               divider={lists.length > 0}
@@ -79,6 +81,7 @@ export default function TaskListSidebar({
             </ListItemButton>
             {displayLists.rows.map((list) => {
               const transition = displayLists.transitions.get(list.id);
+              const name = list.isInbox ? t("tasks.inbox") : list.name;
               return (
                 <Collapse
                   key={list.id}
@@ -90,16 +93,20 @@ export default function TaskListSidebar({
                   <ListItem
                     component="div"
                     disablePadding
+                    data-list-action-id={list.isInbox ? undefined : list.id}
+                    sx={taskListActionRow}
                     secondaryAction={actionsFor(list)}
                   >
                     <ListItemButton
                       selected={activeId === list.id}
                       aria-pressed={activeId === list.id}
+                      title={name}
                       onClick={() => selectList(list.id)}
                     >
                       <ListItemText
-                        primary={list.isInbox ? t("tasks.inbox") : list.name}
-                        sx={{ minWidth: 0, overflowWrap: "anywhere" }}
+                        primary={name}
+                        slotProps={{ primary: { noWrap: true } }}
+                        sx={{ minWidth: 0 }}
                       />
                       {list.isShared && (
                         <PeopleOutlineRounded
@@ -116,6 +123,7 @@ export default function TaskListSidebar({
             <Divider />
             <ListItemButton
               onClick={add}
+              aria-keyshortcuts="Control+Shift+N"
               disabled={saving}
               sx={{ color: "primary.main", gap: 1 }}
             >
@@ -123,8 +131,8 @@ export default function TaskListSidebar({
               <ListItemText primary={t("taskLists.add")} />
             </ListItemButton>
           </List>
-        )}
-      </TaskListManagement>
-    </Paper>
+        </Paper>
+      )}
+    </TaskListManagement>
   );
 }
