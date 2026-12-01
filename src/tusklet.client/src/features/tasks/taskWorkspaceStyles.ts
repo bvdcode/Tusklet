@@ -1,5 +1,20 @@
 import type { SxProps, Theme } from "@mui/material/styles";
-import { pageContentWidth, pagePadding } from "../../shared/pageLayout";
+import {
+  pageContentWidth,
+  pageMaxWidth,
+  pagePadding,
+} from "../../shared/pageLayout";
+
+export const taskSidebarWidth = "15rem";
+export const taskSidebarGap = "1rem";
+const taskDetailsWidth = "448px";
+
+export function taskSidebarMedia(theme: Theme, detailsOpen: boolean) {
+  const sidebar = `${taskSidebarWidth} + ${taskSidebarGap}`;
+  const details = `${taskDetailsWidth} + ${taskSidebarGap}`;
+  const workspace = theme.breakpoints.values[pageMaxWidth];
+  return `@media (min-width: calc(${workspace}px + ${sidebar} + ${detailsOpen ? details : sidebar}))`;
+}
 
 export const taskWorkspaceHeading = {
   position: "absolute",
@@ -31,14 +46,14 @@ export function taskWorkspaceLayout(detailsOpen: boolean) {
   return (theme: Theme) => {
     const maxListWidth = pageContentWidth(theme);
     const detailsWidth = detailsOpen
-      ? "min(50%, calc(448px + var(--tusklet-details-gap)))"
+      ? `min(50%, calc(${taskDetailsWidth} + var(--tusklet-details-gap)))`
       : "0px";
 
     return {
       display: "flex",
       flex: 1,
       minHeight: 0,
-      "--tusklet-details-gap": theme.spacing(2),
+      "--tusklet-details-gap": taskSidebarGap,
       [theme.breakpoints.up("md")]: {
         display: "grid",
         gridTemplateColumns: `minmax(0, 1fr) minmax(0, ${maxListWidth}) minmax(${detailsWidth}, 1fr)`,
@@ -76,6 +91,9 @@ export const taskListViewport = {
   overflowY: "auto",
   overscrollBehaviorY: "contain",
 } as const;
+
+export const taskFloatingBottom = (theme: Theme) =>
+  `calc(${theme.spacing(2)} + env(safe-area-inset-bottom, 0px))`;
 
 export function taskListFrame(theme: Theme) {
   const { text, background } = (theme.vars ?? theme).palette;

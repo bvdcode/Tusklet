@@ -19,6 +19,7 @@ import { useTranslation } from "react-i18next";
 import { Link } from "react-router-dom";
 import { fromTaskWorkspace, taskListsPath } from "./taskRoutes";
 import type { TaskList } from "./tasksApi";
+import { taskSidebarMedia } from "./taskWorkspaceStyles";
 import {
   groupingOptions,
   sortingOptions,
@@ -29,6 +30,7 @@ import {
 type Props = {
   lists: TaskList[];
   activeId: string;
+  detailsOpen: boolean;
   archived: boolean;
   grouping: TaskGrouping;
   sorting: TaskSorting;
@@ -52,6 +54,7 @@ const selectSlots = {
 export default function WorkspaceControls({
   lists,
   activeId,
+  detailsOpen,
   archived,
   grouping,
   sorting,
@@ -85,17 +88,6 @@ export default function WorkspaceControls({
       }}
     >
       <IconButton
-        component={Link}
-        to={taskListsPath}
-        state={fromTaskWorkspace}
-        aria-label={t("taskLists.title")}
-        title={t("taskLists.title")}
-        color="primary"
-        size="small"
-      >
-        <FormatListBulletedRounded />
-      </IconButton>
-      <IconButton
         ref={searchButtonRef}
         aria-label={t("tasks.search")}
         title={t("tasks.search")}
@@ -121,16 +113,30 @@ export default function WorkspaceControls({
         <FilterAltOutlined />
       </IconButton>
       <IconButton
-        aria-label={t("tasks.create")}
-        title={t("tasks.create")}
-        aria-keyshortcuts="Control+N"
+        component={Link}
+        to={taskListsPath}
+        state={fromTaskWorkspace}
+        aria-label={t("taskLists.title")}
+        title={t("taskLists.title")}
         color="primary"
         size="small"
-        disabled={!canCreate}
-        onClick={onCreate}
+        sx={{ [taskSidebarMedia(theme, detailsOpen)]: { display: "none" } }}
       >
-        <AddRounded />
+        <FormatListBulletedRounded />
       </IconButton>
+      {!compact && (
+        <IconButton
+          aria-label={t("tasks.create")}
+          title={t("tasks.create")}
+          aria-keyshortcuts="Control+N"
+          color="primary"
+          size="small"
+          disabled={!canCreate}
+          onClick={onCreate}
+        >
+          <AddRounded />
+        </IconButton>
+      )}
       <Popover
         open={anchor !== null}
         elevation={compact ? 0 : undefined}

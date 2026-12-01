@@ -11,6 +11,7 @@ import { useUserPreferences } from "../accounts/userPreferences";
 import CreateTaskDialog from "./CreateTaskDialog";
 import DeleteTaskDialog from "./DeleteTaskDialog";
 import ScrollToTopButton from "./ScrollToTopButton";
+import TaskCreateFab from "./TaskCreateFab";
 import TaskDetailsPanel from "./TaskDetailsPanel";
 import TaskLoadError from "./TaskLoadError";
 import TaskFilterChip from "./TaskFilterChip";
@@ -77,11 +78,6 @@ export default function Workspace(account: AccountPage) {
   const owned = taskLists.filter((list) => !list.isMember);
   const defaultList = owned.find((list) => list.isInbox) ?? owned[0];
   const active = taskLists.find((list) => list.id === filters.listId);
-  const listFilter = {
-    lists: taskLists,
-    activeId: active?.id ?? "",
-    onListChange: filters.setListId,
-  };
   const taskRows = useTaskWorkspaceRows(
     ownerId,
     lists.data,
@@ -96,7 +92,12 @@ export default function Workspace(account: AccountPage) {
   const loadError = lists.isLoadingError ? lists.error : taskRows.loadError;
   const hasEntries = entries.length > 0;
   const currentTask = rows.find((task) => task.id === taskId);
-  const detailsOpen = currentTask !== undefined;
+  const listFilter = {
+    lists: taskLists,
+    activeId: active?.id ?? "",
+    onListChange: filters.setListId,
+    detailsOpen: Boolean(currentTask),
+  };
 
   const create = useMutation({
     meta: { errorTitle: "tasks.createError" },
@@ -111,8 +112,7 @@ export default function Workspace(account: AccountPage) {
   });
   const completion = useTaskCompletion(ownerId, requestToken);
   const deletion = useTaskDeletion(ownerId, requestToken, closeDetails);
-  const canCreate =
-    !filters.archived && lists.data !== undefined && !create.isPending;
+  const canCreate = !!lists.data && !filters.archived && !create.isPending;
 
   function changeSearch(value: string) {
     scroller?.scrollTo({ top: 0, behavior: "instant" });
@@ -229,8 +229,8 @@ export default function Workspace(account: AccountPage) {
       >
         {t("tasks.title")}
       </Typography>
-      <Box sx={taskWorkspaceLayout(detailsOpen)}>
-        <TaskListSidebar {...listFilter} />
+      <Box sx={taskWorkspaceLayout(listFilter.detailsOpen)}>
+        <TaskListSidebar {...account} {...listFilter} />
         <Stack spacing={2} useFlexGap sx={taskListColumn}>
           <TaskFilterChip
             filter={filters.filter}
@@ -280,13 +280,14 @@ export default function Workspace(account: AccountPage) {
           requestToken={requestToken}
           task={currentTask}
           lists={taskLists}
-          open={detailsOpen}
+          open={listFilter.detailsOpen}
           onClose={() => closeDetails()}
           onUpdate={saveTask}
           completionPending={completion.isPending}
           onCompletionChange={completion.changeCompletion}
         />
       </Box>
+      {canCreate && <TaskCreateFab onCreate={openCreateTask} />}
       {deletion.task && (
         <DeleteTaskDialog
           title={deletion.task.title}

@@ -4,6 +4,7 @@ import { useTheme } from "@mui/material/styles";
 import { useCallback, useSyncExternalStore, type RefObject } from "react";
 import { useTranslation } from "react-i18next";
 import { scrollTasks } from "./taskScroll";
+import { taskFloatingBottom } from "./taskWorkspaceStyles";
 
 export default function ScrollToTopButton({
   scroller,
@@ -39,10 +40,13 @@ export default function ScrollToTopButton({
     <Box
       sx={{
         position: "absolute",
-        insetInlineEnd: (theme) => theme.spacing(2.5),
-        bottom: (theme) =>
-          `calc(${theme.spacing(2)} + env(safe-area-inset-bottom, 0px))`,
+        insetInlineEnd: { xs: 0, sm: theme.spacing(2.5) },
+        insetInlineStart: { xs: 0, sm: "auto" },
+        bottom: taskFloatingBottom,
         zIndex: "fab",
+        display: "flex",
+        justifyContent: "center",
+        pointerEvents: "none",
       }}
     >
       <Slide
@@ -69,6 +73,7 @@ export default function ScrollToTopButton({
             border: 1,
             borderColor: "divider",
             boxShadow: 1,
+            pointerEvents: "auto",
             "&:hover": { bgcolor: "background.default", color: "primary.main" },
           }}
         >
