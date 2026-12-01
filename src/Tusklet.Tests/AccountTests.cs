@@ -19,7 +19,7 @@ using Tusklet.Server.Jobs;
 
 namespace Tusklet.Tests
 {
-    public class AccountTests
+    public partial class AccountTests
     {
         private const string Password = "local-test-passphrase";
         private const string Callback = "https://tusklet.test/api/auth/openid/callback";

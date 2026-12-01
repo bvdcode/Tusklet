@@ -8,13 +8,18 @@ using Tusklet.Server.Proxy;
 namespace Tusklet.Server.Services
 {
     internal class AccountStartup(IServiceScopeFactory scopes, OpenIdOptions openId, TrustedProxyOptions proxy,
-        IConfiguration configuration) : IHostedService
+        IConfiguration configuration, DemoMode demo) : IHostedService
     {
         public async Task StartAsync(CancellationToken ct)
         {
             await using AsyncServiceScope scope = scopes.CreateAsyncScope();
             TuskletDbContext db = scope.ServiceProvider.GetRequiredService<TuskletDbContext>();
             await db.Database.MigrateAsync(ct);
+
+            if (demo.Enabled && await db.Users.AnyAsync(user => user.IsAdmin, ct))
+            {
+                throw new InvalidOperationException("Demo mode requires a separate PostgreSQL database without administrator accounts.");
+            }
 
             OpenIdProvider? provider = await db.OpenIdProviders.AsNoTracking().SingleOrDefaultAsync(ct);
             openId.Refresh(provider);

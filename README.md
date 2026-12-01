@@ -33,6 +33,12 @@ Open [localhost:8080](http://localhost:8080) and choose a username and password.
 
 For access from other devices, serve Tusklet over HTTPS and configure your reverse proxy to preserve the public `Host` header and pass WebSocket upgrades through to `/api/tasks/live`.
 
+## Public demo
+
+Start a separate instance with its own empty PostgreSQL database and pass `-e TUSKLET_DEMO_MODE=true` to `docker run`. The first sign-in with an unused username and a password creates a regular account. Visitors can create their own lists and tasks, and sign back in with the same credentials.
+
+Demo mode disables administrator setup and refuses to start with a database containing an administrator account.
+
 ## Features
 
 - See all tasks together or filter by list. Search titles, notes and linked resources, then sort or group the results.

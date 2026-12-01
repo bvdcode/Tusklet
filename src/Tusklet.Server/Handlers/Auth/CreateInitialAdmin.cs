@@ -8,6 +8,7 @@ using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Storage;
 using Npgsql;
 using System.Data;
+using Tusklet.Server.Auth;
 using Tusklet.Server.Models.Requests;
 
 namespace Tusklet.Server.Handlers.Auth
@@ -15,11 +16,16 @@ namespace Tusklet.Server.Handlers.Auth
     internal record CreateInitialAdmin(InitialAdminInput Input) : IRequest<User?>;
 
     internal class CreateInitialAdminHandler(TuskletDbContext db,
-        IPasswordHasher<User> passwords, ILogger<CreateInitialAdminHandler> logger)
+        IPasswordHasher<User> passwords, DemoMode demo, ILogger<CreateInitialAdminHandler> logger)
         : IRequestHandler<CreateInitialAdmin, User?>
     {
         public async Task<User?> Handle(CreateInitialAdmin request, CancellationToken ct)
         {
+            if (demo.Enabled)
+            {
+                return null;
+            }
+
             try
             {
                 await using IDbContextTransaction transaction = await db.Database.BeginTransactionAsync(IsolationLevel.Serializable, ct);
