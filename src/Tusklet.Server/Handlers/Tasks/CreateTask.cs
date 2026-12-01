@@ -10,12 +10,12 @@ using Tusklet.Server.Realtime;
 
 namespace Tusklet.Server.Handlers.Tasks
 {
-    internal record CreateTask(Guid OwnerId, CreateTaskInput Input) : IRequest<Guid?>;
+    internal record CreateTask(Guid OwnerId, CreateTaskInput Input) : IRequest<TaskItem?>;
 
     internal class CreateTaskHandler(TuskletDbContext db, ILogger<CreateTaskHandler> logger, TaskWorkspacePublisher publisher)
-        : IRequestHandler<CreateTask, Guid?>
+        : IRequestHandler<CreateTask, TaskItem?>
     {
-        public async Task<Guid?> Handle(CreateTask request, CancellationToken ct)
+        public async Task<TaskItem?> Handle(CreateTask request, CancellationToken ct)
         {
             try
             {
@@ -30,7 +30,7 @@ namespace Tusklet.Server.Handlers.Tasks
             }
         }
 
-        private async Task<Guid?> CreateAsync(CreateTask request, CancellationToken ct)
+        private async Task<TaskItem?> CreateAsync(CreateTask request, CancellationToken ct)
         {
             CreateTaskInput input = request.Input;
             IQueryable<TaskList> lists = db.TaskLists.Where(list => list.OwnerId == request.OwnerId);
@@ -50,7 +50,7 @@ namespace Tusklet.Server.Handlers.Tasks
             int? lastPosition = await db.TaskItems.Where(task => task.TaskListId == list.Id)
                 .Select(task => (int?)task.Position).MaxAsync(ct);
             string? note = input.Note?.Trim();
-            db.TaskItems.Add(new TaskItem
+            TaskItem task = new()
             {
                 TaskList = list,
                 Title = input.Title.Trim(),
@@ -58,10 +58,11 @@ namespace Tusklet.Server.Handlers.Tasks
                 DueDate = input.DueDate,
                 Priority = input.IsImportant ? TaskPriority.High : TaskPriority.Normal,
                 Position = (lastPosition ?? -1) + 1,
-            });
+            };
+            db.TaskItems.Add(task);
             await db.SaveChangesAsync(ct);
             await publisher.PublishAsync(request.OwnerId, listsChanged: true);
-            return list.Id;
+            return task;
         }
     }
 }

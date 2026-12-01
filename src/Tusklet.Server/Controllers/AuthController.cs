@@ -7,11 +7,13 @@ using Microsoft.AspNetCore.Authentication;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.RateLimiting;
+using Microsoft.AspNetCore.WebUtilities;
 using System.Security.Claims;
 using Tusklet.Server.Auth;
 using Tusklet.Server.Extensions;
 using Tusklet.Server.Handlers.Auth;
 using Tusklet.Server.Handlers.Auth.OpenId;
+using Tusklet.Server.Mcp;
 using Tusklet.Server.Models;
 using Tusklet.Server.Models.Requests;
 
@@ -108,9 +110,12 @@ namespace Tusklet.Server.Controllers
 
         [HttpPost("openid/login")]
         [EnableRateLimiting(AccountsRegistration.AnonymousAuthRateLimit)]
-        public Task<IActionResult> LoginWithOpenIdAsync([FromForm] string? timeZone)
+        public Task<IActionResult> LoginWithOpenIdAsync([FromForm] string? timeZone, [FromForm] string? mcpRequest,
+            [FromServices] McpProtocol protocol)
         {
-            return StartOpenIdAsync(null, timeZone);
+            string? returnUri = protocol.ReadConsent(mcpRequest, McpProtocol.Resource(Request)) is not null
+                ? QueryHelpers.AddQueryString(McpRoutes.ConsentPage, "request", mcpRequest!) : null;
+            return StartOpenIdAsync(null, timeZone, returnUri);
         }
 
         [HttpPost("openid/link")]
@@ -143,14 +148,14 @@ namespace Tusklet.Server.Controllers
             return NoContent();
         }
 
-        private async Task<IActionResult> StartOpenIdAsync(string? linkSession, string? timeZone = null)
+        private async Task<IActionResult> StartOpenIdAsync(string? linkSession, string? timeZone = null, string? returnUri = null)
         {
             if (!HttpContext.RequestServices.GetRequiredService<OpenIdOptions>().Enabled)
             {
-                return LocalRedirect(OpenIdEvents.FailureLocation(linkSession));
+                return LocalRedirect(OpenIdEvents.FailureLocation(linkSession, returnUri));
             }
 
-            AuthenticationProperties properties = new() { RedirectUri = "/" };
+            AuthenticationProperties properties = new() { RedirectUri = returnUri ?? "/" };
             if (timeZone is not null && UserPreferences.IsValid("timeZone", timeZone))
             {
                 properties.SetString("timeZone", timeZone);
@@ -168,7 +173,7 @@ namespace Tusklet.Server.Controllers
                 && (exception is InvalidOperationException || exception is HttpRequestException))
             {
                 logger.LogWarning("Could not start an OpenID Connect challenge ({ErrorType})", exception.GetType().Name);
-                return LocalRedirect(OpenIdEvents.FailureLocation(linkSession));
+                return LocalRedirect(OpenIdEvents.FailureLocation(linkSession, returnUri));
             }
         }
     }

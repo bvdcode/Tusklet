@@ -7,5 +7,6 @@ namespace Tusklet.Server.Database
     {
         Password,
         OpenId,
+        Mcp,
     }
 }

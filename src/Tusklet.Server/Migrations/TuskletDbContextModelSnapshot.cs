@@ -70,6 +70,14 @@ namespace Tusklet.Server.Data.Migrations
                     b.Property<IPAddress>("IpAddress")
                         .HasColumnType("inet");
 
+                    b.Property<string>("McpClientName")
+                        .HasMaxLength(128)
+                        .HasColumnType("character varying(128)");
+
+                    b.Property<Guid?>("McpRefreshTokenId")
+                        .IsConcurrencyToken()
+                        .HasColumnType("uuid");
+
                     b.Property<int>("Method")
                         .HasColumnType("integer");
 
@@ -549,6 +557,30 @@ namespace Tusklet.Server.Data.Migrations
                     b.ToTable("task_steps");
                 });
 
+            modelBuilder.Entity("Tusklet.Server.Database.TrustedProxySetting", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid")
+                        .HasColumnName("id");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("created_at");
+
+                    b.Property<string>("Network")
+                        .HasMaxLength(64)
+                        .HasColumnType("character varying(64)");
+
+                    b.Property<DateTime>("UpdatedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("updated_at");
+
+                    b.HasKey("Id");
+
+                    b.ToTable("trusted_proxy_settings");
+                });
+
             modelBuilder.Entity("Tusklet.Server.Database.User", b =>
                 {
                     b.Property<Guid>("Id")
@@ -563,6 +595,10 @@ namespace Tusklet.Server.Data.Migrations
                     b.Property<bool>("IsAdmin")
                         .HasColumnType("boolean")
                         .HasColumnName("is_admin");
+
+                    b.Property<Guid?>("McpRevision")
+                        .IsConcurrencyToken()
+                        .HasColumnType("uuid");
 
                     b.Property<string>("NormalizedUsername")
                         .IsRequired()

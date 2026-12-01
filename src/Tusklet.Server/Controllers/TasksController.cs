@@ -34,8 +34,8 @@ namespace Tusklet.Server.Controllers
             {
                 return Unauthorized();
             }
-            Guid? listId = await mediator.Send(new CreateTask(ownerId, input), ct);
-            return listId.HasValue ? StatusCode(StatusCodes.Status201Created, new { ListId = listId.Value }) : NotFound();
+            TaskItem? task = await mediator.Send(new CreateTask(ownerId, input), ct);
+            return task is not null ? StatusCode(StatusCodes.Status201Created, new { ListId = task.TaskListId }) : NotFound();
         }
 
         [HttpPut("{taskId:guid}/completion")]

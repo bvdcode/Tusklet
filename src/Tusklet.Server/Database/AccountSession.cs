@@ -24,6 +24,12 @@ namespace Tusklet.Server.Database
         [MaxLength(512)]
         public string? UserAgent { get; set; }
 
+        [MaxLength(128)]
+        public string? McpClientName { get; set; }
+
+        [ConcurrencyCheck]
+        public Guid? McpRefreshTokenId { get; set; }
+
         public DateTime ExpiresAt { get; set; }
         public DateTime? EndedAt { get; set; }
 
