@@ -42,6 +42,8 @@ namespace Tusklet.Server
             app.MapHealthChecks("/health");
             app.MapFallbackToFile("/tasks", "index.html");
             app.MapFallbackToFile("/tasks/{taskId:guid}", "index.html");
+            app.MapFallbackToFile("/lists", "index.html");
+            app.MapFallbackToFile("/invite/{token}", "index.html");
             app.MapFallbackToFile("/profile", "index.html");
             app.MapFallbackToFile("/admin", "index.html");
             app.MapFallbackToFile(McpRoutes.ConsentPage, "index.html");

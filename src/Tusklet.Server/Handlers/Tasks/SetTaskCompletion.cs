@@ -14,8 +14,7 @@ namespace Tusklet.Server.Handlers.Tasks
     {
         public async Task<bool> Handle(SetTaskCompletion request, CancellationToken ct)
         {
-            TaskItem? task = await db.TaskItems.SingleOrDefaultAsync(item => item.Id == request.TaskId
-                && item.TaskList.OwnerId == request.OwnerId, ct);
+            TaskItem? task = await db.TasksFor(request.OwnerId).SingleOrDefaultAsync(item => item.Id == request.TaskId, ct);
             if (task is null)
             {
                 return false;
@@ -24,7 +23,7 @@ namespace Tusklet.Server.Handlers.Tasks
             {
                 task.CompletedAt = request.IsCompleted ? DateTime.UtcNow : null;
                 await db.SaveChangesAsync(ct);
-                await publisher.PublishAsync(request.OwnerId);
+                await publisher.PublishListsAsync([task.TaskListId], false, ct);
             }
             return true;
         }

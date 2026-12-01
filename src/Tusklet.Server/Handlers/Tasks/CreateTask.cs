@@ -33,10 +33,10 @@ namespace Tusklet.Server.Handlers.Tasks
         private async Task<TaskItem?> CreateAsync(CreateTask request, CancellationToken ct)
         {
             CreateTaskInput input = request.Input;
-            IQueryable<TaskList> lists = db.TaskLists.Where(list => list.OwnerId == request.OwnerId);
+            IQueryable<TaskList> lists = db.ListsFor(request.OwnerId);
             TaskList? list = input.ListId is Guid listId
                 ? await lists.SingleOrDefaultAsync(list => list.Id == listId, ct)
-                : await lists.OrderBy(list => list.Position).ThenBy(list => list.Id).FirstOrDefaultAsync(ct);
+                : await lists.Where(list => list.OwnerId == request.OwnerId).OrderBy(list => list.Position).ThenBy(list => list.Id).FirstOrDefaultAsync(ct);
             if (list is null)
             {
                 if (input.ListId.HasValue)
@@ -61,7 +61,7 @@ namespace Tusklet.Server.Handlers.Tasks
             };
             db.TaskItems.Add(task);
             await db.SaveChangesAsync(ct);
-            await publisher.PublishAsync(request.OwnerId, listsChanged: true);
+            await publisher.PublishListsAsync([task.TaskListId], true, ct);
             return task;
         }
     }

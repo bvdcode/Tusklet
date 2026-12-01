@@ -14,15 +14,15 @@ namespace Tusklet.Server.Handlers.Tasks
     {
         public async Task<bool> Handle(DeleteTaskStep request, CancellationToken ct)
         {
-            TaskStep? step = await db.TaskSteps.SingleOrDefaultAsync(item => item.Id == request.StepId
-                && item.TaskItemId == request.TaskId && item.TaskItem.TaskList.OwnerId == request.OwnerId, ct);
+            TaskStep? step = await db.StepsFor(request.OwnerId).Include(item => item.TaskItem).SingleOrDefaultAsync(item => item.Id == request.StepId
+                && item.TaskItemId == request.TaskId, ct);
             if (step is null)
             {
                 return false;
             }
             db.TaskSteps.Remove(step);
             await db.SaveChangesAsync(ct);
-            await publisher.PublishAsync(request.OwnerId);
+            await publisher.PublishListsAsync([step.TaskItem.TaskListId], false, ct);
             return true;
         }
     }

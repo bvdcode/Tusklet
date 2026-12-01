@@ -15,10 +15,11 @@ namespace Tusklet.Server.Handlers.Tasks
     {
         public async Task<TaskStepDto?> Handle(CreateTaskStep request, CancellationToken ct)
         {
-            var task = await db.TaskItems.Where(item => item.Id == request.TaskId && item.TaskList.OwnerId == request.OwnerId)
+            var task = await db.TasksFor(request.OwnerId).Where(item => item.Id == request.TaskId)
                 .Select(item => new
                 {
                     item.Id,
+                    item.TaskListId,
                     LastPosition = db.TaskSteps.Where(step => step.TaskItemId == item.Id).Max(step => (int?)step.Position),
                 }).SingleOrDefaultAsync(ct);
             if (task is null)
@@ -34,7 +35,7 @@ namespace Tusklet.Server.Handlers.Tasks
             };
             db.TaskSteps.Add(step);
             await db.SaveChangesAsync(ct);
-            await publisher.PublishAsync(request.OwnerId);
+            await publisher.PublishListsAsync([task.TaskListId], false, ct);
             return new TaskStepDto { Id = step.Id, Title = step.Title, IsCompleted = false };
         }
     }

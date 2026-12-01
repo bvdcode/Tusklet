@@ -13,7 +13,7 @@ namespace Tusklet.Server.Extensions
         {
             services.AddHttpContextAccessor();
             services.AddSignalR();
-            services.AddSingleton<TaskWorkspacePublisher>();
+            services.AddScoped<TaskWorkspacePublisher>();
         }
 
         public static void MapTaskRealtime(this WebApplication app)
