@@ -1,6 +1,11 @@
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { useRef, useState, type DragEvent } from "react";
-import { taskDragOrigin, taskDragType, taskListDragType } from "./taskDrag";
+import {
+  setTaskDragPreview,
+  taskDragOrigin,
+  taskDragType,
+  taskListDragType,
+} from "./taskDrag";
 import {
   reorderTaskList,
   taskItemsKey,
@@ -77,6 +82,7 @@ export default function useTaskListDrag(
         draggingList.current = list.id;
         event.dataTransfer.effectAllowed = "move";
         event.dataTransfer.setData(taskListDragType, list.id);
+        setTaskDragPreview(event);
       },
       onDragEnd: () => {
         draggingList.current = null;
