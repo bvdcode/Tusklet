@@ -55,7 +55,14 @@ namespace Tusklet.Server.Controllers
             {
                 return Unauthorized();
             }
-            return await mediator.Send(new UpdateTask(ownerId, taskId, input), ct) ? NoContent() : NotFound();
+            UpdateTaskResult result = await mediator.Send(new UpdateTask(ownerId, taskId, input), ct);
+            return result switch
+            {
+                UpdateTaskResult.Updated => NoContent(),
+                UpdateTaskResult.NotFound => NotFound(),
+                UpdateTaskResult.ListChanged => Conflict(),
+                _ => throw new ArgumentOutOfRangeException(nameof(result), result, null),
+            };
         }
 
         [HttpDelete("{taskId:guid}")]

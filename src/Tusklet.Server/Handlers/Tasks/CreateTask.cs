@@ -36,7 +36,8 @@ namespace Tusklet.Server.Handlers.Tasks
             IQueryable<TaskList> lists = db.ListsFor(request.OwnerId);
             TaskList? list = input.ListId is Guid listId
                 ? await lists.SingleOrDefaultAsync(list => list.Id == listId, ct)
-                : await lists.Where(list => list.OwnerId == request.OwnerId).OrderBy(list => list.Position).ThenBy(list => list.Id).FirstOrDefaultAsync(ct);
+                : await lists.Where(list => list.OwnerId == request.OwnerId).OrderBy(list => list.Id != request.OwnerId)
+                    .ThenBy(list => list.Position).ThenBy(list => list.Id).FirstOrDefaultAsync(ct);
             if (list is null)
             {
                 if (input.ListId.HasValue)

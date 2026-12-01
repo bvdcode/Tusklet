@@ -82,7 +82,10 @@ namespace Tusklet.Tests
             using HttpResponseMessage move = await SendAsync(member, memberSession, HttpMethod.Patch, taskUrl, new { listId = inbox });
             using HttpResponseMessage shareInbox = await SendAsync(member, memberSession, HttpMethod.Post, $"/api/tasks/lists/{inbox}/invitations");
             using HttpResponseMessage delegateInvite = await SendAsync(member, memberSession, HttpMethod.Post, $"{listUrl}/invitations");
-            Assert.That(new[] { move.StatusCode, shareInbox.StatusCode, delegateInvite.StatusCode }, Is.All.EqualTo(HttpStatusCode.NotFound));
+            using HttpResponseMessage memberReorder = await SendAsync(member, memberSession, HttpMethod.Put, $"{listUrl}/position",
+                new { targetId = inbox, before = true });
+            Assert.That(new[] { move.StatusCode, shareInbox.StatusCode, delegateInvite.StatusCode, memberReorder.StatusCode },
+                Is.All.EqualTo(HttpStatusCode.NotFound));
             using HttpResponseMessage remove = await SendAsync(owner, ownerSession, HttpMethod.Delete, $"{listUrl}/members/{memberId}");
             Assert.That(remove.StatusCode, Is.EqualTo(HttpStatusCode.NoContent));
             using HttpResponseMessage blocked = await SendAsync(member, memberSession, HttpMethod.Patch, taskUrl, new { note = "Changed" });

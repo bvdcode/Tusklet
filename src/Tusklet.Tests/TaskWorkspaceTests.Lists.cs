@@ -46,6 +46,26 @@ namespace Tusklet.Tests
             Assert.That(createdTask.StatusCode, Is.EqualTo(HttpStatusCode.Created));
             TaskItemSummaryDto[]? active = await browser.GetFromJsonAsync<TaskItemSummaryDto[]>($"/api/tasks?listId={created.Id}");
             TaskItemSummaryDto task = active!.Single();
+            using HttpResponseMessage reordered = await SendAsync(browser, HttpMethod.Put, $"{listPath}/position", token,
+                new { targetId = inboxId, before = true });
+            TaskListSummaryDto[]? orderedLists = await browser.GetFromJsonAsync<TaskListSummaryDto[]>("/api/tasks/lists");
+            TaskItemSummaryDto[]? orderedTasks = await browser.GetFromJsonAsync<TaskItemSummaryDto[]>("/api/tasks");
+            string taskPath = $"/api/tasks/{task.Id}";
+            using HttpResponseMessage move = await SendAsync(browser, HttpMethod.Patch, taskPath, token,
+                new { listId = inboxId, expectedListId = created.Id });
+            using HttpResponseMessage staleMove = await SendAsync(browser, HttpMethod.Patch, taskPath, token,
+                new { listId = created.Id, expectedListId = created.Id });
+            using HttpResponseMessage undo = await SendAsync(browser, HttpMethod.Patch, taskPath, token,
+                new { listId = created.Id, expectedListId = inboxId });
+            using (Assert.EnterMultipleScope())
+            {
+                Assert.That(reordered.StatusCode, Is.EqualTo(HttpStatusCode.NoContent));
+                Assert.That(orderedLists!.Select(item => item.Id), Is.EqualTo(new[] { created.Id, inboxId }));
+                Assert.That(orderedTasks!.Select(item => item.ListId), Is.EqualTo(new[] { created.Id, inboxId }));
+                Assert.That(move.StatusCode, Is.EqualTo(HttpStatusCode.NoContent));
+                Assert.That(staleMove.StatusCode, Is.EqualTo(HttpStatusCode.Conflict));
+                Assert.That(undo.StatusCode, Is.EqualTo(HttpStatusCode.NoContent));
+            }
             using HttpResponseMessage archived = await SendAsync(browser, HttpMethod.Patch, $"/api/tasks/{task.Id}", token, new { isArchived = true });
             using HttpResponseMessage noDestination = await SendAsync(browser, HttpMethod.Delete, listPath, token);
             TaskListSummaryDto[]? before = await browser.GetFromJsonAsync<TaskListSummaryDto[]>("/api/tasks/lists");
