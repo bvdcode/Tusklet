@@ -2,6 +2,8 @@ import { Button, Stack, TextField } from "@mui/material";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
 
+const maxListNameLength = 40;
+
 export default function TaskListNameForm({
   initialName,
   creating,
@@ -18,6 +20,10 @@ export default function TaskListNameForm({
   const { t } = useTranslation();
   const [name, setName] = useState(initialName);
   const trimmed = name.trim();
+  const canSave =
+    trimmed.length > 0 &&
+    trimmed.length <= maxListNameLength &&
+    trimmed !== initialName;
 
   return (
     <Stack
@@ -32,7 +38,7 @@ export default function TaskListNameForm({
       }}
       onSubmit={(event) => {
         event.preventDefault();
-        if (trimmed && trimmed !== initialName && !saving) {
+        if (canSave && !saving) {
           onSave(trimmed);
         }
       }}
@@ -45,7 +51,7 @@ export default function TaskListNameForm({
         label={t("taskLists.name")}
         value={name}
         onChange={(event) => setName(event.target.value)}
-        slotProps={{ htmlInput: { maxLength: 255 } }}
+        slotProps={{ htmlInput: { maxLength: maxListNameLength } }}
       />
       <Stack direction="row" spacing={0.5} sx={{ justifyContent: "flex-end" }}>
         <Button color="inherit" disabled={saving} onClick={onCancel}>
@@ -54,7 +60,7 @@ export default function TaskListNameForm({
         <Button
           type="submit"
           loading={saving}
-          disabled={!trimmed || trimmed === initialName}
+          disabled={!canSave}
         >
           {t(creating ? "common.create" : "common.save")}
         </Button>

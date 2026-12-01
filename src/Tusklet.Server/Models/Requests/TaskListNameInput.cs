@@ -5,5 +5,5 @@ using System.ComponentModel.DataAnnotations;
 
 namespace Tusklet.Server.Models.Requests
 {
-    public record TaskListNameInput([Required, StringLength(255), RegularExpression(@"[^\x00]+")] string Name);
+    public record TaskListNameInput([Required, StringLength(40), RegularExpression(@"[^\x00]+")] string Name);
 }

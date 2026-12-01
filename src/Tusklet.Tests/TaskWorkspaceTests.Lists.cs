@@ -24,6 +24,10 @@ namespace Tusklet.Tests
 
             using HttpResponseMessage inboxTask = await SendAsync(browser, HttpMethod.Post, "/api/tasks", token, new { title = "Inbox task" });
             Guid inboxId = (await inboxTask.Content.ReadFromJsonAsync<JsonElement>()).GetProperty("listId").GetGuid();
+            string longestName = new('a', 40);
+            string tooLong = longestName + "a";
+            using HttpResponseMessage rejected = await SendAsync(browser, HttpMethod.Post, "/api/tasks/lists", token, new { name = tooLong });
+            Assert.That(rejected.StatusCode, Is.EqualTo(HttpStatusCode.BadRequest));
             using HttpResponseMessage creation = await SendAsync(browser, HttpMethod.Post, "/api/tasks/lists", token, new { name = "  Projects  " });
             Assert.That(creation.StatusCode, Is.EqualTo(HttpStatusCode.Created));
             TaskListSummaryDto created = (await creation.Content.ReadFromJsonAsync<TaskListSummaryDto>())!;
@@ -31,6 +35,10 @@ namespace Tusklet.Tests
             Assert.That(created.TaskCount, Is.Zero);
             string listPath = $"/api/tasks/lists/{created.Id}";
 
+            using HttpResponseMessage longRename = await SendAsync(browser, HttpMethod.Put, listPath, token, new { name = longestName });
+            Assert.That(longRename.StatusCode, Is.EqualTo(HttpStatusCode.NoContent));
+            using HttpResponseMessage rejectedRename = await SendAsync(browser, HttpMethod.Put, listPath, token, new { name = tooLong });
+            Assert.That(rejectedRename.StatusCode, Is.EqualTo(HttpStatusCode.BadRequest));
             using HttpResponseMessage renamed = await SendAsync(browser, HttpMethod.Put, listPath, token, new { name = "  Work  " });
             using HttpResponseMessage protectedInbox = await SendAsync(browser, HttpMethod.Delete, $"/api/tasks/lists/{inboxId}", token);
             using HttpResponseMessage createdTask = await SendAsync(browser, HttpMethod.Post, "/api/tasks", token,
