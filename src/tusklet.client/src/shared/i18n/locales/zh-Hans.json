@@ -180,7 +180,6 @@
     "unavailable": "邀请已过期、已撤销或已被使用。"
   },
   "taskLists": {
-    "edit": "编辑…",
     "title": "任务列表",
     "add": "新建列表",
     "name": "列表名称",

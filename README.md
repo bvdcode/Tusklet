@@ -49,7 +49,7 @@ Demo mode disables administrator setup and refuses to start with a database cont
 
 ## Shared lists
 
-Open **Filters → Task list → Edit…**, choose **… → Share…** beside a list, and create and copy an invitation link. Each link admits one existing Tusklet account and expires after seven days. The recipient signs in, selects **Join list**, and opens the shared list. The personal Inbox stays private.
+Select **Task lists** in the toolbar, choose **… → Share…** beside a list, and create and copy an invitation link. Each link admits one existing Tusklet account and expires after seven days. The recipient signs in, selects **Join list**, and opens the shared list. The personal Inbox stays private.
 
 Members can edit tasks and checklist steps. The owner manages invitations and participants, renames or deletes the list, and moves tasks between their own lists. Members can leave from the list menu. Revoking invite links leaves current members in place. Removing a member ends their access.
 

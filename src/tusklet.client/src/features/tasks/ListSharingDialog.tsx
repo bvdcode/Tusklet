@@ -146,7 +146,7 @@ export default function ListSharingDialog({
               <Stack
                 direction="row"
                 spacing={0.5}
-                sx={{ alignItems: "center" }}
+                sx={{ alignItems: "center", pt: 1 }}
               >
                 <TextField
                   id="list-invitation-link"
@@ -176,14 +176,6 @@ export default function ListSharingDialog({
                 alignItems: { sm: "center" },
               }}
             >
-              <Button
-                variant="contained"
-                loading={create.isPending}
-                disabled={revoke.isPending}
-                onClick={() => create.mutate()}
-              >
-                {t("sharing.create")}
-              </Button>
               {sharing.data.pendingInvitations.length > 0 && (
                 <Button
                   color="error"
@@ -194,6 +186,15 @@ export default function ListSharingDialog({
                   {t("sharing.revoke")}
                 </Button>
               )}
+              <Button
+                variant="contained"
+                loading={create.isPending}
+                disabled={revoke.isPending}
+                onClick={() => create.mutate()}
+                sx={{ marginInlineStart: { sm: "auto" } }}
+              >
+                {t("sharing.create")}
+              </Button>
             </Stack>
           </Stack>
         )}

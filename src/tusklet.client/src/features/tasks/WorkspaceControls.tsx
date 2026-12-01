@@ -1,6 +1,7 @@
-import PeopleOutlineRounded from "@mui/icons-material/PeopleOutlineRounded";
 import AddRounded from "@mui/icons-material/AddRounded";
 import FilterAltOutlined from "@mui/icons-material/FilterAltOutlined";
+import FormatListBulletedRounded from "@mui/icons-material/FormatListBulletedRounded";
+import PeopleOutlineRounded from "@mui/icons-material/PeopleOutlineRounded";
 import SearchRounded from "@mui/icons-material/SearchRounded";
 import {
   FormControlLabel,
@@ -15,7 +16,7 @@ import {
 } from "@mui/material";
 import { useId, useState, type Ref } from "react";
 import { useTranslation } from "react-i18next";
-import { useNavigate } from "react-router-dom";
+import { Link } from "react-router-dom";
 import { fromTaskWorkspace, taskListsPath } from "./taskRoutes";
 import type { TaskList } from "./tasksApi";
 import {
@@ -47,7 +48,6 @@ const selectSlots = {
   select: { native: true },
   inputLabel: { shrink: true },
 } as const;
-const editListsValue = "edit-lists";
 
 export default function WorkspaceControls({
   lists,
@@ -67,7 +67,6 @@ export default function WorkspaceControls({
   onCreate,
 }: Props) {
   const { t } = useTranslation();
-  const navigate = useNavigate();
   const id = useId();
   const theme = useTheme();
   const compact = useMediaQuery(theme.breakpoints.down("sm"));
@@ -85,6 +84,17 @@ export default function WorkspaceControls({
         alignItems: "center",
       }}
     >
+      <IconButton
+        component={Link}
+        to={taskListsPath}
+        state={fromTaskWorkspace}
+        aria-label={t("taskLists.title")}
+        title={t("taskLists.title")}
+        color="primary"
+        size="small"
+      >
+        <FormatListBulletedRounded />
+      </IconButton>
       <IconButton
         ref={searchButtonRef}
         aria-label={t("tasks.search")}
@@ -153,24 +163,12 @@ export default function WorkspaceControls({
             }}
             onChange={(event) => {
               const value = event.target.value;
-              if (value === editListsValue) {
-                setAnchor(null);
-                void navigate(taskListsPath, { state: fromTaskWorkspace });
-                return;
-              }
               if (value !== activeId) {
                 setAnchor(null);
                 onListChange(value);
               }
             }}
           >
-            <MenuItem
-              value={editListsValue}
-              divider
-              sx={{ color: "primary.main" }}
-            >
-              {t("taskLists.edit")}
-            </MenuItem>
             <MenuItem value="">{t("tasks.allTasks")}</MenuItem>
             {lists.map((list) => (
               <MenuItem key={list.id} value={list.id}>

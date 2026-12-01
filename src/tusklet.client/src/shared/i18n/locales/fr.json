@@ -182,7 +182,6 @@
     "unavailable": "Cette invitation a expiré, a été révoquée ou a déjà été utilisée."
   },
   "taskLists": {
-    "edit": "Modifier…",
     "title": "Listes de tâches",
     "add": "Nouvelle liste",
     "name": "Nom de la liste",
