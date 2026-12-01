@@ -16,6 +16,7 @@ import TaskLoadError from "./TaskLoadError";
 import TaskFilterChip from "./TaskFilterChip";
 import TaskGroupNavigation from "./TaskGroupNavigation";
 import TaskHeaderCenter from "./TaskHeaderCenter";
+import TaskListSidebar from "./TaskListSidebar";
 import TaskSearchField from "./TaskSearchField";
 import TaskVirtualList from "./TaskVirtualList";
 import WorkspaceControls from "./WorkspaceControls";
@@ -48,11 +49,7 @@ export default function Workspace(account: AccountPage) {
   const { t } = useTranslation();
   const queryClient = useQueryClient();
   const { preferences, changePreference } = useUserPreferences();
-  const {
-    taskGrouping: grouping,
-    taskSorting: sorting,
-    timeZone,
-  } = preferences;
+  const { taskGrouping, taskSorting, timeZone } = preferences;
   const filters = useTaskFilters(timeZone);
   const titleId = useId();
   const titleRef = useRef<HTMLHeadingElement>(null);
@@ -80,12 +77,17 @@ export default function Workspace(account: AccountPage) {
   const owned = taskLists.filter((list) => !list.isMember);
   const defaultList = owned.find((list) => list.isInbox) ?? owned[0];
   const active = taskLists.find((list) => list.id === filters.listId);
+  const listFilter = {
+    lists: taskLists,
+    activeId: active?.id ?? "",
+    onListChange: filters.setListId,
+  };
   const taskRows = useTaskWorkspaceRows(
     ownerId,
     lists.data,
     active,
-    grouping,
-    sorting,
+    taskGrouping,
+    taskSorting,
     searchOpen ? search : "",
     lists.isPending,
     filters,
@@ -159,10 +161,8 @@ export default function Workspace(account: AccountPage) {
 
   async function saveTask(id: string, input: UpdateTaskInput) {
     await updateTask(id, input, taskRequest());
-    if (
-      input.isArchived !== undefined ||
-      (active && input.listId && input.listId !== active.id)
-    ) {
+    const moved = active && input.listId && input.listId !== active.id;
+    if (input.isArchived !== undefined || moved) {
       closeDetails(id);
     }
     await queryClient.invalidateQueries({ queryKey: itemsKey });
@@ -178,7 +178,7 @@ export default function Workspace(account: AccountPage) {
           group={
             headings.length > 0 && (
               <TaskGroupNavigation
-                key={`${grouping}:${filters.listId}`}
+                key={`${taskGrouping}:${filters.listId}`}
                 groups={headings}
                 scroller={scroller}
                 listRef={listRef}
@@ -199,18 +199,16 @@ export default function Workspace(account: AccountPage) {
       }
       actions={
         <WorkspaceControls
-          lists={taskLists}
-          activeId={active?.id ?? ""}
+          {...listFilter}
           archived={filters.archived}
           onArchiveChange={filters.setArchived}
-          grouping={grouping}
-          sorting={sorting}
+          grouping={taskGrouping}
+          sorting={taskSorting}
           canCreate={canCreate}
           searchOpen={searchOpen}
           searchId={searchId}
           searchButtonRef={searchButtonRef}
           onSearchToggle={searchOpen ? closeSearch : openSearch}
-          onListChange={filters.setListId}
           onGroupingChange={(value) =>
             changePreference({ key: "taskGrouping", value })
           }
@@ -232,6 +230,7 @@ export default function Workspace(account: AccountPage) {
         {t("tasks.title")}
       </Typography>
       <Box sx={taskWorkspaceLayout(detailsOpen)}>
+        <TaskListSidebar {...listFilter} />
         <Stack spacing={2} useFlexGap sx={taskListColumn}>
           <TaskFilterChip
             filter={filters.filter}
@@ -263,7 +262,7 @@ export default function Workspace(account: AccountPage) {
                   rowTransitionDuration={taskRows.rowTransitionDuration}
                   listRef={listRef}
                   scroller={scroller}
-                  showListName={!active && grouping !== "list"}
+                  showListName={!active && taskGrouping !== "list"}
                   changing={completion.isPending}
                   selectedTaskId={taskId}
                   onTaskSelect={toggleDetails}
