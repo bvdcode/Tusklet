@@ -54,7 +54,6 @@ export default function Workspace(account: AccountPage) {
     timeZone,
   } = preferences;
   const filters = useTaskFilters(timeZone);
-  const selectedId = filters.listId;
   const titleId = useId();
   const titleRef = useRef<HTMLHeadingElement>(null);
   const searchId = useId();
@@ -78,8 +77,9 @@ export default function Workspace(account: AccountPage) {
     retry: false,
   });
   const taskLists = lists.data ?? [];
-  const defaultList = taskLists.find((list) => list.isInbox) ?? taskLists[0];
-  const active = taskLists.find((list) => list.id === selectedId);
+  const owned = taskLists.filter((list) => !list.isMember);
+  const defaultList = owned.find((list) => list.isInbox) ?? owned[0];
+  const active = taskLists.find((list) => list.id === filters.listId);
   const taskRows = useTaskWorkspaceRows(
     ownerId,
     lists.data,
@@ -178,7 +178,7 @@ export default function Workspace(account: AccountPage) {
           group={
             headings.length > 0 && (
               <TaskGroupNavigation
-                key={`${grouping}:${selectedId}`}
+                key={`${grouping}:${filters.listId}`}
                 groups={headings}
                 scroller={scroller}
                 listRef={listRef}

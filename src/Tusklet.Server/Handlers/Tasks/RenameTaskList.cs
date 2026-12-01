@@ -25,7 +25,7 @@ namespace Tusklet.Server.Handlers.Tasks
             list.Name = request.Name.Trim();
             if (await db.SaveChangesAsync(ct) > 0)
             {
-                await publisher.PublishAsync(request.OwnerId, listsChanged: true);
+                await publisher.PublishListsAsync([list.Id], true, ct);
             }
             return true;
         }

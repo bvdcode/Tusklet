@@ -208,10 +208,11 @@ namespace Tusklet.Tests
             JsonElement signedOut = await SessionAsync(replacementBrowser);
             Assert.That(signedOut.GetProperty("user").ValueKind, Is.EqualTo(JsonValueKind.Null));
 
-            using HttpResponseMessage login = await StartOpenIdAsync(replacementBrowser, signedOut, "login");
+            const string destination = "/invite/example?source=tasks#join";
+            using HttpResponseMessage login = await StartOpenIdAsync(replacementBrowser, signedOut, "login", destination);
             using HttpResponseMessage loginResult = await replacementBrowser.GetAsync(
                 provider.Authorize(login.Headers.Location!, Callback, pictureUrl: updatedPicture));
-            Assert.That(loginResult.Headers.Location?.OriginalString, Is.EqualTo("/"));
+            Assert.That(loginResult.Headers.Location?.OriginalString, Is.EqualTo(destination));
             Assert.That(SessionCookie(loginResult).Expires, Is.GreaterThan(DateTimeOffset.UtcNow));
             JsonElement signedIn = await SessionAsync(replacementBrowser);
             Assert.That(signedIn.GetProperty("user").GetProperty("username").GetString(), Is.EqualTo("admin"));
@@ -396,12 +397,13 @@ namespace Tusklet.Tests
             return await browser.SendAsync(request);
         }
 
-        private static async Task<HttpResponseMessage> StartOpenIdAsync(HttpClient browser, JsonElement session, string action)
+        private static async Task<HttpResponseMessage> StartOpenIdAsync(HttpClient browser, JsonElement session, string action, string returnUrl = "/")
         {
             using FormUrlEncodedContent form = new(new Dictionary<string, string>
             {
                 ["__RequestVerificationToken"] = session.GetProperty("requestToken").GetString()!,
                 ["timeZone"] = "Asia/Tokyo",
+                ["returnUrl"] = returnUrl,
             });
             return await browser.PostAsync($"/api/auth/openid/{action}", form);
         }

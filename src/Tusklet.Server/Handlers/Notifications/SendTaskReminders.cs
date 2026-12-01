@@ -29,7 +29,7 @@ namespace Tusklet.Server.Handlers.Notifications
                     && item.ArchivedAt == null && item.ReminderAt > oldest && item.ReminderAt <= now)
                 .OrderBy(item => item.ReminderAt).ThenBy(item => item.Id)
                 .Take(BatchSize)
-                .Select(item => new { item.Id, item.Title, At = item.ReminderAt!.Value,
+                .Select(item => new { item.Id, item.TaskListId, item.Title, At = item.ReminderAt!.Value,
                     item.TaskList.OwnerId, item.TaskList.Owner.Preferences })
                 .ToListAsync(ct);
 
@@ -45,7 +45,7 @@ namespace Tusklet.Server.Handlers.Notifications
                 await delivery.SendAsync(reminder.OwnerId, now, reminder.At + Lifetime, reminder.Id.ToString("N"), payload, ct);
                 if (await DisableDeliveredAsync(reminder.Id, reminder.At, ct))
                 {
-                    await publisher.PublishAsync(reminder.OwnerId);
+                    await publisher.PublishListsAsync([reminder.TaskListId], false, ct);
                 }
             }
             return due.Count;

@@ -1,3 +1,4 @@
+import PeopleOutlineRounded from "@mui/icons-material/PeopleOutlineRounded";
 import AddRounded from "@mui/icons-material/AddRounded";
 import FilterAltOutlined from "@mui/icons-material/FilterAltOutlined";
 import SearchRounded from "@mui/icons-material/SearchRounded";
@@ -173,6 +174,13 @@ export default function WorkspaceControls({
             <MenuItem value="">{t("tasks.allTasks")}</MenuItem>
             {lists.map((list) => (
               <MenuItem key={list.id} value={list.id}>
+                {list.isShared && (
+                  <PeopleOutlineRounded
+                    fontSize="small"
+                    titleAccess={t("sharing.shared")}
+                    sx={{ verticalAlign: "middle", marginInlineEnd: 0.75 }}
+                  />
+                )}
                 {list.isInbox ? t("tasks.inbox") : list.name}
               </MenuItem>
             ))}

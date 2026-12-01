@@ -96,6 +96,7 @@ export default function CreateTaskDialog({
                   inputLabel: { shrink: true },
                 }}
               >
+                {!listId && <option value="">{t("tasks.inbox")}</option>}
                 {lists.map((list) => (
                   <option key={list.id} value={list.id}>
                     {list.isInbox ? t("tasks.inbox") : list.name}

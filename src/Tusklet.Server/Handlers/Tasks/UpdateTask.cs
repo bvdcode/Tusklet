@@ -15,8 +15,7 @@ namespace Tusklet.Server.Handlers.Tasks
     {
         public async Task<bool> Handle(UpdateTask request, CancellationToken ct)
         {
-            TaskItem? task = await db.TaskItems.SingleOrDefaultAsync(item => item.Id == request.TaskId
-                && item.TaskList.OwnerId == request.OwnerId, ct);
+            TaskItem? task = await db.TasksFor(request.OwnerId).SingleOrDefaultAsync(item => item.Id == request.TaskId, ct);
             if (task is null)
             {
                 return false;
@@ -26,7 +25,8 @@ namespace Tusklet.Server.Handlers.Tasks
             UpdateTaskInput input = request.Input;
             if (input.ListId is Guid listId && listId != task.TaskListId)
             {
-                if (!await db.TaskLists.AnyAsync(list => list.Id == listId && list.OwnerId == request.OwnerId, ct))
+                if (!await db.TaskLists.AnyAsync(list => list.Id == previousListId && list.OwnerId == request.OwnerId, ct)
+                    || !await db.TaskLists.AnyAsync(list => list.Id == listId && list.OwnerId == request.OwnerId, ct))
                 {
                     return false;
                 }
@@ -68,7 +68,7 @@ namespace Tusklet.Server.Handlers.Tasks
 
             if (await db.SaveChangesAsync(ct) > 0)
             {
-                await publisher.PublishAsync(request.OwnerId, listsChanged: previousListId != task.TaskListId);
+                await publisher.PublishListsAsync([previousListId, task.TaskListId], previousListId != task.TaskListId, ct);
             }
             return true;
         }

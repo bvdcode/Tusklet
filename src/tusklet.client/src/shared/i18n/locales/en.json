@@ -163,6 +163,22 @@
     "restoreAction": "Restore details",
     "viewTasks": "View tasks"
   },
+  "sharing": {
+    "share": "Share…",
+    "title": "List access",
+    "shared": "Shared list",
+    "leave": "Leave list",
+    "invitation": "Invitation link",
+    "create": "Create invite link",
+    "copy": "Copy link",
+    "copied": "Link copied",
+    "revoke": "Revoke invite links",
+    "remove": "Remove {{name}}",
+    "owner": "Owner: {{name}}",
+    "join": "Join list",
+    "open": "Open list",
+    "unavailable": "This invitation has expired, was revoked or has already been used."
+  },
   "taskLists": {
     "edit": "Edit…",
     "title": "Task lists",

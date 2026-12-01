@@ -1,6 +1,8 @@
+import TaskListActionsMenu from "./TaskListActionsMenu";
 import AddRounded from "@mui/icons-material/AddRounded";
 import ArrowBackRounded from "@mui/icons-material/ArrowBackRounded";
 import ArrowForwardRounded from "@mui/icons-material/ArrowForwardRounded";
+import PeopleOutlineRounded from "@mui/icons-material/PeopleOutlineRounded";
 import MoreHorizRounded from "@mui/icons-material/MoreHorizRounded";
 import {
   Button,
@@ -9,8 +11,6 @@ import {
   List,
   ListItem,
   ListItemText,
-  Menu,
-  MenuItem,
   Paper,
   Stack,
   Typography,
@@ -23,6 +23,8 @@ import { useLocation, useNavigate } from "react-router-dom";
 import { pageScrollSurface } from "../../shared/pageLayout";
 import PageProgress from "../../shared/PageProgress";
 import useRowTransitions from "../../shared/useRowTransitions";
+import ListSharingDialog from "./ListSharingDialog";
+import { removeMember } from "./listSharingApi";
 import DeleteTaskListDialog from "./DeleteTaskListDialog";
 import TaskListNameForm from "./TaskListNameForm";
 import TaskLoadError from "./TaskLoadError";
@@ -61,6 +63,7 @@ export default function TaskListsPage({
   const [editing, setEditing] = useState<{ list: TaskList | null } | null>(
     null,
   );
+  const [sharingId, setSharingId] = useState<string | null>(null);
   const [deletingId, setDeletingId] = useState<string | null>(null);
   const listsKey = [...taskListsKey, ownerId];
   const lists = useQuery({
@@ -68,6 +71,9 @@ export default function TaskListsPage({
     queryFn: ({ signal }) => readTaskLists(signal),
     retry: false,
   });
+  const sharing = lists.data?.find(
+    (list) => list.id === sharingId && !list.isMember,
+  );
   const deleting = lists.data?.find((list) => list.id === deletingId);
   const displayLists = useRowTransitions(lists.data, ownerId);
 
@@ -107,6 +113,17 @@ export default function TaskListsPage({
       ]);
     },
     onError: refreshLists,
+  });
+
+  const leave = useMutation({
+    meta: { errorTitle: "sharing.leave" },
+    mutationFn: (id: string) => removeMember(id, ownerId, request()),
+    onSuccess: async () => {
+      await Promise.all([
+        refreshLists(),
+        client.invalidateQueries({ queryKey: [...taskItemsKey, ownerId] }),
+      ]);
+    },
   });
 
   function goBack() {
@@ -179,7 +196,11 @@ export default function TaskListsPage({
                             menu?.list.id === list.id ? menuId : undefined
                           }
                           aria-expanded={menu?.list.id === list.id}
-                          disabled={save.isPending || remove.isPending}
+                          disabled={
+                            save.isPending ||
+                            remove.isPending ||
+                            leave.isPending
+                          }
                           onClick={(event) =>
                             setMenu({ anchor: event.currentTarget, list })
                           }
@@ -189,6 +210,13 @@ export default function TaskListsPage({
                       )
                     }
                   >
+                    {list.isShared && (
+                      <PeopleOutlineRounded
+                        fontSize="small"
+                        titleAccess={t("sharing.shared")}
+                        sx={{ marginInlineEnd: 1 }}
+                      />
+                    )}
                     <ListItemText
                       primary={
                         list.taskCount
@@ -217,39 +245,34 @@ export default function TaskListsPage({
           )}
         </Paper>
       )}
-      <Menu
-        anchorEl={menu?.anchor}
-        open={menu !== null}
-        onClose={() => setMenu(null)}
-        slotProps={{ list: { id: menuId } }}
-      >
-        <MenuItem
-          onClick={() => {
-            if (menu) {
-              setEditing({ list: menu.list });
-            }
-            setMenu(null);
-          }}
-        >
-          {t("taskLists.rename")}
-        </MenuItem>
-        <MenuItem
-          sx={{ color: "error.main" }}
-          onClick={() => {
-            if (menu) {
-              setDeletingId(menu.list.id);
-            }
-            setMenu(null);
-          }}
-        >
-          {t("tasks.deleteAction")}
-        </MenuItem>
-      </Menu>
+      {menu && (
+        <TaskListActionsMenu
+          id={menuId}
+          anchor={menu.anchor}
+          list={menu.list}
+          onClose={() => setMenu(null)}
+          onLeave={(list) => leave.mutate(list.id)}
+          onShare={(list) => setSharingId(list.id)}
+          onRename={(list) => setEditing({ list })}
+          onDelete={(list) => setDeletingId(list.id)}
+        />
+      )}
+      {sharing && (
+        <ListSharingDialog
+          key={sharing.id}
+          list={sharing}
+          userId={ownerId}
+          requestToken={requestToken}
+          onClose={() => setSharingId(null)}
+        />
+      )}
       {deleting && lists.data && (
         <DeleteTaskListDialog
           key={deleting.id}
           list={deleting}
-          destinations={lists.data.filter((list) => list.id !== deleting.id)}
+          destinations={lists.data.filter(
+            (list) => list.id !== deleting.id && !list.isMember,
+          )}
           saving={remove.isPending}
           onCancel={() => setDeletingId(null)}
           onDelete={(destination) =>

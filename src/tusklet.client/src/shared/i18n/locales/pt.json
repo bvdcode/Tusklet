@@ -165,6 +165,22 @@
     "toRestore_many": "Restaurar dados ausentes em {{count}} tarefas existentes.",
     "restored_many": "Dados ausentes restaurados em {{count}} tarefas."
   },
+  "sharing": {
+    "share": "Compartilhar…",
+    "title": "Acesso à lista",
+    "shared": "Lista compartilhada",
+    "leave": "Sair da lista",
+    "invitation": "Link de convite",
+    "create": "Criar link",
+    "copy": "Copiar link",
+    "copied": "Link copiado",
+    "revoke": "Revogar links",
+    "remove": "Remover {{name}}",
+    "owner": "Proprietário: {{name}}",
+    "join": "Entrar na lista",
+    "open": "Abrir lista",
+    "unavailable": "O convite expirou, foi revogado ou já foi usado."
+  },
   "taskLists": {
     "edit": "Editar…",
     "title": "Listas de tarefas",

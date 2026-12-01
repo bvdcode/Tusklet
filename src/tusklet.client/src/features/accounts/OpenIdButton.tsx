@@ -3,6 +3,8 @@ import { Box, Button } from "@mui/material";
 import { useEffect, type FormEvent } from "react";
 import { useTranslation } from "react-i18next";
 
+import { useLocation } from "react-router-dom";
+
 const buttonSizes = { login: "large", link: "medium" } as const;
 
 type Props = {
@@ -11,7 +13,6 @@ type Props = {
   redirecting: boolean;
   setRedirecting: (value: boolean) => void;
   disabled: boolean;
-  mcpRequest?: string | null;
 };
 
 export default function OpenIdButton({
@@ -20,8 +21,8 @@ export default function OpenIdButton({
   redirecting,
   setRedirecting,
   disabled,
-  mcpRequest,
 }: Props) {
+  const { pathname, search, hash } = useLocation();
   const { t } = useTranslation();
 
   useEffect(() => {
@@ -60,8 +61,12 @@ export default function OpenIdButton({
           value={Intl.DateTimeFormat().resolvedOptions().timeZone}
         />
       )}
-      {action === "login" && mcpRequest && (
-        <input type="hidden" name="mcpRequest" value={mcpRequest} />
+      {action === "login" && (
+        <input
+          type="hidden"
+          name="returnUrl"
+          value={pathname + search + hash}
+        />
       )}
       <Button
         type="submit"

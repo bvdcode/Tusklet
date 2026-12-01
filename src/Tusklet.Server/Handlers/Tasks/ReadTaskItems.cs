@@ -15,7 +15,7 @@ namespace Tusklet.Server.Handlers.Tasks
     {
         public Task<List<TaskItemSummaryDto>> Handle(ReadTaskItems request, CancellationToken ct)
         {
-            IQueryable<TaskItem> tasks = db.TaskItems.Where(task => task.TaskList.OwnerId == request.OwnerId);
+            IQueryable<TaskItem> tasks = db.TasksFor(request.OwnerId);
             if (request.Archived is bool archived)
             {
                 tasks = tasks.Where(task => (task.ArchivedAt != null) == archived);

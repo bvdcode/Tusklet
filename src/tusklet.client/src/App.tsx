@@ -8,7 +8,8 @@ import {
   Route,
   Routes,
   useMatch,
-  useSearchParams,
+  useLocation,
+  useNavigate,
 } from "react-router-dom";
 import { readSession, sessionKey } from "./features/accounts/accountsApi";
 import AccountPageLayout from "./features/accounts/AccountPageLayout";
@@ -20,8 +21,13 @@ import SignInForm from "./features/accounts/SignInForm";
 import useAccountPush from "./features/accounts/useAccountPush";
 import UserPreferencesProvider from "./features/accounts/UserPreferencesProvider";
 import { mcpConsentPath } from "./features/accounts/mcpApi";
+import ListInvitationPage from "./features/tasks/ListInvitationPage";
 import TaskListsPage from "./features/tasks/TaskListsPage";
-import { taskListsPath, tasksPath } from "./features/tasks/taskRoutes";
+import {
+  invitationRoute,
+  taskListsPath,
+  tasksPath,
+} from "./features/tasks/taskRoutes";
 import TaskRealtimeProvider from "./features/tasks/TaskRealtimeProvider";
 import Workspace from "./features/tasks/Workspace";
 import { apiErrorMessage } from "./shared/apiErrorMessage";
@@ -31,12 +37,10 @@ import usePwaInstall from "./shared/usePwaInstall";
 
 export default function App() {
   const { t } = useTranslation();
-  const [searchParams, setSearchParams] = useSearchParams();
-  const mcpRequest = useMatch(mcpConsentPath)
-    ? searchParams.get("request")
-    : null;
+  const { pathname, search, hash } = useLocation();
+  const navigate = useNavigate();
   const [openIdOutcome, setOpenIdOutcome] = useState(() =>
-    searchParams.get("openid"),
+    new URLSearchParams(search).get("openid"),
   );
   const session = useQuery({
     queryKey: sessionKey,
@@ -46,17 +50,21 @@ export default function App() {
     refetchOnReconnect: true,
   });
   const pwaInstall = usePwaInstall();
+  const onInvitation = useMatch(invitationRoute) !== null;
   const onTaskList = useMatch(tasksPath) !== null;
   const showInstall = onTaskList && pwaInstall.method !== null;
   const pushPermission = useAccountPush(session.data?.user?.id, showInstall);
 
   useEffect(() => {
-    if (searchParams.has("openid")) {
-      const next = new URLSearchParams(searchParams);
+    const next = new URLSearchParams(search);
+    if (next.has("openid")) {
       next.delete("openid");
-      setSearchParams(next, { replace: true });
+      void navigate(
+        { pathname, search: next.toString(), hash },
+        { replace: true },
+      );
     }
-  }, [searchParams, setSearchParams]);
+  }, [pathname, search, hash, navigate]);
 
   const notice =
     openIdOutcome === "failed" ? (
@@ -118,6 +126,15 @@ export default function App() {
               }
             >
               <Route
+                path={invitationRoute}
+                element={
+                  <ListInvitationPage
+                    userId={user.id}
+                    requestToken={requestToken}
+                  />
+                }
+              />
+              <Route
                 path={taskListsPath}
                 element={
                   <TaskListsPage
@@ -164,7 +181,7 @@ export default function App() {
       <SignInForm
         key={String(session.data.setupRequired)}
         session={session.data}
-        mcpRequest={mcpRequest}
+        existingAccountOnly={onInvitation}
       />
     </AccountLayout>
   );

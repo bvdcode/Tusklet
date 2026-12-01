@@ -18,28 +18,27 @@ namespace Tusklet.Server.Handlers.Tasks
         public async Task<bool?> Handle(SetTaskStepCompletion request, CancellationToken ct)
         {
             NpgsqlRetryingExecutionStrategy strategy = new(db);
-            (bool Changed, bool TaskCompleted)? result = await strategy.ExecuteAsync(token => ApplyAsync(request, token), ct);
+            (bool Changed, bool TaskCompleted, Guid ListId)? result = await strategy.ExecuteAsync(token => ApplyAsync(request, token), ct);
             if (result is { Changed: true })
             {
-                await publisher.PublishAsync(request.OwnerId);
+                await publisher.PublishListsAsync([result.Value.ListId], false, ct);
             }
             return result?.TaskCompleted;
         }
 
-        private async Task<(bool Changed, bool TaskCompleted)?> ApplyAsync(SetTaskStepCompletion request, CancellationToken ct)
+        private async Task<(bool Changed, bool TaskCompleted, Guid ListId)?> ApplyAsync(SetTaskStepCompletion request, CancellationToken ct)
         {
             db.ChangeTracker.Clear();
             await using IDbContextTransaction transaction = await db.Database.BeginTransactionAsync(IsolationLevel.Serializable, ct);
-            TaskStep? step = await db.TaskSteps.Include(item => item.TaskItem)
-                .SingleOrDefaultAsync(item => item.Id == request.StepId && item.TaskItemId == request.TaskId
-                    && item.TaskItem.TaskList.OwnerId == request.OwnerId, ct);
+            TaskStep? step = await db.StepsFor(request.OwnerId).Include(item => item.TaskItem)
+                .SingleOrDefaultAsync(item => item.Id == request.StepId && item.TaskItemId == request.TaskId, ct);
             if (step is null)
             {
                 return null;
             }
             if (step.CompletedAt.HasValue == request.IsCompleted)
             {
-                return (false, false);
+                return (false, false, step.TaskItem.TaskListId);
             }
 
             step.CompletedAt = request.IsCompleted ? DateTime.UtcNow : null;
@@ -53,7 +52,7 @@ namespace Tusklet.Server.Handlers.Tasks
 
             await db.SaveChangesAsync(ct);
             await transaction.CommitAsync(ct);
-            return (true, taskCompleted);
+            return (true, taskCompleted, step.TaskItem.TaskListId);
         }
     }
 }

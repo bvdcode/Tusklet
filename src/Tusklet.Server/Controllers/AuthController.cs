@@ -7,13 +7,11 @@ using Microsoft.AspNetCore.Authentication;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.RateLimiting;
-using Microsoft.AspNetCore.WebUtilities;
 using System.Security.Claims;
 using Tusklet.Server.Auth;
 using Tusklet.Server.Extensions;
 using Tusklet.Server.Handlers.Auth;
 using Tusklet.Server.Handlers.Auth.OpenId;
-using Tusklet.Server.Mcp;
 using Tusklet.Server.Models;
 using Tusklet.Server.Models.Requests;
 
@@ -110,12 +108,9 @@ namespace Tusklet.Server.Controllers
 
         [HttpPost("openid/login")]
         [EnableRateLimiting(AccountsRegistration.AnonymousAuthRateLimit)]
-        public Task<IActionResult> LoginWithOpenIdAsync([FromForm] string? timeZone, [FromForm] string? mcpRequest,
-            [FromServices] McpProtocol protocol)
+        public Task<IActionResult> LoginWithOpenIdAsync([FromForm] string? timeZone, [FromForm] string? returnUrl)
         {
-            string? returnUri = protocol.ReadConsent(mcpRequest, McpProtocol.Resource(Request)) is not null
-                ? QueryHelpers.AddQueryString(McpRoutes.ConsentPage, "request", mcpRequest!) : null;
-            return StartOpenIdAsync(null, timeZone, returnUri);
+            return StartOpenIdAsync(null, timeZone, Url.IsLocalUrl(returnUrl) && returnUrl!.StartsWith('/') ? returnUrl : null);
         }
 
         [HttpPost("openid/link")]

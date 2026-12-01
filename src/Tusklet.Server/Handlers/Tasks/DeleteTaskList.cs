@@ -6,12 +6,14 @@ using EasyExtensions.Mediator.Contracts;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Storage;
 using Tusklet.Server.Realtime;
+using Tusklet.Server.Handlers.Tasks.Sharing;
 
 namespace Tusklet.Server.Handlers.Tasks
 {
     internal record DeleteTaskList(Guid OwnerId, Guid ListId, Guid? DestinationId) : IRequest<DeleteTaskListResult>;
 
-    internal class DeleteTaskListHandler(TuskletDbContext db, TaskWorkspacePublisher publisher)
+    internal class DeleteTaskListHandler(TuskletDbContext db, TaskWorkspacePublisher publisher,
+        ILogger<DeleteTaskListHandler> logger)
         : IRequestHandler<DeleteTaskList, DeleteTaskListResult>
     {
         public async Task<DeleteTaskListResult> Handle(DeleteTaskList request, CancellationToken ct)
@@ -47,10 +49,14 @@ namespace Tusklet.Server.Handlers.Tasks
                 return DeleteTaskListResult.DestinationRequired;
             }
 
+            Guid[] affected = request.DestinationId is Guid target ? [list.Id, target] : [list.Id];
+            Guid[] users = await publisher.AudienceAsync(affected, ct);
+            db.TaskListInvitations.RemoveRange(await db.TaskListInvitations.Where(invite => invite.TaskListId == list.Id).ToListAsync(ct));
+            db.TaskListMembers.RemoveRange(await db.TaskListMembers.Where(member => member.TaskListId == list.Id).ToListAsync(ct));
             db.TaskLists.Remove(list);
-            await db.SaveChangesAsync(ct);
+            await db.SaveListAccessChangesAsync(logger, ct);
             await transaction.CommitAsync(ct);
-            await publisher.PublishAsync(request.OwnerId, listsChanged: true);
+            await publisher.PublishAsync(users, listsChanged: true);
             return DeleteTaskListResult.Deleted;
         }
     }

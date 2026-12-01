@@ -1,4 +1,5 @@
 export const tasksPath = "/tasks";
+export const invitationRoute = "/invite/:token";
 export const taskListsPath = "/lists";
 export const fromTaskWorkspace = "task-workspace";
 

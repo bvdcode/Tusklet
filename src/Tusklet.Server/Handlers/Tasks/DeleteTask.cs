@@ -14,8 +14,8 @@ namespace Tusklet.Server.Handlers.Tasks
     {
         public async Task<bool> Handle(DeleteTask request, CancellationToken ct)
         {
-            TaskItem? task = await db.TaskItems.Include(item => item.Links)
-                .SingleOrDefaultAsync(item => item.Id == request.TaskId && item.TaskList.OwnerId == request.OwnerId, ct);
+            TaskItem? task = await db.TasksFor(request.OwnerId).Include(item => item.Links)
+                .SingleOrDefaultAsync(item => item.Id == request.TaskId, ct);
             if (task is null)
             {
                 return false;
@@ -29,7 +29,7 @@ namespace Tusklet.Server.Handlers.Tasks
             db.TaskLinks.RemoveRange(task.Links);
             db.TaskItems.Remove(task);
             await db.SaveChangesAsync(ct);
-            await publisher.PublishAsync(request.OwnerId, listsChanged: true);
+            await publisher.PublishListsAsync([task.TaskListId], true, ct);
             return true;
         }
     }

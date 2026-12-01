@@ -163,6 +163,22 @@
     "restoreAction": "Pulihkan detail",
     "viewTasks": "Lihat tugas"
   },
+  "sharing": {
+    "share": "Bagikan…",
+    "title": "Akses daftar",
+    "shared": "Daftar bersama",
+    "leave": "Keluar dari daftar",
+    "invitation": "Tautan undangan",
+    "create": "Buat tautan",
+    "copy": "Salin tautan",
+    "copied": "Tautan disalin",
+    "revoke": "Cabut tautan",
+    "remove": "Hapus {{name}}",
+    "owner": "Pemilik: {{name}}",
+    "join": "Gabung ke daftar",
+    "open": "Buka daftar",
+    "unavailable": "Undangan sudah kedaluwarsa, dicabut, atau telah digunakan."
+  },
   "taskLists": {
     "edit": "Edit…",
     "title": "Daftar tugas",

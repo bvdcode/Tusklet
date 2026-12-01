@@ -16,6 +16,8 @@ namespace Tusklet.Server.Database
         public DbSet<OpenIdProvider> OpenIdProviders => Set<OpenIdProvider>();
         public DbSet<ExternalIdentity> ExternalIdentities => Set<ExternalIdentity>();
         public DbSet<TaskList> TaskLists => Set<TaskList>();
+        public DbSet<TaskListMember> TaskListMembers => Set<TaskListMember>();
+        public DbSet<TaskListInvitation> TaskListInvitations => Set<TaskListInvitation>();
         public DbSet<TaskItem> TaskItems => Set<TaskItem>();
         public DbSet<TaskStep> TaskSteps => Set<TaskStep>();
         public DbSet<TaskAttachment> TaskAttachments => Set<TaskAttachment>();
