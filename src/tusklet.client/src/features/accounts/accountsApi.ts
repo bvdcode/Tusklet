@@ -32,9 +32,10 @@ export type OpenIdSettingsInput = Omit<OpenIdSettings, "hasClientSecret"> & {
 export type AccountSession = {
   id: string;
   signedInAt: string;
-  method: 0 | 1;
+  method: 0 | 1 | 2;
   ipAddress: string | null;
   userAgent: string | null;
+  mcpClientName?: string | null;
   isCurrent: boolean;
 };
 
@@ -44,6 +45,10 @@ type AccountActivity = {
 };
 
 export const sessionKey = ["session"];
+export const accountActivityKey = (userId: string) => [
+  "accountActivity",
+  userId,
+];
 
 export async function readSession(
   signal?: AbortSignal,

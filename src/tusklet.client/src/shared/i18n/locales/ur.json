@@ -65,6 +65,31 @@
     "logoutError": "سائن آؤٹ نہیں ہو سکا۔",
     "unlinkError": "OpenID اکاؤنٹ کا ربط نہیں ہٹ سکا۔"
   },
+  "mcp": {
+    "title": "MCP",
+    "enable": "MCP فعال کریں",
+    "endpoint": "MCP سرور کا URL",
+    "copy": "URL کاپی کریں",
+    "copied": "MCP URL کاپی ہو گیا۔",
+    "copyError": "MCP URL کاپی نہیں ہو سکا۔",
+    "saveError": "MCP کی ترتیبات محفوظ نہیں ہو سکیں۔",
+    "consentError": "کنکشن کی درخواست نہیں کھل سکی۔",
+    "connect": "{{name}} کو Tusklet سے منسلک کریں؟",
+    "access": "یہ کلائنٹ آپ کی فہرستیں پڑھ سکتا ہے اور آپ کے کام پڑھ یا تبدیل کر سکتا ہے۔",
+    "disabled": "اس کلائنٹ کو جوڑنے کے لیے اپنے پروفائل میں MCP فعال کریں۔",
+    "allow": "اجازت دیں",
+    "deny": "انکار کریں",
+    "disconnect": "کنکشن ختم کریں",
+    "disconnectError": "MCP کلائنٹ کا کنکشن ختم نہیں ہو سکا۔"
+  },
+  "proxy": {
+    "title": "قابل اعتماد پراکسی",
+    "network": "IP پتہ یا CIDR",
+    "observed": "کنکشن کا پتہ",
+    "useObserved": "یہ پتہ استعمال کریں",
+    "invalid": "درست IP پتہ یا CIDR نیٹ ورک درج کریں۔",
+    "mismatch": "IP پتہ یا نیٹ ورک منسلک پراکسی سے مطابقت نہیں رکھتا۔"
+  },
   "provider": {
     "issuer": "جاری کنندہ کا URL",
     "clientId": "کلائنٹ آئی ڈی",

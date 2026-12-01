@@ -65,6 +65,31 @@
     "logoutError": "Tidak dapat keluar.",
     "unlinkError": "Tautan akun OpenID tidak dapat diputus."
   },
+  "mcp": {
+    "title": "MCP",
+    "enable": "Aktifkan MCP",
+    "endpoint": "URL server MCP",
+    "copy": "Salin URL",
+    "copied": "URL MCP disalin.",
+    "copyError": "URL MCP tidak dapat disalin.",
+    "saveError": "Pengaturan MCP tidak dapat disimpan.",
+    "consentError": "Permintaan koneksi tidak dapat dibuka.",
+    "connect": "Hubungkan {{name}} ke Tusklet?",
+    "access": "Klien ini dapat membaca daftar serta membaca atau mengedit tugas Anda.",
+    "disabled": "Aktifkan MCP di profil untuk menghubungkan klien ini.",
+    "allow": "Izinkan",
+    "deny": "Tolak",
+    "disconnect": "Putuskan",
+    "disconnectError": "Klien MCP tidak dapat diputuskan."
+  },
+  "proxy": {
+    "title": "Proksi tepercaya",
+    "network": "Alamat IP atau CIDR",
+    "observed": "Alamat koneksi",
+    "useObserved": "Gunakan alamat ini",
+    "invalid": "Masukkan alamat IP atau jaringan CIDR yang valid.",
+    "mismatch": "Alamat IP atau jaringan tidak cocok dengan proksi yang terhubung."
+  },
   "provider": {
     "issuer": "URL penerbit",
     "clientId": "ID klien",

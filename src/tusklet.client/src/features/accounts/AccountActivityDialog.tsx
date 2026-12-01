@@ -13,14 +13,22 @@ import {
   Stack,
   Typography,
 } from "@mui/material";
-import { useQuery } from "@tanstack/react-query";
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useId } from "react";
 import { useTranslation } from "react-i18next";
 import { apiErrorMessage } from "../../shared/apiErrorMessage";
-import { readAccountActivity } from "./accountsApi";
+import {
+  accountActivityKey,
+  changeAccount,
+  readAccountActivity,
+} from "./accountsApi";
 import { useUserPreferences } from "./userPreferences";
 
-const methodNames = { 0: "security.password", 1: "auth.openId" } as const;
+const methodNames = {
+  0: "security.password",
+  1: "auth.openId",
+  2: "mcp.title",
+} as const;
 const browsers = [
   [/\b(?:Edg|EdgA|EdgiOS)\//, "Microsoft Edge"],
   [/\b(?:OPR|OPiOS)\//, "Opera"],
@@ -39,19 +47,29 @@ function browserName(userAgent: string) {
 export default function AccountActivityDialog({
   mode,
   userId,
+  requestToken,
   onClose,
 }: {
   mode: "active" | "history";
   userId: string;
+  requestToken: string;
   onClose: () => void;
 }) {
   const { t, i18n } = useTranslation();
   const { preferences } = useUserPreferences();
   const id = useId();
+  const client = useQueryClient();
+  const queryKey = accountActivityKey(userId);
   const activity = useQuery({
-    queryKey: ["accountActivity", userId],
+    queryKey,
     queryFn: ({ signal }) => readAccountActivity(signal),
     retry: false,
+  });
+  const disconnect = useMutation({
+    meta: { errorTitle: "mcp.disconnectError" },
+    mutationFn: (id: string) =>
+      changeAccount(`/api/auth/mcp/sessions/${id}`, requestToken, "DELETE"),
+    onSuccess: () => client.invalidateQueries({ queryKey }),
   });
   const sessions = activity.data?.[mode];
   const date = new Intl.DateTimeFormat(i18n.resolvedLanguage, {
@@ -91,6 +109,7 @@ export default function AccountActivityDialog({
                     >
                       <span>
                         {t(methodNames[session.method])}
+                        {session.mcpClientName && ` · ${session.mcpClientName}`}
                         {session.isCurrent &&
                           ` · ${t("security.currentSession")}`}
                       </span>
@@ -128,6 +147,19 @@ export default function AccountActivityDialog({
                     secondary: { component: "div" },
                   }}
                 />
+                {mode === "active" && session.method === 2 && (
+                  <Button
+                    size="small"
+                    loading={
+                      disconnect.isPending &&
+                      disconnect.variables === session.id
+                    }
+                    disabled={disconnect.isPending}
+                    onClick={() => disconnect.mutate(session.id)}
+                  >
+                    {t("mcp.disconnect")}
+                  </Button>
+                )}
               </ListItem>
             ))}
           </List>

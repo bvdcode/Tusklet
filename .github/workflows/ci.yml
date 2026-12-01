@@ -76,9 +76,12 @@ jobs:
           test "$(curl -fsS --retry 20 --retry-all-errors --retry-delay 1 --max-time 2 "$base_url/health")" = Healthy
           page="$(curl -fsS "$base_url/")"
           grep -Fq '<title>Tusklet</title>' <<< "$page"
-          for path in profile admin tasks tasks/00000000-0000-0000-0000-000000000001; do
+          for path in profile admin tasks tasks/00000000-0000-0000-0000-000000000001 mcp/authorize; do
             test "$(curl -fsS "$base_url/$path")" = "$page"
           done
+          curl -fsS "$base_url/.well-known/oauth-protected-resource/api/mcp" | jq -e --arg resource "$base_url/api/mcp" '.resource == $resource'
+          test "$(curl -sS -o /dev/null -w '%{http_code}' -H 'Content-Type: application/json' \
+            -H 'Accept: application/json, text/event-stream' --data '{"jsonrpc":"2.0","id":1,"method":"tools/list"}' "$base_url/api/mcp")" = 401
           asset="$(sed -n 's/.*src="\([^"]*\.js\)".*/\1/p' <<< "$page")"
           test -n "$asset"
           curl -fsS "$base_url$asset" | grep -F '0.0.0-smoke' > /dev/null

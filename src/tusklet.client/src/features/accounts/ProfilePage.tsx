@@ -3,6 +3,7 @@ import { useId } from "react";
 import { useTranslation } from "react-i18next";
 import { settingsPageSurface } from "../../shared/pageLayout";
 import LanguageSettings from "./LanguageSettings";
+import McpSettings from "./McpSettings";
 import ReminderSettings from "./ReminderSettings";
 import SecuritySettings from "./SecuritySettings";
 import TaskImportSettings from "./TaskImportSettings";
@@ -22,6 +23,7 @@ export default function ProfilePage({ session, user, pushPermission }: Props) {
   const appearanceId = useId();
   const remindersId = useId();
   const securityId = useId();
+  const mcpId = useId();
   const importId = useId();
   return (
     <Paper variant="outlined" sx={settingsPageSurface}>
@@ -78,6 +80,13 @@ export default function ProfilePage({ session, user, pushPermission }: Props) {
             {t("profile.security")}
           </Typography>
           <SecuritySettings session={session} user={user} />
+        </Stack>
+        <Divider />
+        <Stack component="section" aria-labelledby={mcpId} spacing={1.5}>
+          <Typography component="h2" variant="h6" id={mcpId}>
+            {t("mcp.title")}
+          </Typography>
+          <McpSettings userId={user.id} requestToken={session.requestToken} />
         </Stack>
         <Divider />
         <Stack component="section" aria-labelledby={importId} spacing={1.5}>
