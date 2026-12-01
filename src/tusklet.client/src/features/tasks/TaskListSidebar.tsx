@@ -15,7 +15,7 @@ import { pageScrollSurface } from "../../shared/pageLayout";
 import useRowTransitions from "../../shared/useRowTransitions";
 import type { AccountPage } from "../accounts/AccountPageLayout";
 import TaskListManagement from "./TaskListManagement";
-import { taskListActionRow } from "./taskListActionStyles";
+import { taskSidebarActionRow } from "./taskListActionStyles";
 import type { TaskList } from "./tasksApi";
 import {
   taskSidebarGap,
@@ -95,7 +95,7 @@ export default function TaskListSidebar({
                     component="div"
                     disablePadding
                     data-list-action-id={list.isInbox ? undefined : list.id}
-                    sx={taskListActionRow}
+                    sx={list.isInbox ? undefined : taskSidebarActionRow}
                     secondaryAction={actionsFor(list)}
                   >
                     <ListItemButton
