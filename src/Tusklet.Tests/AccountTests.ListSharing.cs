@@ -51,7 +51,7 @@ namespace Tusklet.Tests
             Assert.That(lists!.Single().IsMember, Is.True);
             Assert.That(lists!.Single().Icon, Is.Null);
 
-            using HttpResponseMessage setIcon = await SendAsync(owner, ownerSession, HttpMethod.Put, $"{listUrl}/icon", new { icon = "Shopping" });
+            using HttpResponseMessage setIcon = await SendAsync(owner, ownerSession, HttpMethod.Put, $"{listUrl}/icon", new { icon = "Dog" });
             using HttpResponseMessage badIcon = await SendAsync(owner, ownerSession, HttpMethod.Put, $"{listUrl}/icon", new { icon = 100 });
             using HttpResponseMessage missingIcon = await SendAsync(owner, ownerSession, HttpMethod.Put, $"{listUrl}/icon", new { });
             using HttpResponseMessage memberIcon = await SendAsync(member, memberSession, HttpMethod.Put, $"{listUrl}/icon", new { icon = "Code" });
@@ -62,7 +62,7 @@ namespace Tusklet.Tests
                 Assert.That(badIcon.StatusCode, Is.EqualTo(HttpStatusCode.BadRequest));
                 Assert.That(missingIcon.StatusCode, Is.EqualTo(HttpStatusCode.BadRequest));
                 Assert.That(memberIcon.StatusCode, Is.EqualTo(HttpStatusCode.NotFound));
-                Assert.That(decorated!.Single().Icon, Is.EqualTo(TaskListIcon.Shopping));
+                Assert.That(decorated!.Single().Icon, Is.EqualTo(TaskListIcon.Dog));
             }
             using HttpResponseMessage clearIcon = await SendAsync(owner, ownerSession, HttpMethod.Put, $"{listUrl}/icon", new { icon = (string?)null });
             Assert.That(clearIcon.StatusCode, Is.EqualTo(HttpStatusCode.NoContent));

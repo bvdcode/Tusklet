@@ -11,7 +11,6 @@ import { removeMember } from "./listSharingApi";
 import ListSharingDialog from "./ListSharingDialog";
 import TaskListActionsMenu from "./TaskListActionsMenu";
 import { setTaskListAppearance } from "./taskListAppearanceApi";
-import TaskListColorDialog from "./TaskListColorDialog";
 import TaskListIconDialog from "./TaskListIconDialog";
 import type { TaskListIcon } from "./taskListIcons";
 import TaskListNameForm from "./TaskListNameForm";
@@ -70,7 +69,6 @@ export default function TaskListManagement({
     null,
   );
   const [iconListId, setIconListId] = useState<string | null>(null);
-  const [colorListId, setColorListId] = useState<string | null>(null);
   const [sharingId, setSharingId] = useState<string | null>(null);
   const [deletingId, setDeletingId] = useState<string | null>(null);
   const listsKey = [...taskListsKey, ownerId];
@@ -78,7 +76,6 @@ export default function TaskListManagement({
     (list) => list.id === sharingId && !list.isMember,
   );
   const iconList = lists?.find((list) => list.id === iconListId);
-  const colorList = lists?.find((list) => list.id === colorListId);
   const deleting = lists?.find((list) => list.id === deletingId);
   const menuList =
     menu?.list ?? lists?.find((list) => list.id === contextMenu.target?.id);
@@ -130,7 +127,6 @@ export default function TaskListManagement({
     mutationFn: ({ id, icon }: { id: string; icon: TaskListIcon | null }) =>
       setTaskListAppearance(id, { field: "icon", value: icon }, request()),
     onSuccess: async () => {
-      setIconListId(null);
       await refreshLists();
     },
   });
@@ -150,9 +146,11 @@ export default function TaskListManagement({
         customColor !== undefined &&
         customColor !== preferences.lastTaskListColor
       ) {
-        changePreference({ key: "lastTaskListColor", value: customColor });
+        await changePreference({
+          key: "lastTaskListColor",
+          value: customColor,
+        });
       }
-      setColorListId(null);
       await refreshLists();
     },
   });
@@ -236,6 +234,7 @@ export default function TaskListManagement({
       )}
       {menuList && (
         <TaskListActionsMenu
+          key={menuList.id}
           id={menuId}
           anchor={menu?.anchor}
           position={menu ? undefined : contextMenu.target?.position}
@@ -248,7 +247,6 @@ export default function TaskListManagement({
           onShare={(list) => setSharingId(list.id)}
           onRename={(list) => setEditing({ list })}
           onIcon={(list) => setIconListId(list.id)}
-          onColor={(list) => setColorListId(list.id)}
           onDelete={(list) => setDeletingId(list.id)}
         />
       )}
@@ -256,27 +254,21 @@ export default function TaskListManagement({
         <TaskListIconDialog
           key={iconList.id}
           selected={iconList.icon}
-          saving={changeIcon.isPending}
-          onSelect={(icon) => {
-            if (icon === iconList.icon) {
-              setIconListId(null);
-              return;
-            }
-            changeIcon.mutate({ id: iconList.id, icon });
-          }}
-          onClose={() => setIconListId(null)}
-        />
-      )}
-      {colorList && (
-        <TaskListColorDialog
-          key={colorList.id}
-          selected={colorList.color}
+          color={iconList.color}
           lastCustomColor={preferences.lastTaskListColor}
-          saving={changeColor.isPending}
-          onSelect={(color, customColor) =>
-            changeColor.mutate({ id: colorList.id, color, customColor })
+          saving={changeIcon.isPending || changeColor.isPending}
+          onSelect={(icon) => {
+            if (icon !== iconList.icon) {
+              changeIcon.mutate({ id: iconList.id, icon });
+            }
+          }}
+          onColor={(color, customColor, onSaved) =>
+            changeColor.mutate(
+              { id: iconList.id, color, customColor },
+              { onSuccess: onSaved },
+            )
           }
-          onClose={() => setColorListId(null)}
+          onClose={() => setIconListId(null)}
         />
       )}
       {sharing && (
