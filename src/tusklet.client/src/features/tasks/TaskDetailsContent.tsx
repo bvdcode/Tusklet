@@ -59,6 +59,7 @@ export default function TaskDetailsContent({
   const dueDatePickerId = useId();
   const [dueDateAnchor, setDueDateAnchor] = useState<HTMLElement | null>(null);
   const [listAnchor, setListAnchor] = useState<HTMLElement | null>(null);
+  const member = lists.some((list) => list.id === task.listId && list.isMember);
   const move = useMutation({
     meta: { errorTitle: "tasks.updateError" },
     mutationFn: (listId: string) => onUpdate(task.id, { listId }),
@@ -127,34 +128,43 @@ export default function TaskDetailsContent({
             pending={completionPending}
             onChange={onCompletionChange}
           />
-          <ListItem disablePadding>
-            <ListItemButton
-              id={listButtonId}
-              disabled={move.isPending}
-              aria-haspopup="menu"
-              aria-expanded={listAnchor !== null}
-              aria-controls={listAnchor ? menuId : undefined}
-              onClick={(event) => setListAnchor(event.currentTarget)}
-            >
+          {member ? (
+            <ListItem>
               <ListItemText
                 primary={t("tasks.list")}
-                secondary={
-                  <Stack
-                    component="span"
-                    direction="row"
-                    sx={{ alignItems: "center", gap: 0.5 }}
-                  >
-                    <span>{task.listName}</span>
-                    <KeyboardArrowDownRounded
-                      fontSize="small"
-                      color="action"
-                      sx={{ flexShrink: 0 }}
-                    />
-                  </Stack>
-                }
+                secondary={task.listName}
               />
-            </ListItemButton>
-          </ListItem>
+            </ListItem>
+          ) : (
+            <ListItem disablePadding>
+              <ListItemButton
+                id={listButtonId}
+                disabled={move.isPending}
+                aria-haspopup="menu"
+                aria-expanded={listAnchor !== null}
+                aria-controls={listAnchor ? menuId : undefined}
+                onClick={(event) => setListAnchor(event.currentTarget)}
+              >
+                <ListItemText
+                  primary={t("tasks.list")}
+                  secondary={
+                    <Stack
+                      component="span"
+                      direction="row"
+                      sx={{ alignItems: "center", gap: 0.5 }}
+                    >
+                      <span>{task.listName}</span>
+                      <KeyboardArrowDownRounded
+                        fontSize="small"
+                        color="action"
+                        sx={{ flexShrink: 0 }}
+                      />
+                    </Stack>
+                  }
+                />
+              </ListItemButton>
+            </ListItem>
+          )}
           <ListItem disablePadding>
             <ListItemButton
               disabled={dueDate.isPending}
@@ -230,20 +240,22 @@ export default function TaskDetailsContent({
         transformOrigin={{ vertical: "top", horizontal: edge }}
         slotProps={{ list: { id: menuId, "aria-labelledby": listButtonId } }}
       >
-        {lists.map((list) => (
-          <MenuItem
-            key={list.id}
-            selected={list.id === task.listId}
-            onClick={() => {
-              setListAnchor(null);
-              if (list.id !== task.listId) {
-                move.mutate(list.id);
-              }
-            }}
-          >
-            {list.isInbox ? t("tasks.inbox") : list.name}
-          </MenuItem>
-        ))}
+        {lists
+          .filter((list) => !list.isMember)
+          .map((list) => (
+            <MenuItem
+              key={list.id}
+              selected={list.id === task.listId}
+              onClick={() => {
+                setListAnchor(null);
+                if (list.id !== task.listId) {
+                  move.mutate(list.id);
+                }
+              }}
+            >
+              {list.isInbox ? t("tasks.inbox") : list.name}
+            </MenuItem>
+          ))}
       </Menu>
       {dueDateAnchor && (
         <TaskDueDatePicker

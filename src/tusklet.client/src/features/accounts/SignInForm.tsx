@@ -16,13 +16,17 @@ import { changeAccount, type SessionStatus, sessionKey } from "./accountsApi";
 
 type Props = {
   session: SessionStatus;
-  mcpRequest?: string | null;
+  existingAccountOnly?: boolean;
 };
 
-export default function SignInForm({ session, mcpRequest }: Props) {
+export default function SignInForm({
+  session,
+  existingAccountOnly = false,
+}: Props) {
   const { t } = useTranslation();
   const queryClient = useQueryClient();
-  const { setupRequired, requestToken, openIdEnabled } = session;
+  const { requestToken, openIdEnabled } = session;
+  const setupRequired = session.setupRequired && !existingAccountOnly;
   const [redirecting, setRedirecting] = useState(false);
 
   const signIn = useMutation({
@@ -30,6 +34,7 @@ export default function SignInForm({ session, mcpRequest }: Props) {
       const input = {
         username: String(form.get("username")).trim(),
         password: String(form.get("password")),
+        ...(existingAccountOnly && { existingAccountOnly }),
         timeZone: Intl.DateTimeFormat().resolvedOptions().timeZone,
       };
       const path = setupRequired ? "/api/auth/setup" : "/api/auth/login";
@@ -118,7 +123,6 @@ export default function SignInForm({ session, mcpRequest }: Props) {
             redirecting={redirecting}
             setRedirecting={setRedirecting}
             disabled={signIn.isPending}
-            mcpRequest={mcpRequest}
           />
         </Stack>
       )}

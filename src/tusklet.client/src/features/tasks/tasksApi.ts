@@ -19,6 +19,8 @@ export type TaskList = {
   name: string;
   isInbox: boolean;
   taskCount?: number;
+  isMember?: boolean;
+  isShared?: boolean;
 };
 
 export type TaskProgress =
@@ -105,7 +107,7 @@ export type TaskRequest = {
 export const taskListsKey = ["task-lists"];
 export const taskItemsKey = ["task-items"];
 
-function mutationHeaders(request: TaskRequest, json = false) {
+export function mutationHeaders(request: TaskRequest, json = false) {
   return {
     "X-CSRF-Token": request.requestToken,
     ...(request.connectionId && {

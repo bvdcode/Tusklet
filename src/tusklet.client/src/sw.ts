@@ -25,7 +25,7 @@ cleanupOutdatedCaches();
 registerRoute(
   new NavigationRoute(createHandlerBoundToURL("index.html"), {
     allowlist: [
-      /^\/(?:tasks(?:\/[^/?]+)?\/?|lists\/?|profile\/?|admin\/?|mcp\/authorize\/?)?(?:\?|$)/,
+      /^\/(?:tasks(?:\/[^/?]+)?\/?|invite\/[^/?]+\/?|lists\/?|profile\/?|admin\/?|mcp\/authorize\/?)?(?:\?|$)/,
     ],
   }),
 );

@@ -163,6 +163,22 @@
     "restoreAction": "恢复信息",
     "viewTasks": "查看任务"
   },
+  "sharing": {
+    "share": "共享…",
+    "title": "列表权限",
+    "shared": "共享列表",
+    "leave": "退出列表",
+    "invitation": "邀请链接",
+    "create": "创建邀请链接",
+    "copy": "复制链接",
+    "copied": "已复制链接",
+    "revoke": "撤销邀请链接",
+    "remove": "移除 {{name}}",
+    "owner": "所有者：{{name}}",
+    "join": "加入列表",
+    "open": "打开列表",
+    "unavailable": "邀请已过期、已撤销或已被使用。"
+  },
   "taskLists": {
     "edit": "编辑…",
     "title": "任务列表",

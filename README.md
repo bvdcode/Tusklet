@@ -43,9 +43,15 @@ Demo mode disables administrator setup and refuses to start with a database cont
 
 - See all tasks together or filter by list. Search titles, notes and linked resources, then sort or group the results.
 - Edit titles, notes, due dates and priorities in task details. Open links directly from notes and use a right-click or long press for quick actions.
-- Sync task changes across devices signed in to the same account in real time.
+- Share a list with other Tusklet accounts and see task changes in real time across devices.
 - Install the web app from the browser menu when served over HTTPS.
 - Choose a light or dark theme and one of 11 interface languages in **Profile settings**. **Auto** follows the browser's preferred languages.
+
+## Shared lists
+
+Open **Filters → Task list → Edit…**, choose **… → Share…** beside a list, and create and copy an invitation link. Each link admits one existing Tusklet account and expires after seven days. The recipient signs in, selects **Join list**, and opens the shared list. The personal Inbox stays private.
+
+Members can edit tasks and checklist steps. The owner manages invitations and participants, renames or deletes the list, and moves tasks between their own lists. Members can leave from the list menu. Revoking invite links leaves current members in place. Removing a member ends their access.
 
 ## OpenID Connect
 
