@@ -52,7 +52,7 @@ namespace Tusklet.Server.Controllers
         [EnableRateLimiting(AccountsRegistration.AnonymousAuthRateLimit)]
         public async Task<IActionResult> LoginAsync(Credentials input, CancellationToken ct)
         {
-            User? user = await mediator.Send(new VerifyPassword(input), ct);
+            User? user = await mediator.Send(new SignInWithPassword(input), ct);
             return await SignInAsync(user, input.TimeZone);
         }
 

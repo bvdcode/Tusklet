@@ -40,6 +40,7 @@ namespace Tusklet.Server.Extensions
             services.AddDataProtection().SetApplicationName("Tusklet").PersistKeysToDbContext<TuskletDbContext>();
 
             services.AddSingleton<IPasswordHasher<User>, PasswordHasher<User>>();
+            services.AddSingleton<DemoMode>();
             services.AddSingleton<OpenIdOptions>();
             services.AddSingleton<IConfigureOptions<OpenIdConnectOptions>>(provider =>
                 provider.GetRequiredService<OpenIdOptions>());

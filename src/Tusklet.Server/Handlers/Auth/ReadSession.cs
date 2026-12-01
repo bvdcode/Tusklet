@@ -4,6 +4,7 @@
 using EasyExtensions.Mediator;
 using EasyExtensions.Mediator.Contracts;
 using Microsoft.EntityFrameworkCore;
+using Tusklet.Server.Auth;
 using Tusklet.Server.Models;
 using Tusklet.Server.Models.Dto;
 
@@ -11,7 +12,7 @@ namespace Tusklet.Server.Handlers.Auth
 {
     internal record ReadSession(Guid? UserId) : IRequest<SessionStatus>;
 
-    internal class ReadSessionHandler(TuskletDbContext db) : IRequestHandler<ReadSession, SessionStatus>
+    internal class ReadSessionHandler(TuskletDbContext db, DemoMode demo) : IRequestHandler<ReadSession, SessionStatus>
     {
         public async Task<SessionStatus> Handle(ReadSession request, CancellationToken ct)
         {
@@ -32,7 +33,7 @@ namespace Tusklet.Server.Handlers.Auth
                     })
                 .SingleOrDefaultAsync(ct);
 
-            bool setupRequired = user is null && !await db.Users.AnyAsync(ct);
+            bool setupRequired = !demo.Enabled && user is null && !await db.Users.AnyAsync(ct);
             return new SessionStatus(setupRequired, provider?.Enabled == true, user);
         }
     }
