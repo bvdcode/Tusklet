@@ -49,6 +49,25 @@ namespace Tusklet.Tests
             Assert.That(used.StatusCode, Is.EqualTo(HttpStatusCode.NotFound));
             TaskListSummaryDto[]? lists = await member.GetFromJsonAsync<TaskListSummaryDto[]>("/api/tasks/lists");
             Assert.That(lists!.Single().IsMember, Is.True);
+            Assert.That(lists!.Single().Icon, Is.Null);
+
+            using HttpResponseMessage setIcon = await SendAsync(owner, ownerSession, HttpMethod.Put, $"{listUrl}/icon", new { icon = "Shopping" });
+            using HttpResponseMessage badIcon = await SendAsync(owner, ownerSession, HttpMethod.Put, $"{listUrl}/icon", new { icon = 100 });
+            using HttpResponseMessage missingIcon = await SendAsync(owner, ownerSession, HttpMethod.Put, $"{listUrl}/icon", new { });
+            using HttpResponseMessage memberIcon = await SendAsync(member, memberSession, HttpMethod.Put, $"{listUrl}/icon", new { icon = "Code" });
+            TaskListSummaryDto[]? decorated = await member.GetFromJsonAsync<TaskListSummaryDto[]>("/api/tasks/lists");
+            using (Assert.EnterMultipleScope())
+            {
+                Assert.That(setIcon.StatusCode, Is.EqualTo(HttpStatusCode.NoContent));
+                Assert.That(badIcon.StatusCode, Is.EqualTo(HttpStatusCode.BadRequest));
+                Assert.That(missingIcon.StatusCode, Is.EqualTo(HttpStatusCode.BadRequest));
+                Assert.That(memberIcon.StatusCode, Is.EqualTo(HttpStatusCode.NotFound));
+                Assert.That(decorated!.Single().Icon, Is.EqualTo(TaskListIcon.Shopping));
+            }
+            using HttpResponseMessage clearIcon = await SendAsync(owner, ownerSession, HttpMethod.Put, $"{listUrl}/icon", new { icon = (string?)null });
+            Assert.That(clearIcon.StatusCode, Is.EqualTo(HttpStatusCode.NoContent));
+            Assert.That((await member.GetFromJsonAsync<TaskListSummaryDto[]>("/api/tasks/lists"))!.Single().Icon, Is.Null);
+
             using HttpResponseMessage add = await SendAsync(member, memberSession, HttpMethod.Post, "/api/tasks",
                 new { listId, title = "Milk" });
             Assert.That(add.StatusCode, Is.EqualTo(HttpStatusCode.Created));

@@ -43,6 +43,16 @@ namespace Tusklet.Server.Controllers
             return await mediator.Send(new RenameTaskList(ownerId, listId, input.Name), ct) ? NoContent() : NotFound();
         }
 
+        [HttpPut("{listId:guid}/icon")]
+        public async Task<IActionResult> SetIconAsync(Guid listId, TaskListIconInput input, CancellationToken ct)
+        {
+            if (Session.GetUserId(User) is not Guid ownerId)
+            {
+                return Unauthorized();
+            }
+            return await mediator.Send(new SetTaskListIcon(ownerId, listId, input.Icon), ct) ? NoContent() : NotFound();
+        }
+
         [HttpDelete("{listId:guid}")]
         public async Task<IActionResult> DeleteAsync(Guid listId, [FromQuery] Guid? moveToListId, CancellationToken ct)
         {

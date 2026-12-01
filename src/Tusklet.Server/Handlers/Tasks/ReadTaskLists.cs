@@ -20,6 +20,7 @@ namespace Tusklet.Server.Handlers.Tasks
                 {
                     Id = list.Id,
                     Name = list.Name,
+                    Icon = list.Icon,
                     IsInbox = list.Id == list.OwnerId,
                     IsMember = list.OwnerId != request.OwnerId,
                     IsShared = list.Members.Any(),
