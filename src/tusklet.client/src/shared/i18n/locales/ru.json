@@ -184,6 +184,7 @@
     "unavailable": "Срок приглашения истёк, ссылку отозвали или уже использовали."
   },
   "taskLists": {
+    "reorderError": "Не удалось изменить порядок списков.",
     "chooseIcon": "Иконка…",
     "iconTitle": "Иконка списка",
     "noIcon": "Без иконки",
@@ -215,6 +216,7 @@
     "deleteError": "Не удалось удалить список."
   },
   "tasks": {
+    "movedToList": "«{{title}}» перемещена в список «{{list}}».",
     "showArchived": "Показать архивированные",
     "archiveAction": "В архив",
     "restoreFromArchive": "Вернуть из архива",

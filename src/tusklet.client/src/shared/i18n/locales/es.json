@@ -182,6 +182,7 @@
     "unavailable": "La invitación ha caducado, se ha revocado o ya se ha utilizado."
   },
   "taskLists": {
+    "reorderError": "No se pudieron reordenar las listas.",
     "chooseIcon": "Icono…",
     "iconTitle": "Icono de la lista",
     "noIcon": "Sin icono",
@@ -213,6 +214,7 @@
     "deleteError": "No se pudo eliminar la lista."
   },
   "tasks": {
+    "movedToList": "Se movió «{{title}}» a «{{list}}».",
     "showArchived": "Mostrar archivadas",
     "archiveAction": "Archivar tarea",
     "restoreFromArchive": "Restaurar del archivo",

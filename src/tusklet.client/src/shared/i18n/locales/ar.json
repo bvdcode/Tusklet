@@ -188,6 +188,7 @@
     "unavailable": "انتهت صلاحية الدعوة أو أُلغيت أو استُخدمت بالفعل."
   },
   "taskLists": {
+    "reorderError": "تعذّر تغيير ترتيب القوائم.",
     "chooseIcon": "الأيقونة…",
     "iconTitle": "أيقونة القائمة",
     "noIcon": "بلا أيقونة",
@@ -219,6 +220,7 @@
     "deleteError": "تعذّر حذف القائمة."
   },
   "tasks": {
+    "movedToList": "نُقلت «{{title}}» إلى «{{list}}».",
     "showArchived": "إظهار المهام المؤرشفة",
     "archiveAction": "أرشفة المهمة",
     "restoreFromArchive": "استعادة من الأرشيف",

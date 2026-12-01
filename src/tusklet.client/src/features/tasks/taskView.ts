@@ -12,7 +12,7 @@ export const sortingOptions = [
 export type TaskGrouping = (typeof groupingOptions)[number];
 export type TaskSorting = (typeof sortingOptions)[number];
 
-export type TaskRow = TaskItem & { listName: string };
+export type TaskRow = TaskItem & { listName: string; canMove: boolean };
 
 export type TaskListEntry =
   | { kind: "heading"; groupId: string; title: string }

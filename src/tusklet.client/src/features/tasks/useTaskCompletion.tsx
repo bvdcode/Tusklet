@@ -1,12 +1,11 @@
-import { Button } from "@mui/material";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
-import { useSnackbar, type SnackbarKey } from "notistack";
 import { useCallback, useEffect, useRef } from "react";
 import { useTranslation } from "react-i18next";
 import TaskCompletionSound from "./TaskCompletionSound";
 import { setTaskCompletion, taskItemsKey } from "./tasksApi";
 import type { TaskRow } from "./taskView";
 import useTaskRequest from "./useTaskRequest";
+import useTaskUndoNotice from "./useTaskUndoNotice";
 
 export type ChangeTaskCompletion = (
   task: TaskRow,
@@ -20,24 +19,18 @@ export default function useTaskCompletion(
   const { t } = useTranslation();
   const queryClient = useQueryClient();
   const taskRequest = useTaskRequest(requestToken);
-  const { enqueueSnackbar, closeSnackbar } = useSnackbar();
-  const notices = useRef(new Map<string, SnackbarKey>());
+  const { dismiss, show } = useTaskUndoNotice();
   const sound = useRef(new TaskCompletionSound());
   const mounted = useRef(false);
 
   useEffect(() => {
-    const current = notices.current;
     const completionSound = sound.current;
     mounted.current = true;
     return () => {
       mounted.current = false;
       completionSound.close();
-      for (const key of current.values()) {
-        closeSnackbar(key);
-      }
-      current.clear();
     };
-  }, [closeSnackbar]);
+  }, []);
 
   const { mutate, isPending } = useMutation({
     meta: { errorTitle: "tasks.updateError" },
@@ -56,34 +49,13 @@ export default function useTaskCompletion(
         if (isCompleted) {
           void sound.current.play();
         }
-        const key = enqueueSnackbar(
+        show(
+          task.id,
           t(isCompleted ? "tasks.markedComplete" : "tasks.markedReopened", {
             title: task.title,
           }),
-          {
-            autoHideDuration: 8000,
-            preventDuplicate: false,
-            action: (key) => (
-              <Button
-                onClick={() => {
-                  if (notices.current.get(task.id) === key) {
-                    notices.current.delete(task.id);
-                    closeSnackbar(key);
-                    mutate({ task, isCompleted: !isCompleted, undo: true });
-                  }
-                }}
-              >
-                {t("tasks.undo")}
-              </Button>
-            ),
-            onExited: (_, key) => {
-              if (notices.current.get(task.id) === key) {
-                notices.current.delete(task.id);
-              }
-            },
-          },
+          () => mutate({ task, isCompleted: !isCompleted, undo: true }),
         );
-        notices.current.set(task.id, key);
       }
       return queryClient.invalidateQueries({ queryKey: itemsKey });
     },
@@ -94,14 +66,10 @@ export default function useTaskCompletion(
       if (isCompleted) {
         sound.current.prepare();
       }
-      const previous = notices.current.get(task.id);
-      if (previous !== undefined) {
-        notices.current.delete(task.id);
-        closeSnackbar(previous);
-      }
+      dismiss(task.id);
       mutate({ task, isCompleted, undo: false });
     },
-    [closeSnackbar, mutate],
+    [dismiss, mutate],
   );
 
   return { changeCompletion, isPending };

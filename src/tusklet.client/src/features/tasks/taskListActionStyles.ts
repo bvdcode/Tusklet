@@ -48,3 +48,19 @@ export function taskSidebarActionRow(theme: Theme) {
     },
   };
 }
+
+export const taskListDropRow = {
+  '&[data-drop-placement="before"]::before, &[data-drop-placement="after"]::before':
+    {
+      content: '""',
+      position: "absolute",
+      insetInline: 0,
+      zIndex: 1,
+      borderTop: 2,
+      borderColor: "primary.main",
+      pointerEvents: "none",
+    },
+  '&[data-drop-placement="before"]::before': { insetBlockStart: 0 },
+  '&[data-drop-placement="after"]::before': { insetBlockEnd: 0 },
+  '&[data-drop-placement="move"]': { bgcolor: "action.selected" },
+} as const;

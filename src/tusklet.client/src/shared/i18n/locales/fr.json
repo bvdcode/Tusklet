@@ -182,6 +182,7 @@
     "unavailable": "Cette invitation a expiré, a été révoquée ou a déjà été utilisée."
   },
   "taskLists": {
+    "reorderError": "Impossible de réorganiser les listes.",
     "chooseIcon": "Icône…",
     "iconTitle": "Icône de la liste",
     "noIcon": "Sans icône",
@@ -213,6 +214,7 @@
     "deleteError": "Impossible de supprimer la liste."
   },
   "tasks": {
+    "movedToList": "« {{title}} » a été déplacée dans « {{list}} ».",
     "showArchived": "Afficher les tâches archivées",
     "archiveAction": "Archiver la tâche",
     "restoreFromArchive": "Sortir des archives",

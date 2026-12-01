@@ -180,6 +180,7 @@
     "unavailable": "Undangan sudah kedaluwarsa, dicabut, atau telah digunakan."
   },
   "taskLists": {
+    "reorderError": "Urutan daftar tidak dapat diubah.",
     "chooseIcon": "Ikon…",
     "iconTitle": "Ikon daftar",
     "noIcon": "Tanpa ikon",
@@ -211,6 +212,7 @@
     "deleteError": "Daftar tidak dapat dihapus."
   },
   "tasks": {
+    "movedToList": "“{{title}}” dipindahkan ke “{{list}}”.",
     "showArchived": "Tampilkan tugas yang diarsipkan",
     "archiveAction": "Arsipkan tugas",
     "restoreFromArchive": "Pulihkan dari arsip",

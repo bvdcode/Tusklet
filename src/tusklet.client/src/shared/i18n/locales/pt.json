@@ -182,6 +182,7 @@
     "unavailable": "O convite expirou, foi revogado ou já foi usado."
   },
   "taskLists": {
+    "reorderError": "Não foi possível reordenar as listas.",
     "chooseIcon": "Ícone…",
     "iconTitle": "Ícone da lista",
     "noIcon": "Sem ícone",
@@ -213,6 +214,7 @@
     "deleteError": "Não foi possível excluir a lista."
   },
   "tasks": {
+    "movedToList": "«{{title}}» foi movida para «{{list}}».",
     "showArchived": "Mostrar tarefas arquivadas",
     "archiveAction": "Arquivar tarefa",
     "restoreFromArchive": "Restaurar do arquivo",

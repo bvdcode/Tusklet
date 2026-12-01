@@ -26,9 +26,7 @@ import {
   readTaskLists,
   taskItemsKey,
   taskListsKey,
-  updateTask,
   type CreateTaskInput,
-  type UpdateTaskInput,
 } from "./tasksApi";
 import {
   taskListColumn,
@@ -45,6 +43,7 @@ import useTaskFilters from "./useTaskFilters";
 import useTaskRequest from "./useTaskRequest";
 import useTaskWorkspaceRows from "./useTaskWorkspaceRows";
 import useTaskWorkspaceShortcuts from "./useTaskWorkspaceShortcuts";
+import useWorkspaceTaskUpdates from "./useWorkspaceTaskUpdates";
 
 export default function Workspace(account: AccountPage) {
   const { t } = useTranslation();
@@ -159,14 +158,14 @@ export default function Workspace(account: AccountPage) {
     void retryItems?.();
   }
 
-  async function saveTask(id: string, input: UpdateTaskInput) {
-    await updateTask(id, input, taskRequest());
-    const moved = active && input.listId && input.listId !== active.id;
-    if (input.isArchived !== undefined || moved) {
-      closeDetails(id);
-    }
-    await queryClient.invalidateQueries({ queryKey: itemsKey });
-  }
+  const saveTask = useWorkspaceTaskUpdates(
+    ownerId,
+    requestToken,
+    rows,
+    taskLists,
+    active?.id,
+    closeDetails,
+  );
 
   return (
     <AccountPageLayout
@@ -230,7 +229,7 @@ export default function Workspace(account: AccountPage) {
         {t("tasks.title")}
       </Typography>
       <Box sx={taskWorkspaceLayout(listFilter.detailsOpen)}>
-        <TaskListSidebar {...account} {...listFilter} />
+        <TaskListSidebar {...account} {...listFilter} onUpdate={saveTask} />
         <Stack spacing={2} useFlexGap sx={taskListColumn}>
           <TaskFilterChip
             filter={filters.filter}

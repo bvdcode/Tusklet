@@ -180,6 +180,7 @@
     "unavailable": "This invitation has expired, was revoked or has already been used."
   },
   "taskLists": {
+    "reorderError": "Could not reorder the lists.",
     "chooseIcon": "Icon…",
     "iconTitle": "List icon",
     "noIcon": "No icon",
@@ -211,6 +212,7 @@
     "deleteError": "Could not delete the list."
   },
   "tasks": {
+    "movedToList": "Moved “{{title}}” to “{{list}}”.",
     "showArchived": "Show archived",
     "archiveAction": "Archive task",
     "restoreFromArchive": "Restore from archive",

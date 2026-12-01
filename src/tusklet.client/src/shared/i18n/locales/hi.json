@@ -180,6 +180,7 @@
     "unavailable": "आमंत्रण की अवधि समाप्त हो गई है, उसे रद्द किया गया है या उसका उपयोग हो चुका है।"
   },
   "taskLists": {
+    "reorderError": "सूचियों का क्रम नहीं बदला जा सका।",
     "chooseIcon": "आइकन…",
     "iconTitle": "सूची का आइकन",
     "noIcon": "कोई आइकन नहीं",
@@ -211,6 +212,7 @@
     "deleteError": "सूची हटाई नहीं जा सकी।"
   },
   "tasks": {
+    "movedToList": "“{{title}}” को “{{list}}” में ले जाया गया।",
     "showArchived": "संग्रहित कार्य दिखाएँ",
     "archiveAction": "काम संग्रहित करें",
     "restoreFromArchive": "संग्रह से वापस लाएँ",

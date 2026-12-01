@@ -23,9 +23,10 @@ import PageProgress from "../../shared/PageProgress";
 import useRowTransitions from "../../shared/useRowTransitions";
 import TaskLoadError from "./TaskLoadError";
 import { fromTaskWorkspace, tasksPath } from "./taskRoutes";
-import { taskListActionRow } from "./taskListActionStyles";
+import { taskListActionRow, taskListDropRow } from "./taskListActionStyles";
 import TaskListManagement from "./TaskListManagement";
 import { readTaskLists, taskListsKey } from "./tasksApi";
+import useTaskListDrag from "./useTaskListDrag";
 
 export default function TaskListsPage({
   ownerId,
@@ -47,6 +48,7 @@ export default function TaskListsPage({
     retry: false,
   });
   const displayLists = useRowTransitions(lists.data, ownerId);
+  const drag = useTaskListDrag(ownerId, requestToken);
 
   function goBack() {
     if (location.state === fromTaskWorkspace) {
@@ -115,7 +117,8 @@ export default function TaskListsPage({
                         component="div"
                         divider={index + 1 < items.length}
                         data-list-action-id={list.isInbox ? undefined : list.id}
-                        sx={taskListActionRow}
+                        {...drag(list)}
+                        sx={[taskListActionRow, taskListDropRow]}
                         secondaryAction={actionsFor(list)}
                       >
                         <TaskListGlyph icon={list.icon} />

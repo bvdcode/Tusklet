@@ -180,6 +180,7 @@
     "unavailable": "邀请已过期、已撤销或已被使用。"
   },
   "taskLists": {
+    "reorderError": "无法调整列表顺序。",
     "chooseIcon": "图标…",
     "iconTitle": "列表图标",
     "noIcon": "无图标",
@@ -211,6 +212,7 @@
     "deleteError": "无法删除列表。"
   },
   "tasks": {
+    "movedToList": "已将“{{title}}”移至“{{list}}”。",
     "showArchived": "显示已归档任务",
     "archiveAction": "归档任务",
     "restoreFromArchive": "从归档中恢复",

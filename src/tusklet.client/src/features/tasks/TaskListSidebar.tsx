@@ -15,8 +15,9 @@ import { pageScrollSurface } from "../../shared/pageLayout";
 import useRowTransitions from "../../shared/useRowTransitions";
 import type { AccountPage } from "../accounts/AccountPageLayout";
 import TaskListManagement from "./TaskListManagement";
-import { taskSidebarActionRow } from "./taskListActionStyles";
-import type { TaskList } from "./tasksApi";
+import { taskListDropRow, taskSidebarActionRow } from "./taskListActionStyles";
+import useTaskListDrag from "./useTaskListDrag";
+import type { TaskList, UpdateTaskInput } from "./tasksApi";
 import {
   taskSidebarGap,
   taskSidebarMedia,
@@ -28,6 +29,7 @@ export default function TaskListSidebar({
   activeId,
   detailsOpen,
   onListChange,
+  onUpdate,
   session,
   user,
 }: Pick<AccountPage, "session" | "user"> & {
@@ -35,9 +37,15 @@ export default function TaskListSidebar({
   activeId: string;
   detailsOpen: boolean;
   onListChange: (id: string) => void;
+  onUpdate: (id: string, input: UpdateTaskInput) => Promise<void>;
 }) {
   const { t } = useTranslation();
   const displayLists = useRowTransitions(lists, user.id);
+  const drag = useTaskListDrag(
+    user.id,
+    session.requestToken,
+    (taskId, listId) => onUpdate(taskId, { listId }),
+  );
 
   function selectList(id: string) {
     if (id !== activeId) {
@@ -95,7 +103,11 @@ export default function TaskListSidebar({
                     component="div"
                     disablePadding
                     data-list-action-id={list.isInbox ? undefined : list.id}
-                    sx={list.isInbox ? undefined : taskSidebarActionRow}
+                    {...drag(list)}
+                    sx={[
+                      taskListDropRow,
+                      !list.isInbox && taskSidebarActionRow,
+                    ]}
                     secondaryAction={actionsFor(list)}
                   >
                     <ListItemButton

@@ -1,4 +1,4 @@
-import { Collapse, List, Typography } from "@mui/material";
+import { Collapse, List, Typography, useMediaQuery } from "@mui/material";
 import { OverlayScrollbars } from "overlayscrollbars";
 import "overlayscrollbars/overlayscrollbars.css";
 import { memo, useId, useLayoutEffect, useMemo, type Ref } from "react";
@@ -15,6 +15,7 @@ import TaskListRow from "./TaskListRow";
 import { getLocalToday } from "./taskDueDate";
 import type { UpdateTaskInput } from "./tasksApi";
 import type { TaskListEntry, TaskRow } from "./taskView";
+import { taskSidebarMedia } from "./taskWorkspaceStyles";
 import useTaskActionsMenu from "./useTaskActionsMenu";
 import type { ChangeTaskCompletion } from "./useTaskCompletion";
 
@@ -102,6 +103,9 @@ export default memo(function TaskVirtualList({
     [language],
   );
   const today = getLocalToday();
+  const sidebarVisible = useMediaQuery((theme) =>
+    taskSidebarMedia(theme, selectedTaskId !== null),
+  );
   const menu = useTaskActionsMenu(scroller);
   const menuEntry =
     menu.target &&
@@ -164,6 +168,11 @@ export default memo(function TaskVirtualList({
                 >
                   <TaskListRow
                     task={entry.task}
+                    draggable={
+                      sidebarVisible &&
+                      entry.task.canMove &&
+                      entry.transition !== "exit"
+                    }
                     divider={!entry.last}
                     selected={selectedTaskId === entry.task.id}
                     changing={changing}
