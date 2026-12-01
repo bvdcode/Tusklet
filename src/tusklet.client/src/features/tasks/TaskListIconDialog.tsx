@@ -1,12 +1,15 @@
+import SearchRounded from "@mui/icons-material/SearchRounded";
 import {
   Box,
   Button,
   Dialog,
   DialogContent,
   DialogTitle,
+  InputAdornment,
+  TextField,
   Typography,
 } from "@mui/material";
-import { useId } from "react";
+import { useId, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { taskListIcons, type TaskListIcon } from "./taskListIcons";
 
@@ -21,14 +24,32 @@ export default function TaskListIconDialog({
   onSelect: (icon: TaskListIcon | null) => void;
   onClose: () => void;
 }) {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   const titleId = useId();
+  const [search, setSearch] = useState("");
+  const query = search.trim().toLocaleLowerCase(i18n.language);
+  const icons = taskListIcons
+    .map((icon) => ({ ...icon, label: t(`taskLists.icons.${icon.id}`) }))
+    .filter(({ label }) =>
+      label.toLocaleLowerCase(i18n.language).includes(query),
+    );
 
   return (
     <Dialog
       open
       fullWidth
-      maxWidth="xs"
+      maxWidth="sm"
+      slotProps={{
+        paper: {
+          sx: (theme) => ({
+            height: { xs: "42rem", sm: "48rem" },
+            [theme.breakpoints.down("sm")]: {
+              mx: 2,
+              width: `calc(100% - ${theme.spacing(4)})`,
+            },
+          }),
+        },
+      }}
       onClose={saving ? undefined : onClose}
       aria-labelledby={titleId}
     >
@@ -55,19 +76,43 @@ export default function TaskListIconDialog({
           {t("taskLists.noIcon")}
         </Button>
       </DialogTitle>
+      <Box sx={{ px: 3, pb: 1.5 }}>
+        <TextField
+          fullWidth
+          size="small"
+          type="search"
+          label={t("taskLists.searchIcons")}
+          value={search}
+          onChange={(event) => setSearch(event.target.value)}
+          slotProps={{
+            input: {
+              startAdornment: (
+                <InputAdornment position="start">
+                  <SearchRounded fontSize="small" />
+                </InputAdornment>
+              ),
+            },
+          }}
+        />
+      </Box>
       <DialogContent>
+        {icons.length === 0 && (
+          <Typography role="status" color="text.secondary" variant="body2">
+            {t("taskLists.noMatchingIcons")}
+          </Typography>
+        )}
         <Box
           sx={{
             display: "grid",
             gridTemplateColumns: {
               xs: "repeat(3, minmax(0, 1fr))",
-              sm: "repeat(4, minmax(0, 1fr))",
+              sm: "repeat(5, minmax(0, 1fr))",
             },
             gap: 1,
             pt: 0.5,
           }}
         >
-          {taskListIcons.map(({ id, Icon }) => (
+          {icons.map(({ id, Icon, label }) => (
             <Button
               key={id}
               aria-pressed={selected === id}
@@ -76,15 +121,17 @@ export default function TaskListIconDialog({
               sx={{
                 minWidth: 0,
                 flexDirection: "column",
+                justifyContent: "flex-start",
                 gap: 0.5,
                 px: 0.5,
+                textTransform: "none",
                 overflowWrap: "anywhere",
                 "&[aria-pressed='true']": { bgcolor: "action.selected" },
               }}
             >
               <Icon />
               <Typography variant="caption" sx={{ color: "text.primary" }}>
-                {t(`taskLists.icons.${id}`)}
+                {label}
               </Typography>
             </Button>
           ))}
