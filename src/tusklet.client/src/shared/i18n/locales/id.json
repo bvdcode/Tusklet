@@ -180,6 +180,24 @@
     "unavailable": "Undangan sudah kedaluwarsa, dicabut, atau telah digunakan."
   },
   "taskLists": {
+    "chooseIcon": "Ikon…",
+    "iconTitle": "Ikon daftar",
+    "noIcon": "Tanpa ikon",
+    "saveIconError": "Ikon daftar tidak dapat disimpan.",
+    "icons": {
+      "Home": "Rumah",
+      "Work": "Pekerjaan",
+      "Shopping": "Belanja",
+      "Travel": "Perjalanan",
+      "Fitness": "Olahraga",
+      "Study": "Belajar",
+      "Ideas": "Ide",
+      "Calendar": "Rencana",
+      "Tools": "Perbaikan",
+      "Heart": "Pribadi",
+      "Finance": "Keuangan",
+      "Code": "Kode"
+    },
     "title": "Daftar tugas",
     "add": "Daftar baru",
     "name": "Nama daftar",

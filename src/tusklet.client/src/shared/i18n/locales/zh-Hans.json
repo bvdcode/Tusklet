@@ -180,6 +180,24 @@
     "unavailable": "邀请已过期、已撤销或已被使用。"
   },
   "taskLists": {
+    "chooseIcon": "图标…",
+    "iconTitle": "列表图标",
+    "noIcon": "无图标",
+    "saveIconError": "无法保存列表图标。",
+    "icons": {
+      "Home": "居家",
+      "Work": "工作",
+      "Shopping": "购物",
+      "Travel": "旅行",
+      "Fitness": "健身",
+      "Study": "学习",
+      "Ideas": "灵感",
+      "Calendar": "计划",
+      "Tools": "维修",
+      "Heart": "个人",
+      "Finance": "财务",
+      "Code": "代码"
+    },
     "title": "任务列表",
     "add": "新建列表",
     "name": "列表名称",

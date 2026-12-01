@@ -9,11 +9,14 @@ import DeleteTaskListDialog from "./DeleteTaskListDialog";
 import { removeMember } from "./listSharingApi";
 import ListSharingDialog from "./ListSharingDialog";
 import TaskListActionsMenu from "./TaskListActionsMenu";
+import TaskListIconDialog from "./TaskListIconDialog";
+import type { TaskListIcon } from "./taskListIcons";
 import TaskListNameForm from "./TaskListNameForm";
 import {
   createTaskList,
   deleteTaskList,
   renameTaskList,
+  setTaskListIcon,
   taskItemsKey,
   taskListsKey,
   type TaskList,
@@ -63,12 +66,14 @@ export default function TaskListManagement({
   const [editing, setEditing] = useState<{ list: TaskList | null } | null>(
     null,
   );
+  const [iconListId, setIconListId] = useState<string | null>(null);
   const [sharingId, setSharingId] = useState<string | null>(null);
   const [deletingId, setDeletingId] = useState<string | null>(null);
   const listsKey = [...taskListsKey, ownerId];
   const sharing = lists?.find(
     (list) => list.id === sharingId && !list.isMember,
   );
+  const iconList = lists?.find((list) => list.id === iconListId);
   const deleting = lists?.find((list) => list.id === deletingId);
   const menuList =
     menu?.list ?? lists?.find((list) => list.id === contextMenu.target?.id);
@@ -112,6 +117,15 @@ export default function TaskListManagement({
     },
     onSuccess: async () => {
       setEditing(null);
+      await refreshLists();
+    },
+  });
+  const changeIcon = useMutation({
+    meta: { errorTitle: "taskLists.saveIconError" },
+    mutationFn: ({ id, icon }: { id: string; icon: TaskListIcon | null }) =>
+      setTaskListIcon(id, icon, request()),
+    onSuccess: async () => {
+      setIconListId(null);
       await refreshLists();
     },
   });
@@ -206,7 +220,23 @@ export default function TaskListManagement({
           onLeave={(list) => leave.mutate(list.id)}
           onShare={(list) => setSharingId(list.id)}
           onRename={(list) => setEditing({ list })}
+          onIcon={(list) => setIconListId(list.id)}
           onDelete={(list) => setDeletingId(list.id)}
+        />
+      )}
+      {iconList && (
+        <TaskListIconDialog
+          key={iconList.id}
+          selected={iconList.icon}
+          saving={changeIcon.isPending}
+          onSelect={(icon) => {
+            if (icon === iconList.icon) {
+              setIconListId(null);
+              return;
+            }
+            changeIcon.mutate({ id: iconList.id, icon });
+          }}
+          onClose={() => setIconListId(null)}
         />
       )}
       {sharing && (

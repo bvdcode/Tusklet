@@ -182,6 +182,24 @@
     "unavailable": "La invitación ha caducado, se ha revocado o ya se ha utilizado."
   },
   "taskLists": {
+    "chooseIcon": "Icono…",
+    "iconTitle": "Icono de la lista",
+    "noIcon": "Sin icono",
+    "saveIconError": "No se pudo guardar el icono de la lista.",
+    "icons": {
+      "Home": "Casa",
+      "Work": "Trabajo",
+      "Shopping": "Compras",
+      "Travel": "Viajes",
+      "Fitness": "Ejercicio",
+      "Study": "Estudios",
+      "Ideas": "Ideas",
+      "Calendar": "Planes",
+      "Tools": "Reparaciones",
+      "Heart": "Personal",
+      "Finance": "Finanzas",
+      "Code": "Código"
+    },
     "title": "Listas de tareas",
     "add": "Nueva lista",
     "name": "Nombre de la lista",

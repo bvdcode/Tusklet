@@ -16,6 +16,7 @@ import {
 } from "@mui/material";
 import { useMutation } from "@tanstack/react-query";
 import { useId, useState } from "react";
+import TaskListGlyph from "./TaskListGlyph";
 import { useTranslation } from "react-i18next";
 import TaskChecklist from "./TaskChecklist";
 import TaskDetailsHeader from "./TaskDetailsHeader";
@@ -253,6 +254,7 @@ export default function TaskDetailsContent({
                 }
               }}
             >
+              <TaskListGlyph icon={list.icon} />
               {list.isInbox ? t("tasks.inbox") : list.name}
             </MenuItem>
           ))}

@@ -9,6 +9,7 @@ import {
   ListItemText,
   Paper,
 } from "@mui/material";
+import TaskListGlyph from "./TaskListGlyph";
 import { useTranslation } from "react-i18next";
 import { pageScrollSurface } from "../../shared/pageLayout";
 import useRowTransitions from "../../shared/useRowTransitions";
@@ -103,6 +104,7 @@ export default function TaskListSidebar({
                       title={name}
                       onClick={() => selectList(list.id)}
                     >
+                      <TaskListGlyph icon={list.icon} />
                       <ListItemText
                         primary={name}
                         slotProps={{ primary: { noWrap: true } }}

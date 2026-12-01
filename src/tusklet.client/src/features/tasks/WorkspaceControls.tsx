@@ -11,10 +11,12 @@ import {
   Stack,
   Switch,
   TextField,
+  Typography,
   useMediaQuery,
   useTheme,
 } from "@mui/material";
 import { useId, useState, type Ref } from "react";
+import TaskListGlyph from "./TaskListGlyph";
 import { useTranslation } from "react-i18next";
 import { Link } from "react-router-dom";
 import { fromTaskWorkspace, taskListsPath } from "./taskRoutes";
@@ -178,14 +180,28 @@ export default function WorkspaceControls({
             <MenuItem value="">{t("tasks.allTasks")}</MenuItem>
             {lists.map((list) => (
               <MenuItem key={list.id} value={list.id}>
-                {list.isShared && (
-                  <PeopleOutlineRounded
-                    fontSize="small"
-                    titleAccess={t("sharing.shared")}
-                    sx={{ verticalAlign: "middle", marginInlineEnd: 0.75 }}
-                  />
-                )}
-                {list.isInbox ? t("tasks.inbox") : list.name}
+                <Stack
+                  component="span"
+                  direction="row"
+                  sx={{ alignItems: "center", width: "100%", minWidth: 0 }}
+                >
+                  <TaskListGlyph icon={list.icon} />
+                  <Typography
+                    component="span"
+                    variant="inherit"
+                    noWrap
+                    sx={{ flex: 1 }}
+                  >
+                    {list.isInbox ? t("tasks.inbox") : list.name}
+                  </Typography>
+                  {list.isShared && (
+                    <PeopleOutlineRounded
+                      fontSize="small"
+                      titleAccess={t("sharing.shared")}
+                      sx={{ marginInlineStart: 1, flexShrink: 0 }}
+                    />
+                  )}
+                </Stack>
               </MenuItem>
             ))}
           </TextField>

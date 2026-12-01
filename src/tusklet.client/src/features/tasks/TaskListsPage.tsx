@@ -15,6 +15,7 @@ import {
   useTheme,
 } from "@mui/material";
 import { useQuery } from "@tanstack/react-query";
+import TaskListGlyph from "./TaskListGlyph";
 import { useTranslation } from "react-i18next";
 import { useLocation, useNavigate } from "react-router-dom";
 import { pageScrollSurface } from "../../shared/pageLayout";
@@ -117,13 +118,7 @@ export default function TaskListsPage({
                         sx={taskListActionRow}
                         secondaryAction={actionsFor(list)}
                       >
-                        {list.isShared && (
-                          <PeopleOutlineRounded
-                            fontSize="small"
-                            titleAccess={t("sharing.shared")}
-                            sx={{ marginInlineEnd: 1 }}
-                          />
-                        )}
+                        <TaskListGlyph icon={list.icon} />
                         <ListItemText
                           title={name}
                           primary={
@@ -137,6 +132,13 @@ export default function TaskListsPage({
                           slotProps={{ primary: { noWrap: true } }}
                           sx={{ minWidth: 0 }}
                         />
+                        {list.isShared && (
+                          <PeopleOutlineRounded
+                            fontSize="small"
+                            titleAccess={t("sharing.shared")}
+                            sx={{ marginInlineStart: 1, flexShrink: 0 }}
+                          />
+                        )}
                       </ListItem>
                     </Collapse>
                   );

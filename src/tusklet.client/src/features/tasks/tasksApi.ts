@@ -1,4 +1,5 @@
 import { fetchApi } from "../../shared/apiRequest";
+import type { TaskListIcon } from "./taskListIcons";
 
 export type TaskImportReport = {
   lists: number;
@@ -17,6 +18,7 @@ export type TaskImportReport = {
 export type TaskList = {
   id: string;
   name: string;
+  icon: TaskListIcon | null;
   isInbox: boolean;
   taskCount?: number;
   isMember?: boolean;
@@ -132,6 +134,18 @@ export async function createTaskList(
     body: JSON.stringify({ name }),
   });
   return response.json();
+}
+
+export async function setTaskListIcon(
+  id: string,
+  icon: TaskListIcon | null,
+  request: TaskRequest,
+): Promise<void> {
+  await fetchApi(`/api/tasks/lists/${id}/icon`, {
+    method: "PUT",
+    headers: mutationHeaders(request, true),
+    body: JSON.stringify({ icon }),
+  });
 }
 
 export async function renameTaskList(

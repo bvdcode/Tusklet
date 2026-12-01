@@ -182,6 +182,24 @@
     "unavailable": "Cette invitation a expiré, a été révoquée ou a déjà été utilisée."
   },
   "taskLists": {
+    "chooseIcon": "Icône…",
+    "iconTitle": "Icône de la liste",
+    "noIcon": "Sans icône",
+    "saveIconError": "Impossible d’enregistrer l’icône de la liste.",
+    "icons": {
+      "Home": "Maison",
+      "Work": "Travail",
+      "Shopping": "Courses",
+      "Travel": "Voyages",
+      "Fitness": "Sport",
+      "Study": "Études",
+      "Ideas": "Idées",
+      "Calendar": "Projets",
+      "Tools": "Réparations",
+      "Heart": "Personnel",
+      "Finance": "Finances",
+      "Code": "Code"
+    },
     "title": "Listes de tâches",
     "add": "Nouvelle liste",
     "name": "Nom de la liste",
