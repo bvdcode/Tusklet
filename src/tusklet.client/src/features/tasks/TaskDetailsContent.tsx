@@ -254,7 +254,7 @@ export default function TaskDetailsContent({
                 }
               }}
             >
-              <TaskListGlyph icon={list.icon} />
+              <TaskListGlyph icon={list.icon} color={list.color} />
               {list.isInbox ? t("tasks.inbox") : list.name}
             </MenuItem>
           ))}

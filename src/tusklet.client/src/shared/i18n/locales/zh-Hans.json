@@ -180,6 +180,23 @@
     "unavailable": "邀请已过期、已撤销或已被使用。"
   },
   "taskLists": {
+    "chooseColor": "颜色…",
+    "colorTitle": "列表颜色",
+    "noColor": "无颜色",
+    "customColor": "自定义颜色",
+    "saveColorError": "无法保存列表颜色。",
+    "colors": {
+      "rose": "玫瑰粉",
+      "peach": "蜜桃色",
+      "yellow": "奶油黄",
+      "lime": "青柠绿",
+      "mint": "薄荷绿",
+      "aqua": "水青色",
+      "blue": "天蓝色",
+      "lavender": "薰衣草紫",
+      "lilac": "丁香紫",
+      "slate": "石板蓝"
+    },
     "reorderError": "无法调整列表顺序。",
     "chooseIcon": "图标…",
     "iconTitle": "列表图标",

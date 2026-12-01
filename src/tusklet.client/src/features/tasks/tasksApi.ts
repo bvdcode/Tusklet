@@ -19,6 +19,7 @@ export type TaskList = {
   id: string;
   name: string;
   icon: TaskListIcon | null;
+  color: number | null;
   isInbox: boolean;
   taskCount?: number;
   isMember?: boolean;
@@ -147,18 +148,6 @@ export async function reorderTaskList(
     method: "PUT",
     headers: mutationHeaders(request, true),
     body: JSON.stringify({ targetId, before }),
-  });
-}
-
-export async function setTaskListIcon(
-  id: string,
-  icon: TaskListIcon | null,
-  request: TaskRequest,
-): Promise<void> {
-  await fetchApi(`/api/tasks/lists/${id}/icon`, {
-    method: "PUT",
-    headers: mutationHeaders(request, true),
-    body: JSON.stringify({ icon }),
   });
 }
 

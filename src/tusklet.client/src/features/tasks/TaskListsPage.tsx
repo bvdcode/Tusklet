@@ -121,7 +121,7 @@ export default function TaskListsPage({
                         sx={[taskListActionRow, taskListDropRow]}
                         secondaryAction={actionsFor(list)}
                       >
-                        <TaskListGlyph icon={list.icon} />
+                        <TaskListGlyph icon={list.icon} color={list.color} />
                         <ListItemText
                           title={name}
                           primary={

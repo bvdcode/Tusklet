@@ -14,6 +14,7 @@ export default function TaskListActionsMenu({
   onShare,
   onRename,
   onIcon,
+  onColor,
   onDelete,
 }: {
   id: string;
@@ -25,6 +26,7 @@ export default function TaskListActionsMenu({
   onShare: Action;
   onRename: Action;
   onIcon: Action;
+  onColor: Action;
   onDelete: Action;
 }) {
   const { t } = useTranslation();
@@ -53,6 +55,9 @@ export default function TaskListActionsMenu({
           </MenuItem>,
           <MenuItem key="icon" onClick={() => act(onIcon)}>
             {t("taskLists.chooseIcon")}
+          </MenuItem>,
+          <MenuItem key="color" onClick={() => act(onColor)}>
+            {t("taskLists.chooseColor")}
           </MenuItem>,
           <MenuItem
             key="delete"

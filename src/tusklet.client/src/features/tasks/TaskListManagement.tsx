@@ -5,10 +5,13 @@ import { useId, useState, type ReactNode } from "react";
 import { useHotkeys } from "react-hotkeys-hook";
 import { useTranslation } from "react-i18next";
 import useRowActionsMenu from "../../shared/useRowActionsMenu";
+import { useUserPreferences } from "../accounts/userPreferences";
 import DeleteTaskListDialog from "./DeleteTaskListDialog";
 import { removeMember } from "./listSharingApi";
 import ListSharingDialog from "./ListSharingDialog";
 import TaskListActionsMenu from "./TaskListActionsMenu";
+import { setTaskListAppearance } from "./taskListAppearanceApi";
+import TaskListColorDialog from "./TaskListColorDialog";
 import TaskListIconDialog from "./TaskListIconDialog";
 import type { TaskListIcon } from "./taskListIcons";
 import TaskListNameForm from "./TaskListNameForm";
@@ -16,7 +19,6 @@ import {
   createTaskList,
   deleteTaskList,
   renameTaskList,
-  setTaskListIcon,
   taskItemsKey,
   taskListsKey,
   type TaskList,
@@ -54,6 +56,7 @@ export default function TaskListManagement({
   }) => ReactNode;
 }) {
   const { t } = useTranslation();
+  const { preferences, changePreference } = useUserPreferences();
   const menuId = useId();
   const client = useQueryClient();
   const request = useTaskRequest(requestToken);
@@ -67,6 +70,7 @@ export default function TaskListManagement({
     null,
   );
   const [iconListId, setIconListId] = useState<string | null>(null);
+  const [colorListId, setColorListId] = useState<string | null>(null);
   const [sharingId, setSharingId] = useState<string | null>(null);
   const [deletingId, setDeletingId] = useState<string | null>(null);
   const listsKey = [...taskListsKey, ownerId];
@@ -74,6 +78,7 @@ export default function TaskListManagement({
     (list) => list.id === sharingId && !list.isMember,
   );
   const iconList = lists?.find((list) => list.id === iconListId);
+  const colorList = lists?.find((list) => list.id === colorListId);
   const deleting = lists?.find((list) => list.id === deletingId);
   const menuList =
     menu?.list ?? lists?.find((list) => list.id === contextMenu.target?.id);
@@ -123,9 +128,31 @@ export default function TaskListManagement({
   const changeIcon = useMutation({
     meta: { errorTitle: "taskLists.saveIconError" },
     mutationFn: ({ id, icon }: { id: string; icon: TaskListIcon | null }) =>
-      setTaskListIcon(id, icon, request()),
+      setTaskListAppearance(id, { field: "icon", value: icon }, request()),
     onSuccess: async () => {
       setIconListId(null);
+      await refreshLists();
+    },
+  });
+  const changeColor = useMutation({
+    meta: { errorTitle: "taskLists.saveColorError" },
+    mutationFn: ({
+      id,
+      color,
+    }: {
+      id: string;
+      color: number | null;
+      customColor?: string;
+    }) =>
+      setTaskListAppearance(id, { field: "color", value: color }, request()),
+    onSuccess: async (_, { customColor }) => {
+      if (
+        customColor !== undefined &&
+        customColor !== preferences.lastTaskListColor
+      ) {
+        changePreference({ key: "lastTaskListColor", value: customColor });
+      }
+      setColorListId(null);
       await refreshLists();
     },
   });
@@ -221,6 +248,7 @@ export default function TaskListManagement({
           onShare={(list) => setSharingId(list.id)}
           onRename={(list) => setEditing({ list })}
           onIcon={(list) => setIconListId(list.id)}
+          onColor={(list) => setColorListId(list.id)}
           onDelete={(list) => setDeletingId(list.id)}
         />
       )}
@@ -237,6 +265,18 @@ export default function TaskListManagement({
             changeIcon.mutate({ id: iconList.id, icon });
           }}
           onClose={() => setIconListId(null)}
+        />
+      )}
+      {colorList && (
+        <TaskListColorDialog
+          key={colorList.id}
+          selected={colorList.color}
+          lastCustomColor={preferences.lastTaskListColor}
+          saving={changeColor.isPending}
+          onSelect={(color, customColor) =>
+            changeColor.mutate({ id: colorList.id, color, customColor })
+          }
+          onClose={() => setColorListId(null)}
         />
       )}
       {sharing && (

@@ -185,7 +185,7 @@ export default function WorkspaceControls({
                   direction="row"
                   sx={{ alignItems: "center", width: "100%", minWidth: 0 }}
                 >
-                  <TaskListGlyph icon={list.icon} />
+                  <TaskListGlyph icon={list.icon} color={list.color} />
                   <Typography
                     component="span"
                     variant="inherit"

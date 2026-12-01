@@ -116,7 +116,7 @@ export default function TaskListSidebar({
                       title={name}
                       onClick={() => selectList(list.id)}
                     >
-                      <TaskListGlyph icon={list.icon} />
+                      <TaskListGlyph icon={list.icon} color={list.color} />
                       <ListItemText
                         primary={name}
                         slotProps={{ primary: { noWrap: true } }}

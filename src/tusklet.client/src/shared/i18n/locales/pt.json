@@ -182,6 +182,23 @@
     "unavailable": "O convite expirou, foi revogado ou já foi usado."
   },
   "taskLists": {
+    "chooseColor": "Cor…",
+    "colorTitle": "Cor da lista",
+    "noColor": "Sem cor",
+    "customColor": "Cor personalizada",
+    "saveColorError": "Não foi possível salvar a cor da lista.",
+    "colors": {
+      "rose": "Rosa",
+      "peach": "Pêssego",
+      "yellow": "Amarelo-manteiga",
+      "lime": "Verde-lima",
+      "mint": "Menta",
+      "aqua": "Turquesa",
+      "blue": "Azul-céu",
+      "lavender": "Lavanda",
+      "lilac": "Lilás",
+      "slate": "Azul-ardósia"
+    },
     "reorderError": "Não foi possível reordenar as listas.",
     "chooseIcon": "Ícone…",
     "iconTitle": "Ícone da lista",

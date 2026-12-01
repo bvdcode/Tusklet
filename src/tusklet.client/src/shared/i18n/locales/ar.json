@@ -188,6 +188,23 @@
     "unavailable": "انتهت صلاحية الدعوة أو أُلغيت أو استُخدمت بالفعل."
   },
   "taskLists": {
+    "chooseColor": "اللون…",
+    "colorTitle": "لون القائمة",
+    "noColor": "بلا لون",
+    "customColor": "لون مخصص",
+    "saveColorError": "تعذّر حفظ لون القائمة.",
+    "colors": {
+      "rose": "وردي",
+      "peach": "خوخي",
+      "yellow": "أصفر زبدي",
+      "lime": "أخضر ليموني",
+      "mint": "نعناعي",
+      "aqua": "فيروزي",
+      "blue": "أزرق سماوي",
+      "lavender": "خزامي",
+      "lilac": "ليلكي",
+      "slate": "أزرق أردوازي"
+    },
     "reorderError": "تعذّر تغيير ترتيب القوائم.",
     "chooseIcon": "الأيقونة…",
     "iconTitle": "أيقونة القائمة",

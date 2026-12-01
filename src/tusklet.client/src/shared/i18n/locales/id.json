@@ -180,6 +180,23 @@
     "unavailable": "Undangan sudah kedaluwarsa, dicabut, atau telah digunakan."
   },
   "taskLists": {
+    "chooseColor": "Warna…",
+    "colorTitle": "Warna daftar",
+    "noColor": "Tanpa warna",
+    "customColor": "Warna kustom",
+    "saveColorError": "Warna daftar tidak dapat disimpan.",
+    "colors": {
+      "rose": "Merah muda",
+      "peach": "Persik",
+      "yellow": "Kuning mentega",
+      "lime": "Hijau limau",
+      "mint": "Mint",
+      "aqua": "Toska",
+      "blue": "Biru langit",
+      "lavender": "Lavender",
+      "lilac": "Lilak",
+      "slate": "Biru sabak"
+    },
     "reorderError": "Urutan daftar tidak dapat diubah.",
     "chooseIcon": "Ikon…",
     "iconTitle": "Ikon daftar",

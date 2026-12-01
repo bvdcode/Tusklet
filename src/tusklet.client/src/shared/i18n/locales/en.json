@@ -180,6 +180,23 @@
     "unavailable": "This invitation has expired, was revoked or has already been used."
   },
   "taskLists": {
+    "chooseColor": "Color…",
+    "colorTitle": "List color",
+    "noColor": "No color",
+    "customColor": "Custom color",
+    "saveColorError": "Could not save the list color.",
+    "colors": {
+      "rose": "Rose",
+      "peach": "Peach",
+      "yellow": "Butter yellow",
+      "lime": "Lime green",
+      "mint": "Mint",
+      "aqua": "Aqua",
+      "blue": "Sky blue",
+      "lavender": "Lavender",
+      "lilac": "Lilac",
+      "slate": "Slate blue"
+    },
     "reorderError": "Could not reorder the lists.",
     "chooseIcon": "Icon…",
     "iconTitle": "List icon",
