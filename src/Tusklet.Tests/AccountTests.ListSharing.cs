@@ -68,6 +68,20 @@ namespace Tusklet.Tests
             Assert.That(clearIcon.StatusCode, Is.EqualTo(HttpStatusCode.NoContent));
             Assert.That((await member.GetFromJsonAsync<TaskListSummaryDto[]>("/api/tasks/lists"))!.Single().Icon, Is.Null);
 
+            using HttpResponseMessage invalidColor = await SendAsync(owner, ownerSession, HttpMethod.Put, $"{listUrl}/color", new { color = 0x1000000 });
+            using HttpResponseMessage memberColor = await SendAsync(member, memberSession, HttpMethod.Put, $"{listUrl}/color", new { color = 0xACCBF4 });
+            using HttpResponseMessage setColor = await SendAsync(owner, ownerSession, HttpMethod.Put, $"{listUrl}/color", new { color = 0 });
+            Assert.Multiple(() =>
+            {
+                Assert.That(invalidColor.StatusCode, Is.EqualTo(HttpStatusCode.BadRequest));
+                Assert.That(memberColor.StatusCode, Is.EqualTo(HttpStatusCode.NotFound));
+                Assert.That(setColor.StatusCode, Is.EqualTo(HttpStatusCode.NoContent));
+            });
+            Assert.That((await member.GetFromJsonAsync<TaskListSummaryDto[]>("/api/tasks/lists"))!.Single().Color, Is.EqualTo(0));
+            using HttpResponseMessage clearColor = await SendAsync(owner, ownerSession, HttpMethod.Put, $"{listUrl}/color", new { color = (int?)null });
+            Assert.That(clearColor.StatusCode, Is.EqualTo(HttpStatusCode.NoContent));
+            Assert.That((await member.GetFromJsonAsync<TaskListSummaryDto[]>("/api/tasks/lists"))!.Single().Color, Is.Null);
+
             using HttpResponseMessage add = await SendAsync(member, memberSession, HttpMethod.Post, "/api/tasks",
                 new { listId, title = "Milk" });
             Assert.That(add.StatusCode, Is.EqualTo(HttpStatusCode.Created));

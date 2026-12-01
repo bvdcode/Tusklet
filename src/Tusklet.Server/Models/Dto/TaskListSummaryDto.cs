@@ -9,6 +9,7 @@ namespace Tusklet.Server.Models.Dto
     {
         public required string Name { get; init; }
         public TaskListIcon? Icon { get; init; }
+        public int? Color { get; init; }
         public bool IsInbox { get; init; }
         public bool IsMember { get; init; }
         public bool IsShared { get; init; }

@@ -30,6 +30,9 @@ namespace Tusklet.Server.Database
         [Column("icon")]
         public TaskListIcon? Icon { get; set; }
 
+        [Column("color")]
+        public int? Color { get; set; }
+
         public ICollection<TaskListMember> Members { get; set; } = [];
 
         [Column("position")]
