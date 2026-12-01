@@ -16,14 +16,18 @@ namespace Tusklet.Server.Mcp
     [McpServerToolType]
     public class McpTaskTools(IMediator mediator, IHttpContextAccessor http)
     {
+        private const string OAuthSecurity = "[{\"type\":\"oauth2\",\"scopes\":[\"" + McpRoutes.Scope + "\"]}]";
+
         private Guid OwnerId => http.HttpContext is HttpContext context && Session.GetUserId(context.User) is Guid ownerId
             ? ownerId : throw new McpException("An active Tusklet session is required.");
 
         [McpServerTool(Name = "list_task_lists", ReadOnly = true, Destructive = false, OpenWorld = false)]
+        [McpMeta("securitySchemes", JsonValue = OAuthSecurity)]
         [Description("List the signed-in user's task lists and task counts.")]
         public Task<List<TaskListSummaryDto>> ListTaskListsAsync(CancellationToken ct) => mediator.Send(new ReadTaskLists(OwnerId), ct);
 
         [McpServerTool(Name = "find_tasks", ReadOnly = true, Destructive = false, OpenWorld = false)]
+        [McpMeta("securitySchemes", JsonValue = OAuthSecurity)]
         [Description("Find the signed-in user's tasks by title or note, optionally within a list.")]
         public Task<List<TaskItemSummaryDto>> FindTasksAsync(CancellationToken ct,
             [Description("Words to find in the task title or note.")] string? search = null,
@@ -37,6 +41,7 @@ namespace Tusklet.Server.Mcp
         }
 
         [McpServerTool(Name = "get_task", ReadOnly = true, Destructive = false, OpenWorld = false)]
+        [McpMeta("securitySchemes", JsonValue = OAuthSecurity)]
         [Description("Get a task by ID, including its note, checklist, and archived state.")]
         public async Task<TaskItemSummaryDto> GetTaskAsync(Guid taskId, CancellationToken ct)
         {
@@ -45,6 +50,7 @@ namespace Tusklet.Server.Mcp
         }
 
         [McpServerTool(Name = "create_task", ReadOnly = false, Destructive = false, OpenWorld = false)]
+        [McpMeta("securitySchemes", JsonValue = OAuthSecurity)]
         [Description("Create a task in a selected list or the default list.")]
         public async Task<Guid> CreateTaskAsync(string title, CancellationToken ct, Guid? listId = null, string? note = null,
             DateOnly? dueDate = null, bool isImportant = false)
@@ -56,6 +62,7 @@ namespace Tusklet.Server.Mcp
         }
 
         [McpServerTool(Name = "update_task", ReadOnly = false, Destructive = false, Idempotent = true, OpenWorld = false)]
+        [McpMeta("securitySchemes", JsonValue = OAuthSecurity)]
         [Description("Update a task's title, note, date, list, importance, or archive status.")]
         public async Task<bool> UpdateTaskAsync(Guid taskId, UpdateTaskInput changes, CancellationToken ct)
         {
@@ -68,6 +75,7 @@ namespace Tusklet.Server.Mcp
         }
 
         [McpServerTool(Name = "set_task_completion", ReadOnly = false, Destructive = false, Idempotent = true, OpenWorld = false)]
+        [McpMeta("securitySchemes", JsonValue = OAuthSecurity)]
         [Description("Complete or reopen a task.")]
         public Task<bool> SetTaskCompletionAsync(Guid taskId, bool completed, CancellationToken ct) =>
             mediator.Send(new SetTaskCompletion(OwnerId, taskId, completed), ct);

@@ -26,14 +26,14 @@ namespace Tusklet.Server.Mcp
         public static bool CanAuthorize(HttpRequest request) =>
             Uri.TryCreate(Origin(request), UriKind.Absolute, out Uri? uri) && (request.IsHttps || uri.IsLoopback);
 
-        public string? Register(string? name, string[]? redirectUris)
+        internal (string Id, string Name)? Register(string? name, string[]? redirectUris)
         {
             if (redirectUris is not { Length: > 0 and <= 5 } || redirectUris.Any(uri => !IsRedirect(uri)))
             {
                 return null;
             }
             string clientName = CleanName(name);
-            return protection.Protect(ClientPurpose, new McpClient(clientName, redirectUris));
+            return (protection.Protect(ClientPurpose, new McpClient(clientName, redirectUris)), clientName);
         }
 
         internal McpConsent? Authorize(McpAuthorizationInput input, string resource)
