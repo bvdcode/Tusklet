@@ -26,7 +26,7 @@ namespace Tusklet.Server.Handlers.Auth
 
             string normalizedUsername = username.ToUpperInvariant();
             User? user = await FindUserAsync(normalizedUsername, ct);
-            if (user is null && demo.Enabled)
+            if (user is null && demo.Enabled && !request.Input.ExistingAccountOnly)
             {
                 User? guest = await TryCreateGuestAsync(username, normalizedUsername, request.Input.Password, ct);
                 if (guest is not null)
