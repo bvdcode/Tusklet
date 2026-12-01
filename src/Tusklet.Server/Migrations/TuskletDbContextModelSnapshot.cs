@@ -19,7 +19,7 @@ namespace Tusklet.Server.Data.Migrations
         // If you encounter a merge conflict in the line below, it means you need to
         // discard one of the migration branches and recreate its migrations on top of
         // the other branch. See https://aka.ms/efcore-docs-migrations-conflicts for more info.
-        public override string LastMigrationId => "20261130082119_AddTaskArchive";
+        public override string LastMigrationId => "20261201181915_ShareTaskLists";
 
         protected override void BuildModel(ModelBuilder modelBuilder)
         {
@@ -517,6 +517,78 @@ namespace Tusklet.Server.Data.Migrations
                     b.ToTable("task_lists");
                 });
 
+            modelBuilder.Entity("Tusklet.Server.Database.TaskListInvitation", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid")
+                        .HasColumnName("id");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("created_at");
+
+                    b.Property<DateTime>("ExpiresAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("expires_at");
+
+                    b.Property<Guid>("TaskListId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("task_list_id");
+
+                    b.Property<string>("TokenHash")
+                        .IsRequired()
+                        .HasMaxLength(64)
+                        .HasColumnType("character varying(64)")
+                        .HasColumnName("token_hash");
+
+                    b.Property<DateTime>("UpdatedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("updated_at");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("TaskListId");
+
+                    b.HasIndex("TokenHash")
+                        .IsUnique();
+
+                    b.ToTable("task_list_invitations");
+                });
+
+            modelBuilder.Entity("Tusklet.Server.Database.TaskListMember", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid")
+                        .HasColumnName("id");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("created_at");
+
+                    b.Property<Guid>("TaskListId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("task_list_id");
+
+                    b.Property<DateTime>("UpdatedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("updated_at");
+
+                    b.Property<Guid>("UserId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("user_id");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("TaskListId");
+
+                    b.HasIndex("UserId", "TaskListId")
+                        .IsUnique();
+
+                    b.ToTable("task_list_members");
+                });
+
             modelBuilder.Entity("Tusklet.Server.Database.TaskStep", b =>
                 {
                     b.Property<Guid>("Id")
@@ -721,6 +793,36 @@ namespace Tusklet.Server.Data.Migrations
                     b.Navigation("Owner");
                 });
 
+            modelBuilder.Entity("Tusklet.Server.Database.TaskListInvitation", b =>
+                {
+                    b.HasOne("Tusklet.Server.Database.TaskList", "TaskList")
+                        .WithMany()
+                        .HasForeignKey("TaskListId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.Navigation("TaskList");
+                });
+
+            modelBuilder.Entity("Tusklet.Server.Database.TaskListMember", b =>
+                {
+                    b.HasOne("Tusklet.Server.Database.TaskList", "TaskList")
+                        .WithMany("Members")
+                        .HasForeignKey("TaskListId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("Tusklet.Server.Database.User", "User")
+                        .WithMany()
+                        .HasForeignKey("UserId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.Navigation("TaskList");
+
+                    b.Navigation("User");
+                });
+
             modelBuilder.Entity("Tusklet.Server.Database.TaskStep", b =>
                 {
                     b.HasOne("Tusklet.Server.Database.TaskItem", "TaskItem")
@@ -735,6 +837,11 @@ namespace Tusklet.Server.Data.Migrations
             modelBuilder.Entity("Tusklet.Server.Database.TaskItem", b =>
                 {
                     b.Navigation("Links");
+                });
+
+            modelBuilder.Entity("Tusklet.Server.Database.TaskList", b =>
+                {
+                    b.Navigation("Members");
                 });
     #pragma warning restore 612, 618
         }

@@ -27,6 +27,8 @@ namespace Tusklet.Server.Database
         [MaxLength(255)]
         public string Name { get; set; } = null!;
 
+        public ICollection<TaskListMember> Members { get; set; } = [];
+
         [Column("position")]
         public int Position { get; set; }
     }
