@@ -65,6 +65,31 @@
     "logoutError": "无法退出登录。",
     "unlinkError": "无法取消关联 OpenID 账号。"
   },
+  "mcp": {
+    "title": "MCP",
+    "enable": "启用 MCP",
+    "endpoint": "MCP 服务器地址",
+    "copy": "复制地址",
+    "copied": "已复制 MCP 地址。",
+    "copyError": "无法复制 MCP 地址。",
+    "saveError": "无法保存 MCP 设置。",
+    "consentError": "无法打开连接请求。",
+    "connect": "将 {{name}} 连接到 Tusklet？",
+    "access": "此客户端可以读取你的列表以及读取或编辑你的任务。",
+    "disabled": "请在个人资料中启用 MCP 以连接此客户端。",
+    "allow": "允许",
+    "deny": "拒绝",
+    "disconnect": "断开连接",
+    "disconnectError": "无法断开 MCP 客户端。"
+  },
+  "proxy": {
+    "title": "受信任的代理",
+    "network": "IP 地址或 CIDR",
+    "observed": "连接地址",
+    "useObserved": "使用此地址",
+    "invalid": "请输入有效的 IP 地址或 CIDR 网络。",
+    "mismatch": "此 IP 地址或网络与已连接的代理不匹配。"
+  },
   "provider": {
     "issuer": "颁发者 URL",
     "clientId": "客户端 ID",

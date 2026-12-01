@@ -7,14 +7,15 @@ using Microsoft.EntityFrameworkCore;
 
 namespace Tusklet.Server.Handlers.Auth
 {
-    internal record EndAccountSession(Guid UserId, Guid Id) : IRequest<bool>;
+    internal record EndAccountSession(Guid UserId, Guid Id, SignInMethod? Method = null) : IRequest<bool>;
 
     internal class EndAccountSessionHandler(TuskletDbContext db) : IRequestHandler<EndAccountSession, bool>
     {
         public async Task<bool> Handle(EndAccountSession request, CancellationToken ct)
         {
             AccountSession? session = await db.AccountSessions.SingleOrDefaultAsync(item =>
-                item.UserId == request.UserId && item.Id == request.Id, ct);
+                item.UserId == request.UserId && item.Id == request.Id
+                && (request.Method == null || item.Method == request.Method), ct);
             if (session is null)
             {
                 return false;

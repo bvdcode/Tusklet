@@ -1,6 +1,7 @@
 import {
   Alert,
   Button,
+  Divider,
   Paper,
   Skeleton,
   Stack,
@@ -12,6 +13,7 @@ import { apiErrorMessage } from "../../shared/apiErrorMessage";
 import { ApiError } from "../../shared/apiRequest";
 import { settingsPageSurface } from "../../shared/pageLayout";
 import ProviderForm from "./ProviderForm";
+import TrustedProxySettings from "./TrustedProxySettings";
 import {
   changeAccount,
   readOpenIdSettings,
@@ -102,6 +104,8 @@ export default function AdminPage({ requestToken }: { requestToken: string }) {
             </Button>
           </Stack>
         )}
+        <Divider />
+        <TrustedProxySettings requestToken={requestToken} />
       </Stack>
     </Paper>
   );

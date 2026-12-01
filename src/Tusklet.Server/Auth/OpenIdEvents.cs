@@ -4,16 +4,22 @@
 using EasyExtensions.Mediator;
 using Microsoft.AspNetCore.Authentication;
 using Microsoft.AspNetCore.Authentication.OpenIdConnect;
+using Microsoft.AspNetCore.WebUtilities;
 using System.Security.Claims;
 using Tusklet.Server.Handlers.Auth.OpenId;
+using Tusklet.Server.Mcp;
 using Tusklet.Server.Models;
 
 namespace Tusklet.Server.Auth
 {
     internal static class OpenIdEvents
     {
-        public static string FailureLocation(string? linkSession)
+        public static string FailureLocation(string? linkSession, string? returnUri = null)
         {
+            if (IsMcpConsent(returnUri))
+            {
+                return QueryHelpers.AddQueryString(returnUri!, "openid", "failed");
+            }
             return linkSession is null ? "/?openid=failed" : "/profile?openid=failed";
         }
 
@@ -21,7 +27,7 @@ namespace Tusklet.Server.Auth
         {
             if (configuration is null)
             {
-                context.Response.Redirect(FailureLocation(context.Properties.GetString(OpenIdOptions.LinkSessionKey)));
+                context.Response.Redirect(FailureLocation(context.Properties.GetString(OpenIdOptions.LinkSessionKey), context.Properties.RedirectUri));
                 context.HandleResponse();
                 return Task.CompletedTask;
             }
@@ -38,7 +44,7 @@ namespace Tusklet.Server.Auth
             string? issuer = identity?.FindFirstValue("iss");
             string? subject = identity?.FindFirstValue("sub");
             string? linkSession = context.Properties?.GetString(OpenIdOptions.LinkSessionKey);
-            string failureLocation = FailureLocation(linkSession);
+            string failureLocation = FailureLocation(linkSession, context.ReturnUri);
             if (string.IsNullOrEmpty(issuer) || string.IsNullOrEmpty(subject)
                 || issuer.Length > 512 || subject.Length > 255
                 || !Guid.TryParse(context.Properties?.GetString(OpenIdOptions.RevisionKey), out Guid revision))
@@ -75,7 +81,8 @@ namespace Tusklet.Server.Auth
             {
                 await Session.SignInAsync(http, user, context.Properties?.GetString("timeZone"), SignInMethod.OpenId);
             }
-            context.Response.Redirect(linkUserId is null ? "/" : "/profile?openid=linked");
+            string destination = IsMcpConsent(context.ReturnUri) ? context.ReturnUri! : "/";
+            context.Response.Redirect(linkUserId is null ? destination : "/profile?openid=linked");
         }
 
         private static string? ReadPictureUrl(string? value)
@@ -92,8 +99,10 @@ namespace Tusklet.Server.Auth
         public static Task FailAsync(RemoteFailureContext context)
         {
             context.HandleResponse();
-            context.Response.Redirect(FailureLocation(context.Properties?.GetString(OpenIdOptions.LinkSessionKey)));
+            context.Response.Redirect(FailureLocation(context.Properties?.GetString(OpenIdOptions.LinkSessionKey), context.Properties?.RedirectUri));
             return Task.CompletedTask;
         }
+
+        private static bool IsMcpConsent(string? url) => url?.StartsWith(McpRoutes.ConsentPage + "?request=", StringComparison.Ordinal) == true;
     }
 }

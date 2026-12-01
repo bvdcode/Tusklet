@@ -3,6 +3,7 @@
 
 using EasyExtensions.Quartz.Extensions;
 using Tusklet.Server.Extensions;
+using Tusklet.Server.Mcp;
 using Tusklet.Server.Services;
 
 namespace Tusklet.Server
@@ -16,7 +17,8 @@ namespace Tusklet.Server
             builder.Services.AddHealthChecks();
             builder.Services.AddMediator();
             builder.Services.AddAccounts();
-            builder.Services.AddClientAddressForwarding(builder.Configuration);
+            builder.Services.AddTuskletMcp();
+            builder.Services.AddClientAddressForwarding();
             builder.Services.AddQuartzJobs(configureService: options =>
             {
                 options.AwaitApplicationStarted = false;
@@ -26,7 +28,8 @@ namespace Tusklet.Server
             builder.Services.AddSingleton<CounterState>();
 
             WebApplication app = builder.Build();
-            app.UseForwardedHeaders();
+            app.UseClientAddressForwarding();
+            app.UseMcpOriginValidation();
             app.UseDefaultFiles();
             app.UseStaticFiles();
             app.UseRouting();
@@ -35,11 +38,13 @@ namespace Tusklet.Server
             app.UseRateLimiter();
             app.UseAuthorization();
             app.MapControllers();
+            app.MapTuskletMcp();
             app.MapHealthChecks("/health");
             app.MapFallbackToFile("/tasks", "index.html");
             app.MapFallbackToFile("/tasks/{taskId:guid}", "index.html");
             app.MapFallbackToFile("/profile", "index.html");
             app.MapFallbackToFile("/admin", "index.html");
+            app.MapFallbackToFile(McpRoutes.ConsentPage, "index.html");
 
             return app.RunAsync();
         }

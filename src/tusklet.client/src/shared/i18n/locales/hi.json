@@ -65,6 +65,31 @@
     "logoutError": "साइन आउट नहीं हो सका।",
     "unlinkError": "OpenID खाता हटाया नहीं जा सका।"
   },
+  "mcp": {
+    "title": "MCP",
+    "enable": "MCP चालू करें",
+    "endpoint": "MCP सर्वर का URL",
+    "copy": "URL कॉपी करें",
+    "copied": "MCP URL कॉपी हो गया।",
+    "copyError": "MCP URL कॉपी नहीं हो सका।",
+    "saveError": "MCP सेटिंग सहेजी नहीं जा सकीं।",
+    "consentError": "कनेक्शन अनुरोध खोला नहीं जा सका।",
+    "connect": "{{name}} को Tusklet से जोड़ें?",
+    "access": "यह क्लाइंट आपकी सूचियाँ पढ़ सकता है और आपके कार्य पढ़ या संपादित कर सकता है।",
+    "disabled": "इस क्लाइंट को जोड़ने के लिए प्रोफ़ाइल में MCP चालू करें।",
+    "allow": "अनुमति दें",
+    "deny": "अस्वीकार करें",
+    "disconnect": "डिस्कनेक्ट करें",
+    "disconnectError": "MCP क्लाइंट डिस्कनेक्ट नहीं हो सका।"
+  },
+  "proxy": {
+    "title": "विश्वसनीय प्रॉक्सी",
+    "network": "IP पता या CIDR",
+    "observed": "कनेक्शन का पता",
+    "useObserved": "यह पता उपयोग करें",
+    "invalid": "मान्य IP पता या CIDR नेटवर्क डालें।",
+    "mismatch": "IP पता या नेटवर्क जुड़े हुए प्रॉक्सी से मेल नहीं खाता।"
+  },
   "provider": {
     "issuer": "जारीकर्ता का URL",
     "clientId": "क्लाइंट आईडी",

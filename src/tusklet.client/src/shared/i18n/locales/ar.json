@@ -65,6 +65,31 @@
     "logoutError": "تعذّر تسجيل الخروج.",
     "unlinkError": "تعذّر فك ربط حساب OpenID."
   },
+  "mcp": {
+    "title": "MCP",
+    "enable": "تفعيل MCP",
+    "endpoint": "عنوان خادم MCP",
+    "copy": "نسخ العنوان",
+    "copied": "تم نسخ عنوان MCP.",
+    "copyError": "تعذّر نسخ عنوان MCP.",
+    "saveError": "تعذّر حفظ إعدادات MCP.",
+    "consentError": "تعذّر فتح طلب الاتصال.",
+    "connect": "هل تريد ربط {{name}} بـ Tusklet؟",
+    "access": "يمكن لهذا العميل قراءة قوائمك وقراءة مهامك أو تعديلها.",
+    "disabled": "فعّل MCP في ملفك الشخصي لربط هذا العميل.",
+    "allow": "سماح",
+    "deny": "رفض",
+    "disconnect": "قطع الاتصال",
+    "disconnectError": "تعذّر قطع اتصال عميل MCP."
+  },
+  "proxy": {
+    "title": "الوكيل الموثوق",
+    "network": "عنوان IP أو CIDR",
+    "observed": "عنوان الاتصال",
+    "useObserved": "استخدام هذا العنوان",
+    "invalid": "أدخل عنوان IP أو شبكة CIDR صالحة.",
+    "mismatch": "عنوان IP أو الشبكة لا يطابق الوكيل المتصل."
+  },
   "provider": {
     "issuer": "عنوان URL للمُصدِر",
     "clientId": "معرّف العميل",

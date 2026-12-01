@@ -8,22 +8,42 @@ using Tusklet.Server.Models.Dto;
 
 namespace Tusklet.Server.Handlers.Tasks
 {
-    internal record ReadTaskItems(Guid OwnerId, Guid? ListId, bool Archived) : IRequest<List<TaskItemSummaryDto>>;
+    internal record ReadTaskItems(Guid OwnerId, Guid? ListId, bool? Archived, Guid? TaskId = null,
+        string? Search = null, int? Limit = null) : IRequest<List<TaskItemSummaryDto>>;
 
     internal class ReadTaskItemsHandler(TuskletDbContext db) : IRequestHandler<ReadTaskItems, List<TaskItemSummaryDto>>
     {
         public Task<List<TaskItemSummaryDto>> Handle(ReadTaskItems request, CancellationToken ct)
         {
-            IQueryable<TaskItem> tasks = db.TaskItems.Where(task => task.TaskList.OwnerId == request.OwnerId
-                && (task.ArchivedAt != null) == request.Archived);
+            IQueryable<TaskItem> tasks = db.TaskItems.Where(task => task.TaskList.OwnerId == request.OwnerId);
+            if (request.Archived is bool archived)
+            {
+                tasks = tasks.Where(task => (task.ArchivedAt != null) == archived);
+            }
             if (request.ListId is Guid listId)
             {
                 tasks = tasks.Where(task => task.TaskListId == listId);
             }
+            if (request.TaskId is Guid taskId)
+            {
+                tasks = tasks.Where(task => task.Id == taskId);
+            }
+            if (!string.IsNullOrWhiteSpace(request.Search))
+            {
+                string search = request.Search.Trim().Replace("\\", "\\\\").Replace("%", "\\%").Replace("_", "\\_");
+                string pattern = $"%{search}%";
+                tasks = tasks.Where(task => EF.Functions.ILike(task.Title, pattern, "\\")
+                    || (task.Note != null && EF.Functions.ILike(task.Note, pattern, "\\")));
+            }
 
-            return tasks.AsSplitQuery().OrderBy(task => task.TaskList.Position).ThenBy(task => task.TaskListId)
-                .ThenBy(task => task.Position).ThenBy(task => task.Id)
-                .Select(task => new TaskItemSummaryDto
+            tasks = tasks.AsSplitQuery().OrderBy(task => task.TaskList.Position).ThenBy(task => task.TaskListId)
+                .ThenBy(task => task.Position).ThenBy(task => task.Id);
+            if (request.Limit is int limit)
+            {
+                tasks = tasks.Take(limit);
+            }
+
+            return tasks.Select(task => new TaskItemSummaryDto
                 {
                     Id = task.Id,
                     ListId = task.TaskListId,

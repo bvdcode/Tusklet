@@ -16,9 +16,10 @@ import { changeAccount, type SessionStatus, sessionKey } from "./accountsApi";
 
 type Props = {
   session: SessionStatus;
+  mcpRequest?: string | null;
 };
 
-export default function SignInForm({ session }: Props) {
+export default function SignInForm({ session, mcpRequest }: Props) {
   const { t } = useTranslation();
   const queryClient = useQueryClient();
   const { setupRequired, requestToken, openIdEnabled } = session;
@@ -117,6 +118,7 @@ export default function SignInForm({ session }: Props) {
             redirecting={redirecting}
             setRedirecting={setRedirecting}
             disabled={signIn.isPending}
+            mcpRequest={mcpRequest}
           />
         </Stack>
       )}

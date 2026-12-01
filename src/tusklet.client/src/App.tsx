@@ -14,10 +14,12 @@ import { readSession, sessionKey } from "./features/accounts/accountsApi";
 import AccountPageLayout from "./features/accounts/AccountPageLayout";
 import AccountLayout from "./features/accounts/AccountLayout";
 import AdminPage from "./features/accounts/AdminPage";
+import McpConsentPage from "./features/accounts/McpConsentPage";
 import ProfilePage from "./features/accounts/ProfilePage";
 import SignInForm from "./features/accounts/SignInForm";
 import useAccountPush from "./features/accounts/useAccountPush";
 import UserPreferencesProvider from "./features/accounts/UserPreferencesProvider";
+import { mcpConsentPath } from "./features/accounts/mcpApi";
 import TaskListsPage from "./features/tasks/TaskListsPage";
 import { taskListsPath, tasksPath } from "./features/tasks/taskRoutes";
 import TaskRealtimeProvider from "./features/tasks/TaskRealtimeProvider";
@@ -30,6 +32,9 @@ import usePwaInstall from "./shared/usePwaInstall";
 export default function App() {
   const { t } = useTranslation();
   const [searchParams, setSearchParams] = useSearchParams();
+  const mcpRequest = useMatch(mcpConsentPath)
+    ? searchParams.get("request")
+    : null;
   const [openIdOutcome, setOpenIdOutcome] = useState(() =>
     searchParams.get("openid"),
   );
@@ -132,6 +137,10 @@ export default function App() {
                 }
               />
               <Route
+                path={mcpConsentPath}
+                element={<McpConsentPage requestToken={requestToken} />}
+              />
+              <Route
                 path="/admin"
                 element={
                   user.isAdmin ? (
@@ -155,6 +164,7 @@ export default function App() {
       <SignInForm
         key={String(session.data.setupRequired)}
         session={session.data}
+        mcpRequest={mcpRequest}
       />
     </AccountLayout>
   );

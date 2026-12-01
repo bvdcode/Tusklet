@@ -112,6 +112,7 @@ export default function SecuritySettings({
           key={dialog}
           mode={dialog}
           userId={user.id}
+          requestToken={session.requestToken}
           onClose={() => setDialog(null)}
         />
       )}

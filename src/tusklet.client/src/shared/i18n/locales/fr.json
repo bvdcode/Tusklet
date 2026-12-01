@@ -65,6 +65,31 @@
     "logoutError": "Impossible de se déconnecter.",
     "unlinkError": "Impossible de dissocier le compte OpenID."
   },
+  "mcp": {
+    "title": "MCP",
+    "enable": "Activer MCP",
+    "endpoint": "URL du serveur MCP",
+    "copy": "Copier l’URL",
+    "copied": "URL MCP copiée.",
+    "copyError": "Impossible de copier l’URL MCP.",
+    "saveError": "Impossible d’enregistrer les réglages MCP.",
+    "consentError": "Impossible d’ouvrir la demande de connexion.",
+    "connect": "Connecter {{name}} à Tusklet ?",
+    "access": "Ce client peut lire vos listes et lire ou modifier vos tâches.",
+    "disabled": "Activez MCP dans votre profil pour connecter ce client.",
+    "allow": "Autoriser",
+    "deny": "Refuser",
+    "disconnect": "Déconnecter",
+    "disconnectError": "Impossible de déconnecter le client MCP."
+  },
+  "proxy": {
+    "title": "Proxy de confiance",
+    "network": "Adresse IP ou CIDR",
+    "observed": "Adresse de connexion",
+    "useObserved": "Utiliser cette adresse",
+    "invalid": "Saisissez une adresse IP ou un réseau CIDR valide.",
+    "mismatch": "Cette adresse IP ou ce réseau ne correspond pas au proxy connecté."
+  },
   "provider": {
     "issuer": "URL de l’émetteur",
     "clientId": "Identifiant client",

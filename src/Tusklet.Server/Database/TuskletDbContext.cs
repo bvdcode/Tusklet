@@ -12,6 +12,7 @@ namespace Tusklet.Server.Database
     {
         public DbSet<User> Users => Set<User>();
         public DbSet<AccountSession> AccountSessions => Set<AccountSession>();
+        public DbSet<TrustedProxySetting> TrustedProxySettings => Set<TrustedProxySetting>();
         public DbSet<OpenIdProvider> OpenIdProviders => Set<OpenIdProvider>();
         public DbSet<ExternalIdentity> ExternalIdentities => Set<ExternalIdentity>();
         public DbSet<TaskList> TaskLists => Set<TaskList>();

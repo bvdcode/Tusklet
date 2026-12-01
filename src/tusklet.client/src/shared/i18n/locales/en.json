@@ -65,6 +65,31 @@
     "logoutError": "Could not sign out.",
     "unlinkError": "Could not unlink the OpenID account."
   },
+  "mcp": {
+    "title": "MCP",
+    "enable": "Enable MCP",
+    "endpoint": "MCP server URL",
+    "copy": "Copy URL",
+    "copied": "MCP URL copied.",
+    "copyError": "Could not copy the MCP URL.",
+    "saveError": "Could not save MCP settings.",
+    "consentError": "Could not open the connection request.",
+    "connect": "Connect {{name}} to Tusklet?",
+    "access": "This client can read your lists and read or edit your tasks.",
+    "disabled": "Enable MCP in your profile to connect this client.",
+    "allow": "Allow",
+    "deny": "Deny",
+    "disconnect": "Disconnect",
+    "disconnectError": "Could not disconnect the MCP client."
+  },
+  "proxy": {
+    "title": "Trusted proxy",
+    "network": "IP address or CIDR",
+    "observed": "Connecting address",
+    "useObserved": "Use this address",
+    "invalid": "Enter a valid IP address or CIDR network.",
+    "mismatch": "This IP address or network does not match the connecting proxy."
+  },
   "provider": {
     "issuer": "Issuer URL",
     "clientId": "Client ID",

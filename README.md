@@ -52,7 +52,15 @@ Configure one OpenID Connect provider per Tusklet instance.
 
 The local password remains available for administration. OpenID sign-in is limited to accounts linked from a signed-in profile.
 
-Under **Profile settings → Security**, you can change your local password and view active sessions and recent sign-ins. If Tusklet runs behind a reverse proxy, set `TUSKLET_TRUSTED_PROXY_NETWORK` to the proxy's IP network in CIDR notation to record the client IP forwarded by that proxy.
+Under **Profile settings → Security**, you can change your local password and view active sessions and recent sign-ins.
+
+If Tusklet runs behind a reverse proxy, open **Administration → Trusted proxy** and enter the proxy's IP address or CIDR. When connecting through your proxy, **Use address** fills in the address Tusklet sees on the connection. Once saved, Tusklet uses that proxy's forwarded client address and HTTPS scheme for new requests. The `TUSKLET_TRUSTED_PROXY_NETWORK` environment variable can provide the initial setting before it is saved in Administration.
+
+## MCP
+
+Enable **MCP → Allow MCP access** in **Profile settings**, copy the server URL, and add it to a client that supports Streamable HTTP with OAuth. Sign in to Tusklet and approve the connection when prompted. The client can read your task lists, find and inspect tasks, create or edit tasks, and complete or reopen them.
+
+To disconnect a client, go to **Profile settings → Security → Active sessions**. Turning off MCP disconnects all MCP clients from your account.
 
 ## Sign-in notifications
 

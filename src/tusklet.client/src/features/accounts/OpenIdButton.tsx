@@ -11,6 +11,7 @@ type Props = {
   redirecting: boolean;
   setRedirecting: (value: boolean) => void;
   disabled: boolean;
+  mcpRequest?: string | null;
 };
 
 export default function OpenIdButton({
@@ -19,6 +20,7 @@ export default function OpenIdButton({
   redirecting,
   setRedirecting,
   disabled,
+  mcpRequest,
 }: Props) {
   const { t } = useTranslation();
 
@@ -57,6 +59,9 @@ export default function OpenIdButton({
           name="timeZone"
           value={Intl.DateTimeFormat().resolvedOptions().timeZone}
         />
+      )}
+      {action === "login" && mcpRequest && (
+        <input type="hidden" name="mcpRequest" value={mcpRequest} />
       )}
       <Button
         type="submit"
