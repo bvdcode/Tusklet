@@ -13,6 +13,7 @@ import DeleteTaskDialog from "./DeleteTaskDialog";
 import ScrollToTopButton from "./ScrollToTopButton";
 import TaskCreateFab from "./TaskCreateFab";
 import TaskDetailsPanel from "./TaskDetailsPanel";
+import TaskEmptyState from "./TaskEmptyState";
 import TaskLoadError from "./TaskLoadError";
 import TaskFilterChip from "./TaskFilterChip";
 import TaskGroupNavigation from "./TaskGroupNavigation";
@@ -31,7 +32,6 @@ import {
 import {
   taskListColumn,
   taskListFrame,
-  taskListNotice,
   taskListViewport,
   taskWorkspaceHeading,
   taskWorkspaceLayout,
@@ -67,7 +67,6 @@ export default function Workspace(account: AccountPage) {
   const requestToken = account.session.requestToken;
   const taskRequest = useTaskRequest(requestToken);
   const listsKey = [...taskListsKey, ownerId];
-  const itemsKey = [...taskItemsKey, ownerId];
   const lists = useQuery({
     queryKey: listsKey,
     queryFn: ({ signal }) => readTaskLists(signal),
@@ -105,13 +104,16 @@ export default function Workspace(account: AccountPage) {
       setCreating(false);
       await Promise.all([
         queryClient.invalidateQueries({ queryKey: listsKey }),
-        queryClient.invalidateQueries({ queryKey: itemsKey }),
+        queryClient.invalidateQueries({ queryKey: [...taskItemsKey, ownerId] }),
       ]);
     },
   });
   const completion = useTaskCompletion(ownerId, requestToken);
   const deletion = useTaskDeletion(ownerId, requestToken, closeDetails);
   const canCreate = !!lists.data && !filters.archived && !create.isPending;
+  const showEmpty = !loading && !loadError && !hasEntries;
+  const filtered = (searchOpen && !!search.trim()) || filters.filter !== null;
+  const showEmptyCreate = showEmpty && !filtered && !filters.archived;
 
   function changeSearch(value: string) {
     scroller?.scrollTo({ top: 0, behavior: "instant" });
@@ -236,14 +238,11 @@ export default function Workspace(account: AccountPage) {
             clear={filters.clearDueFilter}
           />
           {loadError && <TaskLoadError error={loadError} retry={retry} />}
-          {!loading && !loadError && !hasEntries && (
-            <Typography color="text.secondary" sx={taskListNotice}>
-              {t(
-                searchOpen && search.trim()
-                  ? "tasks.noSearchResults"
-                  : filters.emptyLabel,
-              )}
-            </Typography>
+          {showEmpty && (
+            <TaskEmptyState
+              label={t(filtered ? "tasks.noSearchResults" : filters.emptyLabel)}
+              onCreate={showEmptyCreate ? openCreateTask : undefined}
+            />
           )}
           <Paper variant="outlined" hidden={!hasEntries} sx={taskListFrame}>
             <Box
@@ -286,7 +285,9 @@ export default function Workspace(account: AccountPage) {
           onCompletionChange={completion.changeCompletion}
         />
       </Box>
-      {canCreate && <TaskCreateFab onCreate={openCreateTask} />}
+      {canCreate && !showEmptyCreate && (
+        <TaskCreateFab onCreate={openCreateTask} />
+      )}
       {deletion.task && (
         <DeleteTaskDialog
           title={deletion.task.title}
