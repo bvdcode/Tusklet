@@ -60,14 +60,14 @@ namespace Tusklet.Server.Controllers
             {
                 return OAuthError("invalid_request");
             }
-            string? client = protocol.Register(input.Name, input.RedirectUris);
-            if (client is null)
+            if (protocol.Register(input.Name, input.RedirectUris) is not { } client)
             {
                 return OAuthError("invalid_redirect_uri");
             }
             return StatusCode(StatusCodes.Status201Created, new
             {
-                client_id = client,
+                client_id = client.Id,
+                client_name = client.Name,
                 redirect_uris = input.RedirectUris,
                 grant_types = new[] { "authorization_code", "refresh_token" },
                 response_types = new[] { "code" },

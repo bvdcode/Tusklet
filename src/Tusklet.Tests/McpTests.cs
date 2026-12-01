@@ -7,6 +7,7 @@ using NUnit.Framework;
 using System.Net;
 using System.Net.Http.Headers;
 using System.Net.Http.Json;
+using System.Net.ServerSentEvents;
 using System.Security.Cryptography;
 using System.Text;
 using System.Text.Json;
@@ -47,7 +48,9 @@ namespace Tusklet.Tests
                 redirect_uris = new[] { Callback },
             });
             Assert.That(register.StatusCode, Is.EqualTo(HttpStatusCode.Created));
-            string clientId = (await ReadAsync(register)).GetProperty("client_id").GetString()!;
+            JsonElement registration = await ReadAsync(register);
+            Assert.That(registration.GetProperty("client_name").GetString(), Is.EqualTo("Test client"));
+            string clientId = registration.GetProperty("client_id").GetString()!;
             string consentRequest = await AuthorizeAsync(client, clientId);
             using HttpResponseMessage disabled = await ChangeAsync(browser, HttpMethod.Post, "/api/mcp/consent", csrf,
                 new { request = consentRequest, approved = true });
@@ -154,7 +157,14 @@ namespace Tusklet.Tests
             initialize.EnsureSuccessStatusCode();
             using HttpResponseMessage tools = await RpcAsync(client, access, "tools/list");
             tools.EnsureSuccessStatusCode();
-            Assert.That(await tools.Content.ReadAsStringAsync(), Does.Contain("find_tasks"));
+            JsonElement[] descriptors = (await ReadRpcAsync(tools)).GetProperty("result").GetProperty("tools").EnumerateArray().ToArray();
+            Assert.That(descriptors.Select(tool => tool.GetProperty("name").GetString()), Does.Contain("find_tasks"));
+            foreach (JsonElement tool in descriptors)
+            {
+                JsonElement scheme = tool.GetProperty("_meta").GetProperty("securitySchemes").EnumerateArray().Single();
+                Assert.That(scheme.GetProperty("type").GetString(), Is.EqualTo("oauth2"));
+                Assert.That(scheme.GetProperty("scopes").EnumerateArray().Single().GetString(), Is.EqualTo("tasks"));
+            }
             using HttpResponseMessage created = await RpcAsync(client, access, "tools/call",
                 new { name = "create_task", arguments = new { title = "Created through MCP" } });
             created.EnsureSuccessStatusCode();
@@ -253,5 +263,22 @@ namespace Tusklet.Tests
         }
 
         private static Task<JsonElement> ReadAsync(HttpResponseMessage response) => response.Content.ReadFromJsonAsync<JsonElement>();
+
+        private static async Task<JsonElement> ReadRpcAsync(HttpResponseMessage response)
+        {
+            if (response.Content.Headers.ContentType?.MediaType != "text/event-stream")
+            {
+                return await ReadAsync(response);
+            }
+            await using Stream stream = await response.Content.ReadAsStreamAsync();
+            await foreach (SseItem<string> message in SseParser.Create(stream).EnumerateAsync())
+            {
+                if (!string.IsNullOrEmpty(message.Data))
+                {
+                    return JsonSerializer.Deserialize<JsonElement>(message.Data);
+                }
+            }
+            throw new InvalidOperationException("The MCP response contained no JSON-RPC message.");
+        }
     }
 }
