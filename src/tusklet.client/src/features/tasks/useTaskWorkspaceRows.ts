@@ -48,17 +48,18 @@ export default function useTaskWorkspaceRows(
     if (loading || !items.data) {
       return [];
     }
-    const names = new Map(
-      (lists ?? []).map((list) => [
-        list.id,
-        list.isInbox ? t("tasks.inbox") : list.name,
-      ]),
-    );
+    const listsById = new Map(lists?.map((list) => [list.id, list]));
+    const multipleDestinations =
+      (lists?.filter((list) => !list.isMember).length ?? 0) > 1;
     const visibleRows: TaskRow[] = [];
     for (const item of items.data) {
-      const listName = names.get(item.listId);
-      if (listName !== undefined) {
-        visibleRows.push({ ...item, listName });
+      const list = listsById.get(item.listId);
+      if (list) {
+        visibleRows.push({
+          ...item,
+          listName: list.isInbox ? t("tasks.inbox") : list.name,
+          canMove: multipleDestinations && !list.isMember,
+        });
       }
     }
     return visibleRows;

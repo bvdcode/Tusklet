@@ -49,6 +49,39 @@ namespace Tusklet.Tests
             Assert.That(used.StatusCode, Is.EqualTo(HttpStatusCode.NotFound));
             TaskListSummaryDto[]? lists = await member.GetFromJsonAsync<TaskListSummaryDto[]>("/api/tasks/lists");
             Assert.That(lists!.Single().IsMember, Is.True);
+            Assert.That(lists!.Single().Icon, Is.Null);
+
+            using HttpResponseMessage setIcon = await SendAsync(owner, ownerSession, HttpMethod.Put, $"{listUrl}/icon", new { icon = "Shopping" });
+            using HttpResponseMessage badIcon = await SendAsync(owner, ownerSession, HttpMethod.Put, $"{listUrl}/icon", new { icon = 100 });
+            using HttpResponseMessage missingIcon = await SendAsync(owner, ownerSession, HttpMethod.Put, $"{listUrl}/icon", new { });
+            using HttpResponseMessage memberIcon = await SendAsync(member, memberSession, HttpMethod.Put, $"{listUrl}/icon", new { icon = "Code" });
+            TaskListSummaryDto[]? decorated = await member.GetFromJsonAsync<TaskListSummaryDto[]>("/api/tasks/lists");
+            using (Assert.EnterMultipleScope())
+            {
+                Assert.That(setIcon.StatusCode, Is.EqualTo(HttpStatusCode.NoContent));
+                Assert.That(badIcon.StatusCode, Is.EqualTo(HttpStatusCode.BadRequest));
+                Assert.That(missingIcon.StatusCode, Is.EqualTo(HttpStatusCode.BadRequest));
+                Assert.That(memberIcon.StatusCode, Is.EqualTo(HttpStatusCode.NotFound));
+                Assert.That(decorated!.Single().Icon, Is.EqualTo(TaskListIcon.Shopping));
+            }
+            using HttpResponseMessage clearIcon = await SendAsync(owner, ownerSession, HttpMethod.Put, $"{listUrl}/icon", new { icon = (string?)null });
+            Assert.That(clearIcon.StatusCode, Is.EqualTo(HttpStatusCode.NoContent));
+            Assert.That((await member.GetFromJsonAsync<TaskListSummaryDto[]>("/api/tasks/lists"))!.Single().Icon, Is.Null);
+
+            using HttpResponseMessage invalidColor = await SendAsync(owner, ownerSession, HttpMethod.Put, $"{listUrl}/color", new { color = 0x1000000 });
+            using HttpResponseMessage memberColor = await SendAsync(member, memberSession, HttpMethod.Put, $"{listUrl}/color", new { color = 0xACCBF4 });
+            using HttpResponseMessage setColor = await SendAsync(owner, ownerSession, HttpMethod.Put, $"{listUrl}/color", new { color = 0 });
+            Assert.Multiple(() =>
+            {
+                Assert.That(invalidColor.StatusCode, Is.EqualTo(HttpStatusCode.BadRequest));
+                Assert.That(memberColor.StatusCode, Is.EqualTo(HttpStatusCode.NotFound));
+                Assert.That(setColor.StatusCode, Is.EqualTo(HttpStatusCode.NoContent));
+            });
+            Assert.That((await member.GetFromJsonAsync<TaskListSummaryDto[]>("/api/tasks/lists"))!.Single().Color, Is.EqualTo(0));
+            using HttpResponseMessage clearColor = await SendAsync(owner, ownerSession, HttpMethod.Put, $"{listUrl}/color", new { color = (int?)null });
+            Assert.That(clearColor.StatusCode, Is.EqualTo(HttpStatusCode.NoContent));
+            Assert.That((await member.GetFromJsonAsync<TaskListSummaryDto[]>("/api/tasks/lists"))!.Single().Color, Is.Null);
+
             using HttpResponseMessage add = await SendAsync(member, memberSession, HttpMethod.Post, "/api/tasks",
                 new { listId, title = "Milk" });
             Assert.That(add.StatusCode, Is.EqualTo(HttpStatusCode.Created));
@@ -63,7 +96,10 @@ namespace Tusklet.Tests
             using HttpResponseMessage move = await SendAsync(member, memberSession, HttpMethod.Patch, taskUrl, new { listId = inbox });
             using HttpResponseMessage shareInbox = await SendAsync(member, memberSession, HttpMethod.Post, $"/api/tasks/lists/{inbox}/invitations");
             using HttpResponseMessage delegateInvite = await SendAsync(member, memberSession, HttpMethod.Post, $"{listUrl}/invitations");
-            Assert.That(new[] { move.StatusCode, shareInbox.StatusCode, delegateInvite.StatusCode }, Is.All.EqualTo(HttpStatusCode.NotFound));
+            using HttpResponseMessage memberReorder = await SendAsync(member, memberSession, HttpMethod.Put, $"{listUrl}/position",
+                new { targetId = inbox, before = true });
+            Assert.That(new[] { move.StatusCode, shareInbox.StatusCode, delegateInvite.StatusCode, memberReorder.StatusCode },
+                Is.All.EqualTo(HttpStatusCode.NotFound));
             using HttpResponseMessage remove = await SendAsync(owner, ownerSession, HttpMethod.Delete, $"{listUrl}/members/{memberId}");
             Assert.That(remove.StatusCode, Is.EqualTo(HttpStatusCode.NoContent));
             using HttpResponseMessage blocked = await SendAsync(member, memberSession, HttpMethod.Patch, taskUrl, new { note = "Changed" });

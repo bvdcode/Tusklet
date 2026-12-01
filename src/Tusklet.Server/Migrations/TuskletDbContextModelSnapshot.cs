@@ -19,7 +19,7 @@ namespace Tusklet.Server.Data.Migrations
         // If you encounter a merge conflict in the line below, it means you need to
         // discard one of the migration branches and recreate its migrations on top of
         // the other branch. See https://aka.ms/efcore-docs-migrations-conflicts for more info.
-        public override string LastMigrationId => "20261201181915_ShareTaskLists";
+        public override string LastMigrationId => "20261201214124_AddTaskListColor";
 
         protected override void BuildModel(ModelBuilder modelBuilder)
         {
@@ -488,9 +488,17 @@ namespace Tusklet.Server.Data.Migrations
                         .HasColumnType("uuid")
                         .HasColumnName("id");
 
+                    b.Property<int?>("Color")
+                        .HasColumnType("integer")
+                        .HasColumnName("color");
+
                     b.Property<DateTime>("CreatedAt")
                         .HasColumnType("timestamp with time zone")
                         .HasColumnName("created_at");
+
+                    b.Property<short?>("Icon")
+                        .HasColumnType("smallint")
+                        .HasColumnName("icon");
 
                     b.Property<string>("Name")
                         .IsRequired()

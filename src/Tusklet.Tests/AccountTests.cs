@@ -272,16 +272,21 @@ namespace Tusklet.Tests
             using HttpResponseMessage invalidShortcut = await SendAsync(first, firstSession, HttpMethod.Put,
                 root + "taskDueDateShortcut", new { value = "2026-11-27" });
             Assert.That(invalidShortcut.StatusCode, Is.EqualTo(HttpStatusCode.BadRequest));
+            using HttpResponseMessage invalidColor = await SendAsync(first, firstSession, HttpMethod.Put,
+                root + "lastTaskListColor", new { value = "#12345g" });
+            Assert.That(invalidColor.StatusCode, Is.EqualTo(HttpStatusCode.BadRequest));
 
             HttpResponseMessage[] writes = await Task.WhenAll(
                 SendAsync(first, firstSession, HttpMethod.Put, root + "taskGrouping", new { value = "list" }),
                 SendAsync(second, secondSession, HttpMethod.Put, root + "taskSorting", new { value = "dueDate" }),
                 SendAsync(first, firstSession, HttpMethod.Put, root + "language", new { value = "ru" }),
-                SendAsync(second, secondSession, HttpMethod.Put, root + "taskDueDateShortcut", new { value = "halfYear" }));
+                SendAsync(second, secondSession, HttpMethod.Put, root + "taskDueDateShortcut", new { value = "halfYear" }),
+                SendAsync(first, firstSession, HttpMethod.Put, root + "lastTaskListColor", new { value = "#123456" }));
             using HttpResponseMessage grouping = writes[0];
             using HttpResponseMessage sorting = writes[1];
             using HttpResponseMessage language = writes[2];
             using HttpResponseMessage shortcut = writes[3];
+            using HttpResponseMessage color = writes[4];
             Assert.That(writes.Select(reply => reply.StatusCode), Is.All.EqualTo(HttpStatusCode.NoContent));
 
             JsonElement values = (await SessionAsync(second)).GetProperty("user").GetProperty("preferences");
@@ -291,6 +296,7 @@ namespace Tusklet.Tests
                 Assert.That(values.GetProperty("taskSorting").GetString(), Is.EqualTo("dueDate"));
                 Assert.That(values.GetProperty("language").GetString(), Is.EqualTo("ru"));
                 Assert.That(values.GetProperty("taskDueDateShortcut").GetString(), Is.EqualTo("halfYear"));
+                Assert.That(values.GetProperty("lastTaskListColor").GetString(), Is.EqualTo("#123456"));
             });
             using HttpResponseMessage reset = await SendAsync(second, secondSession, HttpMethod.Put,
                 root + "language", new { value = "auto" });

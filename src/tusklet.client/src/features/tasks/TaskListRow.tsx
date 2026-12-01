@@ -13,6 +13,7 @@ import {
 } from "@mui/material";
 import type { TFunction } from "i18next";
 import { memo } from "react";
+import { startTaskDrag } from "./taskDrag";
 import { taskChecklistProgress } from "./taskChecklistProgress";
 import { dueDateColor } from "./taskDueDate";
 import type { TaskRow } from "./taskView";
@@ -23,6 +24,7 @@ export default memo(function TaskListRow({
   task,
   divider,
   selected,
+  draggable,
   changing,
   showListName,
   titleId,
@@ -35,6 +37,7 @@ export default memo(function TaskListRow({
   task: TaskRow;
   divider: boolean;
   selected: boolean;
+  draggable: boolean;
   changing: boolean;
   showListName: boolean;
   titleId: string;
@@ -97,6 +100,12 @@ export default memo(function TaskListRow({
       </ListItemIcon>
       <ListItemButton
         data-task-id={task.id}
+        draggable={draggable}
+        onDragStart={(event) => {
+          if (draggable) {
+            startTaskDrag(event, task.id, task.listId);
+          }
+        }}
         aria-label={task.title}
         aria-describedby={
           [

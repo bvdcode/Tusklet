@@ -3,6 +3,7 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useTranslation } from "react-i18next";
 import { useNavigate, useParams } from "react-router-dom";
 import { ApiError } from "../../shared/apiRequest";
+import { pageScrollSurface } from "../../shared/pageLayout";
 import PageProgress from "../../shared/PageProgress";
 import { acceptInvitation, previewInvitation } from "./listSharingApi";
 import { tasksPath } from "./taskRoutes";
@@ -76,29 +77,34 @@ export default function ListInvitationPage({
   }
   const { id, name, owner, joined } = invite.data;
   return (
-    <Paper variant="outlined" sx={{ p: 2 }}>
-      <Stack
-        direction={{ xs: "column", sm: "row" }}
-        spacing={2}
-        sx={{ alignItems: { sm: "center" }, justifyContent: "space-between" }}
+    <Stack sx={(theme) => ({ ...pageScrollSurface(theme), flex: 1 })}>
+      <Paper
+        variant="outlined"
+        sx={{ p: 2, m: "auto", width: "100%", maxWidth: "sm" }}
       >
-        <Stack sx={{ minWidth: 0, overflowWrap: "anywhere" }}>
-          <Typography variant="h6" component="h1">
-            {name}
-          </Typography>
-          <Typography variant="body2" color="text.secondary">
-            {t("sharing.owner", { name: owner })}
-          </Typography>
-        </Stack>
-        <Button
-          variant="contained"
-          loading={join.isPending}
-          sx={{ flexShrink: 0 }}
-          onClick={() => (joined ? void openList(id) : join.mutate())}
+        <Stack
+          direction={{ xs: "column", sm: "row" }}
+          spacing={2}
+          sx={{ alignItems: { sm: "center" }, justifyContent: "space-between" }}
         >
-          {t(joined ? "sharing.open" : "sharing.join")}
-        </Button>
-      </Stack>
-    </Paper>
+          <Stack sx={{ minWidth: 0, overflowWrap: "anywhere" }}>
+            <Typography variant="h6" component="h1">
+              {name}
+            </Typography>
+            <Typography variant="body2" color="text.secondary">
+              {t("sharing.owner", { name: owner })}
+            </Typography>
+          </Stack>
+          <Button
+            variant="contained"
+            loading={join.isPending}
+            sx={{ flexShrink: 0 }}
+            onClick={() => (joined ? void openList(id) : join.mutate())}
+          >
+            {t(joined ? "sharing.open" : "sharing.join")}
+          </Button>
+        </Stack>
+      </Paper>
+    </Stack>
   );
 }

@@ -71,7 +71,7 @@ namespace Tusklet.Server.Mcp
             {
                 Validate(changes.Reminder);
             }
-            return await mediator.Send(new UpdateTask(OwnerId, taskId, changes), ct);
+            return await mediator.Send(new UpdateTask(OwnerId, taskId, changes), ct) == UpdateTaskResult.Updated;
         }
 
         [McpServerTool(Name = "set_task_completion", ReadOnly = false, Destructive = false, Idempotent = true, OpenWorld = false)]

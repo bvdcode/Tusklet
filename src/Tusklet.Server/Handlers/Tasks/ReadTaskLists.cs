@@ -15,11 +15,13 @@ namespace Tusklet.Server.Handlers.Tasks
         public Task<List<TaskListSummaryDto>> Handle(ReadTaskLists request, CancellationToken ct)
         {
             return db.ListsFor(request.OwnerId)
-                .OrderBy(list => list.Position).ThenBy(list => list.Id)
+                .OrderBy(list => list.OwnerId != request.OwnerId).ThenBy(list => list.Position).ThenBy(list => list.Id)
                 .Select(list => new TaskListSummaryDto
                 {
                     Id = list.Id,
                     Name = list.Name,
+                    Icon = list.Icon,
+                    Color = list.Color,
                     IsInbox = list.Id == list.OwnerId,
                     IsMember = list.OwnerId != request.OwnerId,
                     IsShared = list.Members.Any(),

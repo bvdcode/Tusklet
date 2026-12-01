@@ -1,6 +1,7 @@
-import PeopleOutlineRounded from "@mui/icons-material/PeopleOutlineRounded";
 import AddRounded from "@mui/icons-material/AddRounded";
 import FilterAltOutlined from "@mui/icons-material/FilterAltOutlined";
+import FormatListBulletedRounded from "@mui/icons-material/FormatListBulletedRounded";
+import PeopleOutlineRounded from "@mui/icons-material/PeopleOutlineRounded";
 import SearchRounded from "@mui/icons-material/SearchRounded";
 import {
   FormControlLabel,
@@ -10,14 +11,17 @@ import {
   Stack,
   Switch,
   TextField,
+  Typography,
   useMediaQuery,
   useTheme,
 } from "@mui/material";
 import { useId, useState, type Ref } from "react";
+import TaskListGlyph from "./TaskListGlyph";
 import { useTranslation } from "react-i18next";
-import { useNavigate } from "react-router-dom";
+import { Link } from "react-router-dom";
 import { fromTaskWorkspace, taskListsPath } from "./taskRoutes";
 import type { TaskList } from "./tasksApi";
+import { taskSidebarMedia } from "./taskWorkspaceStyles";
 import {
   groupingOptions,
   sortingOptions,
@@ -28,6 +32,7 @@ import {
 type Props = {
   lists: TaskList[];
   activeId: string;
+  detailsOpen: boolean;
   archived: boolean;
   grouping: TaskGrouping;
   sorting: TaskSorting;
@@ -47,11 +52,11 @@ const selectSlots = {
   select: { native: true },
   inputLabel: { shrink: true },
 } as const;
-const editListsValue = "edit-lists";
 
 export default function WorkspaceControls({
   lists,
   activeId,
+  detailsOpen,
   archived,
   grouping,
   sorting,
@@ -67,7 +72,6 @@ export default function WorkspaceControls({
   onCreate,
 }: Props) {
   const { t } = useTranslation();
-  const navigate = useNavigate();
   const id = useId();
   const theme = useTheme();
   const compact = useMediaQuery(theme.breakpoints.down("sm"));
@@ -111,16 +115,30 @@ export default function WorkspaceControls({
         <FilterAltOutlined />
       </IconButton>
       <IconButton
-        aria-label={t("tasks.create")}
-        title={t("tasks.create")}
-        aria-keyshortcuts="Control+N"
+        component={Link}
+        to={taskListsPath}
+        state={fromTaskWorkspace}
+        aria-label={t("taskLists.title")}
+        title={t("taskLists.title")}
         color="primary"
         size="small"
-        disabled={!canCreate}
-        onClick={onCreate}
+        sx={{ [taskSidebarMedia(theme, detailsOpen)]: { display: "none" } }}
       >
-        <AddRounded />
+        <FormatListBulletedRounded />
       </IconButton>
+      {!compact && (
+        <IconButton
+          aria-label={t("tasks.create")}
+          title={t("tasks.create")}
+          aria-keyshortcuts="Control+N"
+          color="primary"
+          size="small"
+          disabled={!canCreate}
+          onClick={onCreate}
+        >
+          <AddRounded />
+        </IconButton>
+      )}
       <Popover
         open={anchor !== null}
         elevation={compact ? 0 : undefined}
@@ -153,35 +171,37 @@ export default function WorkspaceControls({
             }}
             onChange={(event) => {
               const value = event.target.value;
-              if (value === editListsValue) {
-                setAnchor(null);
-                void navigate(taskListsPath, { state: fromTaskWorkspace });
-                return;
-              }
               if (value !== activeId) {
                 setAnchor(null);
                 onListChange(value);
               }
             }}
           >
-            <MenuItem
-              value={editListsValue}
-              divider
-              sx={{ color: "primary.main" }}
-            >
-              {t("taskLists.edit")}
-            </MenuItem>
             <MenuItem value="">{t("tasks.allTasks")}</MenuItem>
             {lists.map((list) => (
               <MenuItem key={list.id} value={list.id}>
-                {list.isShared && (
-                  <PeopleOutlineRounded
-                    fontSize="small"
-                    titleAccess={t("sharing.shared")}
-                    sx={{ verticalAlign: "middle", marginInlineEnd: 0.75 }}
-                  />
-                )}
-                {list.isInbox ? t("tasks.inbox") : list.name}
+                <Stack
+                  component="span"
+                  direction="row"
+                  sx={{ alignItems: "center", width: "100%", minWidth: 0 }}
+                >
+                  <TaskListGlyph icon={list.icon} color={list.color} />
+                  <Typography
+                    component="span"
+                    variant="inherit"
+                    noWrap
+                    sx={{ flex: 1 }}
+                  >
+                    {list.isInbox ? t("tasks.inbox") : list.name}
+                  </Typography>
+                  {list.isShared && (
+                    <PeopleOutlineRounded
+                      fontSize="small"
+                      titleAccess={t("sharing.shared")}
+                      sx={{ marginInlineStart: 1, flexShrink: 0 }}
+                    />
+                  )}
+                </Stack>
               </MenuItem>
             ))}
           </TextField>

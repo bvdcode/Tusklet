@@ -47,7 +47,9 @@ test("a long touch opens the task menu and consumes the resulting click", () => 
     position: { left: 80, top: 90 },
   });
   fireEvent.pointerUp(task, touch);
-  expect(fireEvent.click(task, { detail: 1 })).toBe(false);
+  const { getByRole } = render(<button>Menu backdrop</button>);
+  const backdrop = getByRole("button", { name: "Menu backdrop" });
+  expect(fireEvent.click(backdrop, { detail: 1 })).toBe(false);
   expect(fireEvent.click(task, { detail: 1 })).toBe(true);
 });
 

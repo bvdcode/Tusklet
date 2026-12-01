@@ -1,6 +1,19 @@
 import { createTheme, type ThemeOptions } from "@mui/material/styles";
 import { brandColors } from "./brandColors";
 
+export const taskListPalette = {
+  rose: "#F5B6C6",
+  peach: "#F8C6A7",
+  yellow: "#F5D88B",
+  lime: "#C9DEA0",
+  mint: "#A8DDC4",
+  aqua: "#9FDCDC",
+  blue: "#ACCBF4",
+  lavender: "#C6BAF2",
+  lilac: "#E3BCDF",
+  slate: "#BAC7D9",
+} as const;
+
 type BrandPalette = {
   main: string;
   contrastText: string;

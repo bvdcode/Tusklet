@@ -41,6 +41,7 @@ export default function UserPreferencesProvider({
     taskGrouping: "none",
     taskSorting: "listOrder",
     taskDueDateShortcut: "none",
+    lastTaskListColor: "",
     dueTodayReminders: "off",
     overdueReminders: "off",
     ...(session?.user?.id === user.id ? session.user.preferences : undefined),

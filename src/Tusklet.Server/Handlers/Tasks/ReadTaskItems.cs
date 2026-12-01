@@ -36,7 +36,7 @@ namespace Tusklet.Server.Handlers.Tasks
                     || (task.Note != null && EF.Functions.ILike(task.Note, pattern, "\\")));
             }
 
-            tasks = tasks.AsSplitQuery().OrderBy(task => task.TaskList.Position).ThenBy(task => task.TaskListId)
+            tasks = tasks.AsSplitQuery().OrderBy(task => task.TaskList.OwnerId != request.OwnerId).ThenBy(task => task.TaskList.Position).ThenBy(task => task.TaskListId)
                 .ThenBy(task => task.Position).ThenBy(task => task.Id);
             if (request.Limit is int limit)
             {

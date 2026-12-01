@@ -9,6 +9,7 @@ export type UserPreferences = {
   taskGrouping: TaskGrouping;
   taskSorting: TaskSorting;
   taskDueDateShortcut: TaskDueDateShortcut;
+  lastTaskListColor: string;
   dueTodayReminders: "on" | "off";
   overdueReminders: "on" | "off";
 };
