@@ -107,4 +107,30 @@ export const taskListIconKeywords: Partial<Record<TaskListIcon, string>> = {
   Notebook: "notepad journal diary notes paper дневник записи тетрадь",
   Education: "course classes learning lessons tutorial школа обучение уроки",
   Art: "draw painting brush illustration artwork art рисование кисть искусство",
+  Pig: "piggy piglet pig face swine farm animal поросёнок поросенок поросята свинья свинка хрюшка хрюша хрюшки",
+  Bee: "bees honey bumblebee insect pollinator пчёлы пчела пчелы шмель мёд насекомые",
+  Mouse: "mice rat rodent hamster мышь мышка крыса грызун хомяк",
+  Farm: "tractor ranch farmyard agriculture фермерство ферма трактор хозяйство",
+  Stroller: "baby infant newborn pram parenting малыш ребёнок ребенок коляска",
+  Basketball: "hoops nba court ball sport баскетбол мяч спорт",
+  Tennis: "racket pickleball badminton court теннис ракетка бадминтон",
+  Yoga: "meditation stretching pilates wellness mindfulness йога медитация растяжка пилатес",
+  Map: "navigation route directions location itinerary карта маршрут навигация",
+  Sailing: "boat ship yacht sea water парус лодка яхта море",
+  Hotel:
+    "accommodation lodging motel booking sleep отель гостиница бронь ночлег",
+  Laundry: "washing clothes washer dryer clothing бельё белье стирать стирка",
+  Paint:
+    "painting roller wall decorating renovation покраска краска валик стены",
+  Recycling:
+    "plastic waste recycle sorting переработка вторсырьё сортировка отходы",
+  Water: "drink hydrate hydration watering вода питьё гидратация полив",
+  Mail: "email inbox correspondence envelope mail письмо переписка почта",
+  Mobile:
+    "phone smartphone android ios app телефон смартфон андроид приложение",
+  Podcast: "podcasts radio audio episodes подкасты подкаст радио аудио",
+  Bookmarks:
+    "bookmark saved reading links favorites закладки сохранённое ссылки",
+  Rocket: "space launch startup release ракета запуск космос релиз",
+  Lock: "padlock secure password privacy access замок пароль доступ защита",
 };

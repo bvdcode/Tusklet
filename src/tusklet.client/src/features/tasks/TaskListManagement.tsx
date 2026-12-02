@@ -133,7 +133,8 @@ export default function TaskListManagement({
     meta: { errorTitle: "taskLists.saveIconError" },
     mutationFn: ({ id, icon }: { id: string; icon: TaskListIcon | null }) =>
       setTaskListAppearance(id, { field: "icon", value: icon }, request()),
-    onSuccess: async () => {
+    onSuccess: async (_, { id }) => {
+      setIconListId((current) => (current === id ? null : current));
       await refreshLists();
     },
   });
@@ -262,9 +263,11 @@ export default function TaskListManagement({
           lastCustomColor={preferences.lastTaskListColor}
           saving={changeIcon.isPending || changeColor.isPending}
           onSelect={(icon) => {
-            if (icon !== iconList.icon) {
-              changeIcon.mutate({ id: iconList.id, icon });
+            if (icon === iconList.icon) {
+              setIconListId(null);
+              return;
             }
+            changeIcon.mutate({ id: iconList.id, icon });
           }}
           onColor={(color, customColor, onSaved) =>
             changeColor.mutate(
