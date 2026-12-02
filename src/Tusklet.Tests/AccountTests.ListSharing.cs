@@ -7,6 +7,8 @@ using Microsoft.Extensions.DependencyInjection;
 using NUnit.Framework;
 using System.Net;
 using System.Net.Http.Json;
+using System.Security.Cryptography;
+using System.Text;
 using System.Text.Json;
 using Tusklet.Server;
 using Tusklet.Server.Models.Dto;
@@ -32,6 +34,7 @@ namespace Tusklet.Tests
             string listUrl = $"/api/tasks/lists/{listId}";
             using HttpResponseMessage invite = await SendAsync(owner, ownerSession, HttpMethod.Post, $"{listUrl}/invitations");
             string? token = (await invite.Content.ReadFromJsonAsync<JsonElement>()).GetProperty("token").GetString();
+            Assert.That(token, Does.Match("^[A-Za-z0-9_-]{8}$"));
             string inviteUrl = $"/api/tasks/invitations/{token}";
             using HttpResponseMessage anonymous = await other.GetAsync(inviteUrl);
             Assert.That(anonymous.StatusCode, Is.EqualTo(HttpStatusCode.Unauthorized));
@@ -160,6 +163,62 @@ namespace Tusklet.Tests
             using HttpResponseMessage late = await SendAsync(winner, session, HttpMethod.Post, $"/api/tasks/invitations/{expired.Token}");
             Assert.That(late.StatusCode, Is.EqualTo(HttpStatusCode.NotFound));
             Assert.That(await db.TaskListMembers.AnyAsync(), Is.False);
+        }
+
+        [Test]
+        public async Task PreviouslyIssuedInvitationCanStillBeAccepted()
+        {
+            await using TuskletFactory factory = new();
+            await using WebApplicationFactory<Program> app = EnableDemoMode(factory);
+            using HttpClient owner = factory.CreateBrowser(app);
+            using HttpClient member = factory.CreateBrowser(app);
+            JsonElement ownerSession = await DemoAccountAsync(owner, "owner");
+            JsonElement memberSession = await DemoAccountAsync(member, "member");
+            using HttpResponseMessage list = await SendAsync(owner, ownerSession, HttpMethod.Post, "/api/tasks/lists", new { name = "Projects" });
+            Guid listId = (await list.Content.ReadFromJsonAsync<JsonElement>()).GetProperty("id").GetGuid();
+            string token = Convert.ToHexStringLower(RandomNumberGenerator.GetBytes(32));
+            await using AsyncServiceScope scope = app.Services.CreateAsyncScope();
+            TuskletDbContext db = scope.ServiceProvider.GetRequiredService<TuskletDbContext>();
+            db.TaskListInvitations.Add(new TaskListInvitation
+            {
+                TaskListId = listId,
+                TokenHash = Convert.ToHexStringLower(SHA256.HashData(Encoding.UTF8.GetBytes(token))),
+                ExpiresAt = DateTime.UtcNow.AddDays(1),
+            });
+            await db.SaveChangesAsync();
+
+            string inviteUrl = $"/api/tasks/invitations/{token}";
+            InvitedListDto? preview = await member.GetFromJsonAsync<InvitedListDto>(inviteUrl);
+            using HttpResponseMessage join = await SendAsync(member, memberSession, HttpMethod.Post, inviteUrl);
+            using (Assert.EnterMultipleScope())
+            {
+                Assert.That(preview?.Name, Is.EqualTo("Projects"));
+                Assert.That(join.StatusCode, Is.EqualTo(HttpStatusCode.OK));
+            }
+        }
+
+        [Test]
+        public async Task InvitationPreviewAndJoinShareAnAccountRateLimit()
+        {
+            await using TuskletFactory factory = new();
+            await using WebApplicationFactory<Program> app = EnableDemoMode(factory);
+            using HttpClient first = factory.CreateBrowser(app);
+            using HttpClient second = factory.CreateBrowser(app);
+            JsonElement firstSession = await DemoAccountAsync(first, "first");
+            await DemoAccountAsync(second, "second");
+            const string path = "/api/tasks/invitations/AAAAAAAA";
+            for (int attempt = 0; attempt < 20; attempt++)
+            {
+                using HttpResponseMessage preview = await first.GetAsync(path);
+                Assert.That(preview.StatusCode, Is.EqualTo(HttpStatusCode.NotFound));
+            }
+            using HttpResponseMessage blocked = await SendAsync(first, firstSession, HttpMethod.Post, path);
+            using HttpResponseMessage unrelated = await second.GetAsync(path);
+            using (Assert.EnterMultipleScope())
+            {
+                Assert.That(blocked.StatusCode, Is.EqualTo(HttpStatusCode.TooManyRequests));
+                Assert.That(unrelated.StatusCode, Is.EqualTo(HttpStatusCode.NotFound));
+            }
         }
 
         private static async Task<JsonElement> DemoAccountAsync(HttpClient client, string name)
