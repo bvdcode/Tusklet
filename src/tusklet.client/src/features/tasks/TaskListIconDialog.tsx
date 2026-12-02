@@ -112,6 +112,7 @@ export default function TaskListIconDialog({
           value={search}
           onChange={(event) => setSearch(event.target.value)}
           slotProps={{
+            inputLabel: { sx: { "&.Mui-focused": { color: "text.primary" } } },
             input: {
               startAdornment: (
                 <InputAdornment position="start">
@@ -194,7 +195,7 @@ export default function TaskListIconDialog({
         </Box>
       </DialogContent>
       <DialogActions>
-        <Button disabled={saving} onClick={onClose}>
+        <Button color="inherit" disabled={saving} onClick={onClose}>
           {t("common.close")}
         </Button>
       </DialogActions>
