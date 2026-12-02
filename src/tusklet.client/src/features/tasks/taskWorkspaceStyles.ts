@@ -98,6 +98,25 @@ export const taskListViewport = {
   overscrollBehaviorY: "contain",
 } as const;
 
+export const taskListRowHeight = 64;
+
+export const taskListRowIcon = (theme: Theme) => ({
+  minWidth: { xs: theme.spacing(7), sm: theme.spacing(8) },
+  flexShrink: 0,
+  justifyContent: "center",
+});
+
+export const taskListRowContent = {
+  minWidth: 0,
+  minHeight: taskListRowHeight,
+  display: { xs: "grid", sm: "flex" },
+  gridTemplateColumns: "minmax(0, 1fr)",
+  alignContent: "center",
+  gap: { xs: 0, sm: 1 },
+  pl: 0,
+  pr: { xs: 1.5, sm: 2.5 },
+} as const;
+
 export const taskFloatingBottom = (theme: Theme) =>
   `calc(${theme.spacing(2)} + env(safe-area-inset-bottom, 0px))`;
 

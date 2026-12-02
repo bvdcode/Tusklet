@@ -1,5 +1,11 @@
 import { QueryClient } from "@tanstack/react-query";
-import { act, cleanup, fireEvent, screen } from "@testing-library/react";
+import {
+  act,
+  cleanup,
+  fireEvent,
+  screen,
+  waitFor,
+} from "@testing-library/react";
 import { afterEach, beforeEach, expect, test, vi } from "vitest";
 import { renderApp } from "../../test/renderApp";
 import { taskItemsKey, taskListsKey, type TaskItem } from "./tasksApi";
@@ -73,6 +79,47 @@ afterEach(() => {
   vi.unstubAllGlobals();
 });
 
+test("keeps the task surface visible until a directly opened list loads", async () => {
+  let finishLists!: () => void;
+  let finishItems!: () => void;
+  const endpoint = "/api/tasks?listId=inbox";
+  const request = vi.fn((path: keyof typeof responses | typeof endpoint) => {
+    switch (path) {
+      case "/api/tasks/lists":
+        return new Promise<Response>((resolve) => {
+          finishLists = () => resolve(Response.json(responses[path]));
+        });
+      case endpoint:
+        return new Promise<Response>((resolve) => {
+          finishItems = () => resolve(Response.json([task]));
+        });
+      default:
+        return Promise.resolve(Response.json(responses[path]));
+    }
+  });
+  vi.stubGlobal("fetch", request);
+  renderApp("/tasks?list=inbox");
+
+  const surface = await screen.findByRole("region", {
+    name: "Tasks",
+    busy: true,
+  });
+  expect(screen.queryByText("No tasks yet.")).toBeNull();
+  expect(request.mock.calls.flat()).not.toContain("/api/tasks");
+  await act(async () => finishLists());
+  await waitFor(() => expect(request.mock.calls.flat()).toContain(endpoint));
+  expect(request.mock.calls.flat()).not.toContain("/api/tasks");
+  expect(screen.getByRole("region", { name: "Tasks", busy: true })).toBe(
+    surface,
+  );
+
+  await act(async () => finishItems());
+  await screen.findByRole("button", { name: task.title });
+  expect(screen.getByRole("region", { name: "Tasks", busy: false })).toBe(
+    surface,
+  );
+});
+
 test.each(taskQueries)(
   "keeps cached tasks usable when refreshing $endpoint fails",
   async ({ endpoint, key }) => {
@@ -88,6 +135,9 @@ test.each(taskQueries)(
     });
 
     expect(queryClient.getQueryState(key)?.status).toBe("error");
+    expect(
+      screen.getByRole("region", { name: "Tasks", busy: false }),
+    ).toBeTruthy();
     fireEvent.click(row);
     expect(
       await screen.findByRole("complementary", { name: task.title }),
@@ -107,6 +157,9 @@ test.each(taskQueries)(
     renderApp("/tasks");
 
     expect(await screen.findByText("Could not load tasks.")).toBeTruthy();
+    expect(
+      screen.queryByRole("region", { name: "Tasks", busy: true }),
+    ).toBeNull();
     expect(screen.queryByRole("button", { name: task.title })).toBeNull();
     fail = false;
     fireEvent.click(screen.getByRole("button", { name: "Retry" }));

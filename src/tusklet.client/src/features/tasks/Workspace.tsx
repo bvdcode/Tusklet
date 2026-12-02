@@ -1,9 +1,8 @@
-import { Box, Paper, Stack, Typography } from "@mui/material";
+import { Box, Stack, Typography } from "@mui/material";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useId, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import type { VirtuosoHandle } from "react-virtuoso";
-import PageProgress from "../../shared/PageProgress";
 import AccountPageLayout, {
   type AccountPage,
 } from "../accounts/AccountPageLayout";
@@ -19,6 +18,7 @@ import TaskFilterChip from "./TaskFilterChip";
 import TaskGroupNavigation from "./TaskGroupNavigation";
 import TaskHeaderCenter from "./TaskHeaderCenter";
 import TaskListNavigation from "./TaskListNavigation";
+import TaskListSurface from "./TaskListSurface";
 import TaskSearchField from "./TaskSearchField";
 import TaskVirtualList from "./TaskVirtualList";
 import WorkspaceControls from "./WorkspaceControls";
@@ -31,8 +31,6 @@ import {
 } from "./tasksApi";
 import {
   taskListColumn,
-  taskListFrame,
-  taskListViewport,
   taskWorkspaceHeading,
   taskWorkspaceLayout,
 } from "./taskWorkspaceStyles";
@@ -221,7 +219,6 @@ export default function Workspace(account: AccountPage) {
         />
       }
     >
-      {loading && <PageProgress />}
       <Typography
         component="h1"
         id={titleId}
@@ -245,34 +242,31 @@ export default function Workspace(account: AccountPage) {
               onCreate={showEmptyCreate ? openCreateTask : undefined}
             />
           )}
-          <Paper variant="outlined" hidden={!hasEntries} sx={taskListFrame}>
-            <Box
-              ref={setScroller}
-              data-overlayscrollbars-initialize=""
-              role="region"
-              aria-labelledby={titleId}
-              aria-keyshortcuts="ArrowUp ArrowDown Delete"
-              tabIndex={0}
-              sx={taskListViewport}
-            >
-              {scroller && hasEntries && (
-                <TaskVirtualList
-                  entries={entries}
-                  rowTransitionDuration={taskRows.rowTransitionDuration}
-                  listRef={listRef}
-                  scroller={scroller}
-                  showListName={!active && taskGrouping !== "list"}
-                  changing={completion.isPending}
-                  selectedTaskId={taskId}
-                  onTaskSelect={toggleDetails}
-                  onCompletionChange={completion.changeCompletion}
-                  onUpdate={saveTask}
-                  onDelete={deletion.open}
-                />
-              )}
-            </Box>
-            <ScrollToTopButton scroller={scroller} focusTarget={titleRef} />
-          </Paper>
+          <TaskListSurface
+            ref={setScroller}
+            titleId={titleId}
+            loading={loading && !loadError}
+            hasEntries={hasEntries}
+            scrollButton={
+              <ScrollToTopButton scroller={scroller} focusTarget={titleRef} />
+            }
+          >
+            {scroller && hasEntries && (
+              <TaskVirtualList
+                entries={entries}
+                rowTransitionDuration={taskRows.rowTransitionDuration}
+                listRef={listRef}
+                scroller={scroller}
+                showListName={!active && taskGrouping !== "list"}
+                changing={completion.isPending}
+                selectedTaskId={taskId}
+                onTaskSelect={toggleDetails}
+                onCompletionChange={completion.changeCompletion}
+                onUpdate={saveTask}
+                onDelete={deletion.open}
+              />
+            )}
+          </TaskListSurface>
         </Stack>
         <TaskDetailsPanel
           ownerId={ownerId}
