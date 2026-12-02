@@ -19,7 +19,7 @@ namespace Tusklet.Server.Controllers
     [Route("api/tasks")]
     public class ListSharingController(IMediator mediator) : ControllerBase
     {
-        private const string InvitationRoute = "invitations/{token:length(8,64)}";
+        private const string InvitationRoute = "invitations/" + InvitationToken.RouteParameter;
 
         private Guid UserId => Session.GetUserId(User) ?? throw new InvalidOperationException("Missing authenticated user.");
 
