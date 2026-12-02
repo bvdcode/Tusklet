@@ -94,7 +94,10 @@ namespace Tusklet.Tests
                 new { listId, title = "Milk" });
             Assert.That(add.StatusCode, Is.EqualTo(HttpStatusCode.Created));
             TaskItemSummaryDto[]? tasks = await owner.GetFromJsonAsync<TaskItemSummaryDto[]>($"/api/tasks?listId={listId}");
-            string taskUrl = $"/api/tasks/{tasks!.Single().Id}";
+            Guid taskId = tasks!.Single().Id;
+            string taskUrl = $"/api/tasks/{taskId}";
+            string taskQuery = $"/api/tasks?taskId={taskId}";
+            Assert.That(await member.GetFromJsonAsync<TaskItemSummaryDto[]>(taskQuery), Has.Length.EqualTo(1));
             using HttpResponseMessage edit = await SendAsync(member, memberSession, HttpMethod.Patch, taskUrl, new { note = "Two bottles" });
             Assert.That(edit.StatusCode, Is.EqualTo(HttpStatusCode.NoContent));
             using HttpResponseMessage step = await SendAsync(member, memberSession, HttpMethod.Post, $"{taskUrl}/steps", new { title = "Check stock" });
@@ -114,6 +117,7 @@ namespace Tusklet.Tests
             using HttpResponseMessage blocked = await SendAsync(member, memberSession, HttpMethod.Patch, taskUrl, new { note = "Changed" });
             Assert.That(blocked.StatusCode, Is.EqualTo(HttpStatusCode.NotFound));
             Assert.That(await member.GetFromJsonAsync<TaskItemSummaryDto[]>($"/api/tasks?listId={listId}"), Is.Empty);
+            Assert.That(await member.GetFromJsonAsync<TaskItemSummaryDto[]>(taskQuery), Is.Empty);
 
             using HttpResponseMessage secondInvite = await SendAsync(owner, ownerSession, HttpMethod.Post, $"{listUrl}/invitations");
             string? secondToken = (await secondInvite.Content.ReadFromJsonAsync<JsonElement>()).GetProperty("token").GetString();

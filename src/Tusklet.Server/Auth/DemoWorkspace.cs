@@ -30,7 +30,7 @@ namespace Tusklet.Server.Auth
 
         public void Add()
         {
-            AddInbox();
+            AddUnlistedTasks();
             AddProductLaunch();
             AddWork();
             AddHome();
@@ -45,7 +45,7 @@ namespace Tusklet.Server.Auth
             AddWeeklyPlanning();
         }
 
-        private void AddInbox()
+        private void AddUnlistedTasks()
         {
             AddList(new TaskList(_owner.Id) { Name = "Inbox" },
                 WithSteps(Open("Pick three priorities for today", dueInDays: 0, progress: InProgress, important: true,
@@ -58,7 +58,7 @@ namespace Tusklet.Server.Auth
                     "https://github.com/bvdcode/Tusklet/releases", "Tusklet releases"),
                 Open("Wait for a reply about the workshop", dueInDays: 3, progress: WaitingOnOthers),
                 Open("Sort the notes from last month", progress: Deferred),
-                Completed("Set up a personal inbox", daysAgo: 1));
+                Completed("Choose a daily planning routine", daysAgo: 1));
         }
 
         private void AddProductLaunch()

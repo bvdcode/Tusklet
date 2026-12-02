@@ -10,5 +10,7 @@ namespace Tusklet.Server.Models.Requests
         [Required, StringLength(256)] string ClientId,
         [StringLength(4096)] string? ClientSecret,
         [Required, StringLength(512)] string CallbackUrl,
-        bool Enabled);
+        bool Enabled,
+        bool AllowRegistration,
+        bool DisablePasswordSignIn);
 }

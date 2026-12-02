@@ -35,6 +35,7 @@ import {
   taskWorkspaceLayout,
 } from "./taskWorkspaceStyles";
 import useTaskCompletion from "./useTaskCompletion";
+import useSelectedTask from "./useSelectedTask";
 import useTaskDeletion from "./useTaskDeletion";
 import useTaskDetailRoute from "./useTaskDetailRoute";
 import useTaskFilters from "./useTaskFilters";
@@ -48,7 +49,7 @@ export default function Workspace(account: AccountPage) {
   const { t } = useTranslation();
   const queryClient = useQueryClient();
   const { preferences, changePreference } = useUserPreferences();
-  const { taskGrouping, taskSorting, timeZone } = preferences;
+  const { taskSorting, timeZone } = preferences;
   const filters = useTaskFilters(timeZone);
   const titleId = useId();
   const titleRef = useRef<HTMLHeadingElement>(null);
@@ -72,9 +73,12 @@ export default function Workspace(account: AccountPage) {
     retry: false,
   });
   const taskLists = lists.data ?? [];
-  const owned = taskLists.filter((list) => !list.isMember);
-  const defaultList = owned.find((list) => list.isInbox) ?? owned[0];
-  const active = taskLists.find((list) => list.id === filters.listId);
+  const namedLists = taskLists.filter((list) => !list.isInbox);
+  const taskGrouping =
+    namedLists.length === 0 && preferences.taskGrouping === "list"
+      ? "none"
+      : preferences.taskGrouping;
+  const active = namedLists.find((list) => list.id === filters.listId);
   const taskRows = useTaskWorkspaceRows(
     ownerId,
     lists.data,
@@ -88,12 +92,13 @@ export default function Workspace(account: AccountPage) {
   const { rows, entries, headings, loading, retryItems } = taskRows;
   const loadError = lists.isLoadingError ? lists.error : taskRows.loadError;
   const hasEntries = entries.length > 0;
-  const currentTask = rows.find((task) => task.id === taskId);
+  const currentTask = useSelectedTask(ownerId, taskId, taskRows);
+  const listPanel = useTaskListPanel(namedLists.length > 0);
   const listFilter = {
-    lists: taskLists,
+    lists: namedLists,
     activeId: active?.id ?? "",
     onListChange: filters.setListId,
-    listPanel: useTaskListPanel(),
+    listPanel,
   };
 
   const create = useMutation({
@@ -162,7 +167,7 @@ export default function Workspace(account: AccountPage) {
   const saveTask = useWorkspaceTaskUpdates(
     ownerId,
     requestToken,
-    rows,
+    { rows, currentTask },
     taskLists,
     active?.id,
     closeDetails,
@@ -228,7 +233,7 @@ export default function Workspace(account: AccountPage) {
       >
         {t("tasks.title")}
       </Typography>
-      <Box sx={taskWorkspaceLayout(Boolean(currentTask))}>
+      <Box sx={taskWorkspaceLayout(!!currentTask, listPanel.sidebar)}>
         <TaskListNavigation {...account} {...listFilter} onUpdate={saveTask} />
         <Stack spacing={2} useFlexGap sx={taskListColumn}>
           <TaskFilterChip
@@ -292,8 +297,8 @@ export default function Workspace(account: AccountPage) {
       )}
       {creating && (
         <CreateTaskDialog
-          listId={active?.id ?? defaultList?.id ?? null}
-          lists={active ? [] : taskLists}
+          listId={active?.id ?? null}
+          lists={active ? [] : namedLists}
           saving={create.isPending}
           onSave={create.mutate}
           onClose={() => setCreating(false)}

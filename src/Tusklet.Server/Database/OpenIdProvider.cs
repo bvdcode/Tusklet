@@ -30,5 +30,11 @@ namespace Tusklet.Server.Database
 
         [Column("enabled")]
         public bool Enabled { get; set; }
+
+        [Column("allow_registration")]
+        public bool AllowRegistration { get; set; }
+
+        [Column("disable_password_sign_in")]
+        public bool DisablePasswordSignIn { get; set; }
     }
 }

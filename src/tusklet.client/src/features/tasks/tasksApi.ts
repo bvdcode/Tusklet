@@ -110,6 +110,7 @@ export type TaskRequest = {
 
 export const taskListsKey = ["task-lists"];
 export const taskItemsKey = ["task-items"];
+export const maxTaskListNameLength = 40;
 
 export function mutationHeaders(request: TaskRequest, json = false) {
   return {
@@ -183,6 +184,7 @@ export async function readTaskItems(
   signal: AbortSignal,
   listId?: string,
   archived = false,
+  taskId?: string,
 ): Promise<TaskItem[]> {
   const params = new URLSearchParams();
   if (listId) {
@@ -190,6 +192,9 @@ export async function readTaskItems(
   }
   if (archived) {
     params.set("archived", "true");
+  }
+  if (taskId) {
+    params.set("taskId", taskId);
   }
   const response = await fetchApi(
     params.size ? `/api/tasks?${params}` : "/api/tasks",

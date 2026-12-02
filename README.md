@@ -6,6 +6,7 @@
 
 <p align="center">A self-hosted task manager with Microsoft To Do import.</p>
 
+[![Live Demo](https://img.shields.io/badge/Live_Demo-2ea44f?logo=googlechrome&logoColor=white)](https://tasks.splidex.com/)
 [![MIT License](https://img.shields.io/github/license/bvdcode/Tusklet)](LICENSE)
 [![CI](https://github.com/bvdcode/Tusklet/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/bvdcode/Tusklet/actions/workflows/ci.yml)
 [![Release](https://img.shields.io/github/v/release/bvdcode/Tusklet)](https://github.com/bvdcode/Tusklet/releases/latest)
@@ -62,7 +63,9 @@ Configure one OpenID Connect provider per Tusklet instance.
 3. In Tusklet, enter the provider's HTTPS issuer URL, client ID, and client secret. Enable OpenID sign-in and save.
 4. Choose **Profile settings** from the account menu, select **Link OpenID account**, and sign in with the provider. The next time you sign in to Tusklet you can choose **Sign in with OpenID**.
 
-The local password remains available for administration. OpenID sign-in is limited to accounts linked from a signed-in profile.
+Enable **Create accounts on first sign-in** in **Administration** to let people with access to the provider sign in for the first time. Tusklet creates a regular account without a local password. To use an existing Tusklet account with OpenID, link it from **Profile settings**.
+
+For an OpenID-only instance, sign in as the administrator through OpenID, then turn off **Allow password sign-in** in **Administration**. Turn it back on before changing the provider connection.
 
 Under **Profile settings → Security**, you can change your local password and view active sessions and recent sign-ins.
 

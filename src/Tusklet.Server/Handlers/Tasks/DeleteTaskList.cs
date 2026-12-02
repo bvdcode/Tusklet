@@ -18,20 +18,35 @@ namespace Tusklet.Server.Handlers.Tasks
     {
         public async Task<DeleteTaskListResult> Handle(DeleteTaskList request, CancellationToken ct)
         {
+            (DeleteTaskListResult result, Guid[] users) = await new DefaultListWriteStrategy(db)
+                .ExecuteAsync(token => DeleteAsync(request, token), ct);
+            if (result == DeleteTaskListResult.Deleted)
+            {
+                await publisher.PublishAsync(users, listsChanged: true);
+            }
+            return result;
+        }
+
+        private async Task<(DeleteTaskListResult Result, Guid[] Users)> DeleteAsync(DeleteTaskList request, CancellationToken ct)
+        {
+            db.ChangeTracker.Clear();
             IQueryable<TaskList> lists = db.TaskLists.Where(item => item.OwnerId == request.OwnerId);
             await using IDbContextTransaction transaction = await db.Database.BeginTransactionAsync(ct);
             TaskList? list = await lists.SingleOrDefaultAsync(item => item.Id == request.ListId && item.Id != item.OwnerId, ct);
             if (list is null)
             {
-                return DeleteTaskListResult.NotFound;
+                return (DeleteTaskListResult.NotFound, []);
             }
 
             IQueryable<TaskItem> tasks = db.TaskItems.Where(item => item.TaskListId == list.Id);
             if (request.DestinationId is Guid destination && destination != list.Id)
             {
-                if (!await lists.AnyAsync(item => item.Id == destination, ct))
+                TaskList? targetList = destination == request.OwnerId
+                    ? await db.GetOrCreateDefaultListAsync(request.OwnerId, ct)
+                    : await lists.SingleOrDefaultAsync(item => item.Id == destination, ct);
+                if (targetList is null)
                 {
-                    return DeleteTaskListResult.NotFound;
+                    return (DeleteTaskListResult.NotFound, []);
                 }
                 int? lastPosition = await db.TaskItems.Where(item => item.TaskListId == destination)
                     .MaxAsync(item => (int?)item.Position, ct);
@@ -39,14 +54,14 @@ namespace Tusklet.Server.Handlers.Tasks
                 List<TaskItem> moving = await tasks.OrderBy(item => item.Position).ThenBy(item => item.Id).ToListAsync(ct);
                 foreach (TaskItem task in moving)
                 {
-                    task.TaskListId = destination;
+                    task.TaskList = targetList;
                     task.Position = ++position;
                 }
                 await db.SaveChangesAsync(ct);
             }
             else if (await tasks.AnyAsync(ct))
             {
-                return DeleteTaskListResult.DestinationRequired;
+                return (DeleteTaskListResult.DestinationRequired, []);
             }
 
             Guid[] affected = request.DestinationId is Guid target ? [list.Id, target] : [list.Id];
@@ -56,8 +71,7 @@ namespace Tusklet.Server.Handlers.Tasks
             db.TaskLists.Remove(list);
             await db.SaveListAccessChangesAsync(logger, ct);
             await transaction.CommitAsync(ct);
-            await publisher.PublishAsync(users, listsChanged: true);
-            return DeleteTaskListResult.Deleted;
+            return (DeleteTaskListResult.Deleted, users);
         }
     }
 }

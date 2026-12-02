@@ -82,23 +82,27 @@ afterEach(() => {
 test("keeps the task surface visible until a directly opened list loads", async () => {
   let finishLists!: () => void;
   let finishItems!: () => void;
-  const endpoint = "/api/tasks?listId=inbox";
+  const endpoint = "/api/tasks?listId=work";
   const request = vi.fn((path: keyof typeof responses | typeof endpoint) => {
     switch (path) {
       case "/api/tasks/lists":
         return new Promise<Response>((resolve) => {
-          finishLists = () => resolve(Response.json(responses[path]));
+          finishLists = () =>
+            resolve(
+              Response.json([{ id: "work", name: "Work", isInbox: false }]),
+            );
         });
       case endpoint:
         return new Promise<Response>((resolve) => {
-          finishItems = () => resolve(Response.json([task]));
+          finishItems = () =>
+            resolve(Response.json([{ ...task, listId: "work" }]));
         });
       default:
         return Promise.resolve(Response.json(responses[path]));
     }
   });
   vi.stubGlobal("fetch", request);
-  renderApp("/tasks?list=inbox");
+  renderApp("/tasks?list=work");
 
   const surface = await screen.findByRole("region", {
     name: "Tasks",

@@ -27,6 +27,7 @@ namespace Tusklet.Server.Handlers.Auth
                         Id = user.Id,
                         Username = user.Username,
                         IsAdmin = user.IsAdmin,
+                        HasPassword = user.PasswordHash != null,
                         OpenIdLinked = link != null,
                         PictureUrl = link == null ? null : link.PictureUrl,
                         Preferences = user.Preferences ?? new Dictionary<string, string>(),
@@ -34,7 +35,7 @@ namespace Tusklet.Server.Handlers.Auth
                 .SingleOrDefaultAsync(ct);
 
             bool setupRequired = !demo.Enabled && user is null && !await db.Users.AnyAsync(ct);
-            return new SessionStatus(setupRequired, provider?.Enabled == true, user);
+            return new SessionStatus(setupRequired, provider?.Enabled == true, provider?.DisablePasswordSignIn == true, user);
         }
     }
 }

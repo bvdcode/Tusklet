@@ -39,16 +39,24 @@ export default function TaskListManagement({
   ownerId,
   requestToken,
   lists,
+  creating,
+  setCreating,
   children,
 }: {
   ownerId: string;
   requestToken: string;
   lists: TaskList[];
+  creating: boolean;
+  setCreating: (value: boolean) => void;
   children: (management: {
     add: () => void;
     actionsFor: (list: TaskList) => ReactNode;
     saving: boolean;
     actionsRoot: (node: HTMLElement | null) => void;
+    editingId: string | null;
+    rename: (list: TaskList) => void;
+    cancelRename: () => void;
+    saveName: (id: string, name: string) => void;
   }) => ReactNode;
 }) {
   const { t } = useTranslation();
@@ -62,32 +70,31 @@ export default function TaskListManagement({
     anchor: HTMLElement;
     list: TaskList;
   } | null>(null);
-  const [editing, setEditing] = useState<{ list: TaskList | null } | null>(
-    null,
-  );
+  const [editingId, setEditingId] = useState<string | null>(null);
   const [iconListId, setIconListId] = useState<string | null>(null);
   const [sharingId, setSharingId] = useState<string | null>(null);
   const [deletingId, setDeletingId] = useState<string | null>(null);
   const listsKey = [...taskListsKey, ownerId];
-  const sharing = lists.find(
-    (list) => list.id === sharingId && !list.isMember,
-  );
+  const sharing = lists.find((list) => list.id === sharingId && !list.isMember);
   const iconList = lists.find((list) => list.id === iconListId);
   const deleting = lists.find((list) => list.id === deletingId);
   const menuList =
     menu?.list ?? lists.find((list) => list.id === contextMenu.target?.id);
 
   function add() {
-    setEditing({ list: null });
+    setCreating(true);
   }
 
   useHotkeys("ctrl+shift+n", add, {
     enableOnFormTags: true,
     preventDefault: true,
     ignoreEventWhen: (event) => {
-      const overlay = event.target instanceof Element
-        ? event.target.closest('[role="dialog"], [role="menu"], [role="listbox"]')
-        : null;
+      const overlay =
+        event.target instanceof Element
+          ? event.target.closest(
+              '[role="dialog"], [role="menu"], [role="listbox"]',
+            )
+          : null;
       return (
         event.repeat ||
         event.defaultPrevented ||
@@ -103,21 +110,22 @@ export default function TaskListManagement({
 
   const save = useMutation({
     meta: { errorTitle: "taskLists.saveError" },
-    mutationFn: async ({
-      list,
-      name,
-    }: {
-      list: TaskList | null;
-      name: string;
-    }) => {
-      if (list) {
-        await renameTaskList(list.id, name, request());
+    mutationFn: async ({ id, name }: { id?: string; name: string }) => {
+      if (id) {
+        await renameTaskList(id, name, request());
       } else {
         await createTaskList(name, request());
       }
     },
-    onSuccess: async () => {
-      setEditing(null);
+    onSuccess: async (_, { id, name }) => {
+      if (id) {
+        client.setQueryData<TaskList[]>(listsKey, (current) =>
+          current?.map((list) => (list.id === id ? { ...list, name } : list)),
+        );
+        setEditingId((previous) => (previous === id ? null : previous));
+      } else {
+        setCreating(false);
+      }
       await refreshLists();
     },
   });
@@ -178,33 +186,25 @@ export default function TaskListManagement({
     },
   });
 
-  const nameForm = editing && (
-    <TaskListNameForm
-      key={editing.list?.id ?? "new"}
-      initialName={editing.list?.name ?? ""}
-      creating={editing.list === null}
-      saving={save.isPending}
-      onCancel={() => setEditing(null)}
-      onSave={(name) => save.mutate({ list: editing.list, name })}
-    />
-  );
+  function rename(list: TaskList) {
+    if (!list.isMember && !save.isPending) {
+      setEditingId(list.id);
+    }
+  }
 
   function actionsFor(list: TaskList) {
-    const name = list.isInbox ? t("tasks.inbox") : list.name;
     return (
-      !list.isInbox && (
-        <IconButton
-          size="small"
-          aria-label={t("taskLists.actions", { name })}
-          aria-haspopup="menu"
-          aria-controls={menuList?.id === list.id ? menuId : undefined}
-          aria-expanded={menuList?.id === list.id}
-          disabled={save.isPending || remove.isPending || leave.isPending}
-          onClick={(event) => setMenu({ anchor: event.currentTarget, list })}
-        >
-          <MoreHorizRounded fontSize="small" />
-        </IconButton>
-      )
+      <IconButton
+        size="small"
+        aria-label={t("taskLists.actions", { name: list.name })}
+        aria-haspopup="menu"
+        aria-controls={menuList?.id === list.id ? menuId : undefined}
+        aria-expanded={menuList?.id === list.id}
+        disabled={save.isPending || remove.isPending || leave.isPending}
+        onClick={(event) => setMenu({ anchor: event.currentTarget, list })}
+      >
+        <MoreHorizRounded fontSize="small" />
+      </IconButton>
     );
   }
 
@@ -215,19 +215,25 @@ export default function TaskListManagement({
         actionsFor,
         saving: save.isPending,
         actionsRoot: setRoot,
+        editingId,
+        rename,
+        cancelRename: () => setEditingId(null),
+        saveName: (id, name) => save.mutate({ id, name }),
       })}
-      {editing && (
+      {creating && (
         <Dialog
           open
           fullWidth
           maxWidth="xs"
           aria-labelledby={`${menuId}-edit`}
-          onClose={save.isPending ? undefined : () => setEditing(null)}
+          onClose={save.isPending ? undefined : () => setCreating(false)}
         >
-          <DialogTitle id={`${menuId}-edit`}>
-            {editing.list ? t("taskLists.rename") : t("taskLists.add")}
-          </DialogTitle>
-          {nameForm}
+          <DialogTitle id={`${menuId}-edit`}>{t("taskLists.add")}</DialogTitle>
+          <TaskListNameForm
+            saving={save.isPending}
+            onCancel={() => setCreating(false)}
+            onSave={(name) => save.mutate({ name })}
+          />
         </Dialog>
       )}
       {menuList && (
@@ -243,7 +249,7 @@ export default function TaskListManagement({
           }}
           onLeave={(list) => leave.mutate(list.id)}
           onShare={(list) => setSharingId(list.id)}
-          onRename={(list) => setEditing({ list })}
+          onRename={rename}
           onIcon={(list) => setIconListId(list.id)}
           onDelete={(list) => setDeletingId(list.id)}
         />
@@ -282,6 +288,7 @@ export default function TaskListManagement({
         <DeleteTaskListDialog
           key={deleting.id}
           list={deleting}
+          ownerId={ownerId}
           destinations={lists.filter(
             (list) => list.id !== deleting.id && !list.isMember,
           )}

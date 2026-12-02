@@ -21,7 +21,7 @@ namespace Tusklet.Server.Database
         public string NormalizedUsername { get; set; } = null!;
 
         [Column("password_hash")]
-        public string PasswordHash { get; set; } = null!;
+        public string? PasswordHash { get; set; }
 
         [Column("is_admin")]
         public bool IsAdmin { get; set; }

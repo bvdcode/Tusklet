@@ -10,7 +10,7 @@ using Npgsql;
 namespace Tusklet.Server.Handlers.Auth.OpenId
 {
     internal record ResolveOpenIdAccount(Guid Revision, string Issuer, string Subject, Guid? LinkUserId,
-        string? PictureUrl)
+        string? PictureUrl, string? Username, bool ExistingAccountOnly)
         : IRequest<User?>;
 
     internal class ResolveOpenIdAccountHandler(TuskletDbContext db, ILogger<ResolveOpenIdAccountHandler> logger)
@@ -18,9 +18,35 @@ namespace Tusklet.Server.Handlers.Auth.OpenId
     {
         public async Task<User?> Handle(ResolveOpenIdAccount request, CancellationToken ct)
         {
+            for (int attempt = 0; attempt < 2; attempt++)
+            {
+                try
+                {
+                    return await ResolveAsync(request, ct);
+                }
+                catch (DbUpdateException exception) when (exception.InnerException is PostgresException
+                    { SqlState: PostgresErrorCodes.UniqueViolation })
+                {
+                    logger.LogInformation("OpenID account provisioning or linking conflicted with another request");
+                    db.ChangeTracker.Clear();
+                }
+                catch (DbUpdateConcurrencyException)
+                {
+                    logger.LogInformation("Another request already removed the OpenID account link");
+                    return null;
+                }
+            }
+            return null;
+        }
+
+        private async Task<User?> ResolveAsync(ResolveOpenIdAccount request, CancellationToken ct)
+        {
             await using IDbContextTransaction transaction = await db.Database.BeginTransactionAsync(ct);
-            if (!await db.OpenIdProviders.AnyAsync(provider => provider.Enabled
-                && provider.Revision == request.Revision && provider.Issuer == request.Issuer, ct))
+            bool? allowRegistration = await db.OpenIdProviders
+                .Where(provider => provider.Enabled && provider.Revision == request.Revision && provider.Issuer == request.Issuer)
+                .Select(provider => (bool?)provider.AllowRegistration)
+                .SingleOrDefaultAsync(ct);
+            if (allowRegistration is null)
             {
                 return null;
             }
@@ -40,14 +66,21 @@ namespace Tusklet.Server.Handlers.Auth.OpenId
             }
             else
             {
-                if (request.LinkUserId is not Guid userId)
+                User? user;
+                if (request.LinkUserId is Guid userId)
+                {
+                    user = await FindLinkableUserAsync(userId, request.Issuer, ct);
+                }
+                else if (allowRegistration.Value && !request.ExistingAccountOnly)
+                {
+                    user = await CreateUserAsync(request.Username, ct);
+                }
+                else
                 {
                     return null;
                 }
 
-                User? user = await db.Users.FindAsync([userId], ct);
-                if (user is null || await db.ExternalIdentities.AnyAsync(
-                    link => link.UserId == userId && link.Issuer == request.Issuer, ct))
+                if (user is null)
                 {
                     return null;
                 }
@@ -62,23 +95,36 @@ namespace Tusklet.Server.Handlers.Auth.OpenId
             }
 
             identity.PictureUrl = request.PictureUrl;
-            try
-            {
-                await db.SaveChangesAsync(ct);
-                await transaction.CommitAsync(ct);
-            }
-            catch (DbUpdateException exception) when (exception.InnerException is PostgresException
-                { SqlState: PostgresErrorCodes.UniqueViolation })
-            {
-                logger.LogInformation("Another request already linked an OpenID account");
-                return null;
-            }
-            catch (DbUpdateConcurrencyException)
-            {
-                logger.LogInformation("Another request already removed the OpenID account link");
-                return null;
-            }
+            await db.SaveChangesAsync(ct);
+            await transaction.CommitAsync(ct);
             return identity.User;
         }
+
+        private Task<User?> FindLinkableUserAsync(Guid userId, string issuer, CancellationToken ct)
+        {
+            return db.Users.SingleOrDefaultAsync(user => user.Id == userId
+                && !db.ExternalIdentities.Any(link => link.UserId == userId && link.Issuer == issuer), ct);
+        }
+
+        private async Task<User> CreateUserAsync(string? usernameClaim, CancellationToken ct)
+        {
+            const int maxUsernameLength = 64;
+            string? username = usernameClaim?.Trim();
+            if (username is not { Length: > 0 and <= maxUsernameLength } || username.Any(char.IsControl))
+            {
+                username = NewUsername("openid");
+            }
+            string normalized = username.ToUpperInvariant();
+            if (await db.Users.AnyAsync(user => user.NormalizedUsername == normalized, ct))
+            {
+                username = NewUsername(username.Length <= maxUsernameLength - 13 ? username : "openid");
+                normalized = username.ToUpperInvariant();
+            }
+            User created = new() { Username = username, NormalizedUsername = normalized, IsAdmin = false };
+            db.Users.Add(created);
+            return created;
+        }
+
+        private static string NewUsername(string prefix) => prefix + "-" + Guid.NewGuid().ToString("N")[..12];
     }
 }

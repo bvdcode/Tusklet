@@ -11,17 +11,18 @@ using Tusklet.Server.Models.Requests;
 
 namespace Tusklet.Server.Handlers.Auth.OpenId
 {
-    internal record SaveOpenIdSettings(OpenIdSettingsInput Input) : IRequest<bool>;
+    internal record SaveOpenIdSettings(OpenIdSettingsInput Input, Guid? UserId, Guid? SessionId)
+        : IRequest<OpenIdSettingsSaveResult>;
 
     internal class SaveOpenIdSettingsHandler(TuskletDbContext db, IDataProtectionProvider protection,
-        OpenIdOptions options) : IRequestHandler<SaveOpenIdSettings, bool>
+        OpenIdOptions options) : IRequestHandler<SaveOpenIdSettings, OpenIdSettingsSaveResult>
     {
-        public async Task<bool> Handle(SaveOpenIdSettings request, CancellationToken ct)
+        public async Task<OpenIdSettingsSaveResult> Handle(SaveOpenIdSettings request, CancellationToken ct)
         {
             OpenIdSettingsInput input = request.Input;
             if (!IsIssuer(input.Issuer) || !IsCallback(input.CallbackUrl))
             {
-                return false;
+                return OpenIdSettingsSaveResult.Invalid;
             }
 
             await options.SettingsLock.WaitAsync(ct);
@@ -33,8 +34,13 @@ namespace Tusklet.Server.Handlers.Auth.OpenId
                 if (string.IsNullOrWhiteSpace(secret)
                     && (provider is null || provider.Issuer != input.Issuer || provider.ClientId != input.ClientId))
                 {
-                    return false;
+                    return OpenIdSettingsSaveResult.Invalid;
                 }
+                if (input.DisablePasswordSignIn && !await CanDisablePasswordSignInAsync(provider, request, ct))
+                {
+                    return OpenIdSettingsSaveResult.OpenIdRequired;
+                }
+
                 if (provider is null)
                 {
                     provider = new OpenIdProvider();
@@ -45,6 +51,8 @@ namespace Tusklet.Server.Handlers.Auth.OpenId
                 provider.ClientId = input.ClientId;
                 provider.CallbackUrl = input.CallbackUrl;
                 provider.Enabled = input.Enabled;
+                provider.AllowRegistration = input.AllowRegistration;
+                provider.DisablePasswordSignIn = input.DisablePasswordSignIn;
                 provider.Revision = Guid.NewGuid();
                 if (!string.IsNullOrWhiteSpace(secret))
                 {
@@ -54,12 +62,28 @@ namespace Tusklet.Server.Handlers.Auth.OpenId
                 await db.SaveChangesAsync(ct);
                 await transaction.CommitAsync(CancellationToken.None);
                 options.Refresh(provider);
-                return true;
+                return OpenIdSettingsSaveResult.Saved;
             }
             finally
             {
                 options.SettingsLock.Release();
             }
+        }
+
+        private async Task<bool> CanDisablePasswordSignInAsync(OpenIdProvider? provider, SaveOpenIdSettings request,
+            CancellationToken ct)
+        {
+            OpenIdSettingsInput input = request.Input;
+            if (provider?.Enabled != true || !input.Enabled || provider.Issuer != input.Issuer
+                || provider.ClientId != input.ClientId || provider.CallbackUrl != input.CallbackUrl
+                || !string.IsNullOrWhiteSpace(input.ClientSecret))
+            {
+                return false;
+            }
+
+            return provider.DisablePasswordSignIn || await db.AccountSessions.AnyAsync(session =>
+                session.Id == request.SessionId && session.UserId == request.UserId && session.Method == SignInMethod.OpenId
+                && db.ExternalIdentities.Any(link => link.UserId == session.UserId && link.Issuer == provider.Issuer), ct);
         }
 
         private static bool IsIssuer(string value)

@@ -1,8 +1,13 @@
 import { useQuery } from "@tanstack/react-query";
-import { useMemo } from "react";
+import { useCallback, useMemo } from "react";
 import { useTranslation } from "react-i18next";
 import useRowTransitions from "../../shared/useRowTransitions";
-import { readTaskItems, taskItemsKey, type TaskList } from "./tasksApi";
+import {
+  readTaskItems,
+  taskItemsKey,
+  type TaskItem,
+  type TaskList,
+} from "./tasksApi";
 import type { TaskDueFilter } from "./taskRoutes";
 import {
   arrangeTasks,
@@ -47,26 +52,34 @@ export default function useTaskWorkspaceRows(
     retry: false,
   });
   const loading = listsPending || items.isPending;
-  const rows = useMemo(() => {
-    if (loading || !items.data) {
-      return [];
-    }
-    const listsById = new Map(lists?.map((list) => [list.id, list]));
-    const multipleDestinations =
-      (lists?.filter((list) => !list.isMember).length ?? 0) > 1;
-    const visibleRows: TaskRow[] = [];
-    for (const item of items.data) {
+  const listsById = useMemo(
+    () => new Map(lists?.map((list) => [list.id, list])),
+    [lists],
+  );
+  const namedDestinationCount =
+    lists?.filter((list) => !list.isMember && !list.isInbox).length ?? 0;
+  const toRow = useCallback(
+    (item: TaskItem): TaskRow | undefined => {
       const list = listsById.get(item.listId);
       if (list) {
-        visibleRows.push({
+        return {
           ...item,
-          listName: list.isInbox ? t("tasks.inbox") : list.name,
-          canMove: multipleDestinations && !list.isMember,
-        });
+          listName: list.isInbox ? "" : list.name,
+          canMove:
+            !list.isMember && namedDestinationCount > (list.isInbox ? 0 : 1),
+        };
       }
-    }
-    return visibleRows;
-  }, [items.data, lists, loading, t]);
+      return undefined;
+    },
+    [listsById, namedDestinationCount],
+  );
+  const rows = useMemo(
+    () =>
+      loading
+        ? []
+        : (items.data ?? []).map(toRow).filter((row) => row !== undefined),
+    [items.data, loading, toRow],
+  );
   const presentation = useRowTransitions(
     loading || !items.data ? undefined : rows,
     `${ownerId}:${listId ?? ""}:${archived}`,
@@ -90,6 +103,7 @@ export default function useTaskWorkspaceRows(
         {
           open: t("tasks.open"),
           completed: t("tasks.completed"),
+          noList: t("tasks.noList"),
         },
       )
         .filter((group) => group.tasks.length > 0)
@@ -123,6 +137,7 @@ export default function useTaskWorkspaceRows(
     rows,
     entries,
     headings,
+    toRow,
     rowTransitionDuration: presentation.duration,
     loading,
     loadError: items.isLoadingError ? items.error : null,

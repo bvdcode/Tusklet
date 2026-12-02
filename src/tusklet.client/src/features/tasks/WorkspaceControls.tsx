@@ -4,6 +4,7 @@ import FormatListBulletedRounded from "@mui/icons-material/FormatListBulletedRou
 import PeopleOutlineRounded from "@mui/icons-material/PeopleOutlineRounded";
 import SearchRounded from "@mui/icons-material/SearchRounded";
 import {
+  Button,
   FormControlLabel,
   IconButton,
   MenuItem,
@@ -112,7 +113,7 @@ export default function WorkspaceControls({
       >
         <FilterAltOutlined />
       </IconButton>
-      {!listPanel.sidebar && (
+      {lists.length > 0 && !listPanel.sidebar && (
         <IconButton
           aria-label={t("taskLists.title")}
           title={t("taskLists.title")}
@@ -160,51 +161,53 @@ export default function WorkspaceControls({
         }}
       >
         <Stack spacing={2} sx={{ p: 2 }}>
-          <TextField
-            select
-            size="small"
-            label={t("tasks.list")}
-            value={activeId}
-            slotProps={{
-              inputLabel: { shrink: true },
-              select: { displayEmpty: true, MenuProps: { variant: "menu" } },
-            }}
-            onChange={(event) => {
-              const value = event.target.value;
-              if (value !== activeId) {
-                setAnchor(null);
-                onListChange(value);
-              }
-            }}
-          >
-            <MenuItem value="">{t("tasks.allTasks")}</MenuItem>
-            {lists.map((list) => (
-              <MenuItem key={list.id} value={list.id}>
-                <Stack
-                  component="span"
-                  direction="row"
-                  sx={{ alignItems: "center", width: "100%", minWidth: 0 }}
-                >
-                  <TaskListGlyph icon={list.icon} color={list.color} />
-                  <Typography
+          {lists.length > 0 && (
+            <TextField
+              select
+              size="small"
+              label={t("tasks.list")}
+              value={activeId}
+              slotProps={{
+                inputLabel: { shrink: true },
+                select: { displayEmpty: true, MenuProps: { variant: "menu" } },
+              }}
+              onChange={(event) => {
+                const value = event.target.value;
+                if (value !== activeId) {
+                  setAnchor(null);
+                  onListChange(value);
+                }
+              }}
+            >
+              <MenuItem value="">{t("tasks.allTasks")}</MenuItem>
+              {lists.map((list) => (
+                <MenuItem key={list.id} value={list.id}>
+                  <Stack
                     component="span"
-                    variant="inherit"
-                    noWrap
-                    sx={{ flex: 1 }}
+                    direction="row"
+                    sx={{ alignItems: "center", width: "100%", minWidth: 0 }}
                   >
-                    {list.isInbox ? t("tasks.inbox") : list.name}
-                  </Typography>
-                  {list.isShared && (
-                    <PeopleOutlineRounded
-                      fontSize="small"
-                      titleAccess={t("sharing.shared")}
-                      sx={{ marginInlineStart: 1, flexShrink: 0 }}
-                    />
-                  )}
-                </Stack>
-              </MenuItem>
-            ))}
-          </TextField>
+                    <TaskListGlyph icon={list.icon} color={list.color} />
+                    <Typography
+                      component="span"
+                      variant="inherit"
+                      noWrap
+                      sx={{ flex: 1 }}
+                    >
+                      {list.name}
+                    </Typography>
+                    {list.isShared && (
+                      <PeopleOutlineRounded
+                        fontSize="small"
+                        titleAccess={t("sharing.shared")}
+                        sx={{ marginInlineStart: 1, flexShrink: 0 }}
+                      />
+                    )}
+                  </Stack>
+                </MenuItem>
+              ))}
+            </TextField>
+          )}
           <TextField
             select
             size="small"
@@ -220,11 +223,13 @@ export default function WorkspaceControls({
               }
             }}
           >
-            {groupingOptions.map((option) => (
-              <option key={option} value={option}>
-                {t(`tasks.groupOptions.${option}`)}
-              </option>
-            ))}
+            {groupingOptions
+              .filter((option) => option !== "list" || lists.length > 0)
+              .map((option) => (
+                <option key={option} value={option}>
+                  {t(`tasks.groupOptions.${option}`)}
+                </option>
+              ))}
           </TextField>
           <TextField
             select
@@ -258,6 +263,17 @@ export default function WorkspaceControls({
               />
             }
           />
+          {lists.length === 0 && (
+            <Button
+              startIcon={<AddRounded />}
+              onClick={() => {
+                setAnchor(null);
+                listPanel.setCreating(true);
+              }}
+            >
+              {t("taskLists.add")}
+            </Button>
+          )}
         </Stack>
       </Popover>
     </Stack>

@@ -101,6 +101,9 @@
     "callbackCopyFailed": "URL tidak dapat disalin. Pilih dan salin dari kolom.",
     "secretStored": "Kosongkan kolom untuk mempertahankan rahasia klien yang tersimpan.",
     "enabled": "Aktifkan masuk dengan OpenID",
+    "allowRegistration": "Buat akun saat pertama kali masuk",
+    "passwordSignIn": "Izinkan masuk dengan kata sandi",
+    "passwordSignInConflict": "Masuk dengan OpenID sebelum menonaktifkan login dengan kata sandi. Aktifkan kembali sebelum mengubah koneksi penyedia.",
     "saved": "Pengaturan OpenID disimpan.",
     "loadError": "Pengaturan penyedia tidak dapat dimuat.",
     "saveError": "Pengaturan tidak dapat disimpan. Periksa penerbit HTTPS, URL panggilan balik, dan rahasia klien."
@@ -359,7 +362,7 @@
     },
     "title": "Tugas",
     "list": "Daftar tugas",
-    "inbox": "Kotak masuk",
+    "noList": "Tanpa daftar",
     "empty": "Belum ada tugas.",
     "loadError": "Tugas tidak dapat dimuat.",
     "create": "Tugas baru",

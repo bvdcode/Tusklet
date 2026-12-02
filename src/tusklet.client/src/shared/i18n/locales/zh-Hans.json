@@ -101,6 +101,9 @@
     "callbackCopyFailed": "无法复制 URL。请在输入框中选中并复制。",
     "secretStored": "留空以保留此客户端已保存的密钥。",
     "enabled": "启用 OpenID 登录",
+    "allowRegistration": "首次登录时创建账号",
+    "passwordSignIn": "允许密码登录",
+    "passwordSignInConflict": "关闭密码登录前，请先使用 OpenID 登录。更改提供商连接前，请重新启用密码登录。",
     "saved": "OpenID 设置已保存。",
     "loadError": "无法加载提供商设置。",
     "saveError": "无法保存设置。请检查 HTTPS 颁发者 URL、回调 URL 和客户端密钥。"
@@ -359,7 +362,7 @@
     },
     "title": "任务",
     "list": "任务列表",
-    "inbox": "收件箱",
+    "noList": "无列表",
     "empty": "暂无任务。",
     "loadError": "无法加载任务。",
     "create": "新建任务",

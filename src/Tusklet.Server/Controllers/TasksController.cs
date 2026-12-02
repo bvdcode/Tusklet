@@ -20,10 +20,11 @@ namespace Tusklet.Server.Controllers
     public class TasksController(IMediator mediator, ILogger<TasksController> logger) : ControllerBase
     {
         [HttpGet]
-        public async Task<IActionResult> GetTasksAsync([FromQuery] Guid? listId, [FromQuery] bool archived, CancellationToken ct)
+        public async Task<IActionResult> GetTasksAsync([FromQuery] Guid? listId, [FromQuery] bool? archived, [FromQuery] Guid? taskId, CancellationToken ct)
         {
+            bool? archivedFilter = archived ?? (taskId.HasValue ? (bool?)null : false);
             return Session.GetUserId(User) is Guid ownerId
-                ? Ok(await mediator.Send(new ReadTaskItems(ownerId, listId, archived), ct))
+                ? Ok(await mediator.Send(new ReadTaskItems(ownerId, listId, archivedFilter, taskId), ct))
                 : Unauthorized();
         }
 

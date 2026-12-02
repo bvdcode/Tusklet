@@ -28,10 +28,7 @@ export default function useTaskFilters(timeZone: string) {
       } else {
         next.delete("list");
       }
-      void navigate(
-        { pathname: tasksPath, search: next.toString() },
-        { replace: true },
-      );
+      setParams(next, { replace: true });
     },
     archived,
     filter,

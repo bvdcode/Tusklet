@@ -28,7 +28,15 @@ namespace Tusklet.Server.Controllers
         [HttpPut]
         public async Task<IActionResult> PutAsync(OpenIdSettingsInput settings, CancellationToken ct)
         {
-            return await mediator.Send(new SaveOpenIdSettings(settings), ct) ? NoContent() : BadRequest();
+            OpenIdSettingsSaveResult result = await mediator.Send(
+                new SaveOpenIdSettings(settings, Session.GetUserId(User), Session.GetSessionId(User)), ct);
+            return result switch
+            {
+                OpenIdSettingsSaveResult.Saved => NoContent(),
+                OpenIdSettingsSaveResult.Invalid => BadRequest(),
+                OpenIdSettingsSaveResult.OpenIdRequired => Conflict(),
+                _ => throw new InvalidOperationException($"Unexpected OpenID settings result: {result}"),
+            };
         }
     }
 }

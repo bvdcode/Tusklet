@@ -44,11 +44,18 @@ export default function AdminPage({ requestToken }: { requestToken: string }) {
     },
   });
 
-  const saveError =
-    save.error &&
-    (save.error instanceof ApiError && save.error.status === 400
-      ? t("provider.saveError")
-      : apiErrorMessage(save.error, t));
+  function readSaveError(error: Error) {
+    if (error instanceof ApiError) {
+      if (error.status === 400) {
+        return t("provider.saveError");
+      }
+      if (error.status === 409) {
+        return t("provider.passwordSignInConflict");
+      }
+    }
+    return apiErrorMessage(error, t);
+  }
+  const saveError = save.error && readSaveError(save.error);
 
   return (
     <Paper

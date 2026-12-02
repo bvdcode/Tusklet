@@ -19,7 +19,8 @@ namespace Tusklet.Server.Handlers.Auth
         public async Task<User?> Handle(SignInWithPassword request, CancellationToken ct)
         {
             string username = request.Input.Username.Trim();
-            if (username.Length == 0 || username.Contains('\0'))
+            if (username.Length == 0 || username.Contains('\0')
+                || await db.OpenIdProviders.AnyAsync(provider => provider.DisablePasswordSignIn, ct))
             {
                 return null;
             }
@@ -36,12 +37,12 @@ namespace Tusklet.Server.Handlers.Auth
                 user = await FindUserAsync(normalizedUsername, ct);
             }
 
-            if (user is null || (demo.Enabled && user.IsAdmin))
+            if (user?.PasswordHash is not string passwordHash || (demo.Enabled && user.IsAdmin))
             {
                 return null;
             }
             PasswordVerificationResult result = passwords.VerifyHashedPassword(
-                user, user.PasswordHash, request.Input.Password);
+                user, passwordHash, request.Input.Password);
             if (result == PasswordVerificationResult.Failed)
             {
                 return null;
