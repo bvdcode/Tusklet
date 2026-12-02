@@ -6,6 +6,7 @@
 
 <p align="center">A self-hosted task manager with Microsoft To Do import.</p>
 
+[![Live Demo](https://img.shields.io/badge/Live_Demo-2ea44f?logo=googlechrome&logoColor=white)](https://tasks.splidex.com/)
 [![MIT License](https://img.shields.io/github/license/bvdcode/Tusklet)](LICENSE)
 [![CI](https://github.com/bvdcode/Tusklet/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/bvdcode/Tusklet/actions/workflows/ci.yml)
 [![Release](https://img.shields.io/github/v/release/bvdcode/Tusklet)](https://github.com/bvdcode/Tusklet/releases/latest)
