@@ -103,9 +103,7 @@ export default memo(function TaskVirtualList({
     [language],
   );
   const today = getLocalToday();
-  const sidebarVisible = useMediaQuery((theme) =>
-    taskSidebarMedia(theme, selectedTaskId !== null),
-  );
+  const sidebarVisible = useMediaQuery(taskSidebarMedia);
   const menu = useTaskActionsMenu(scroller);
   const menuEntry =
     menu.target &&

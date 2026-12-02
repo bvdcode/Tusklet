@@ -32,7 +32,6 @@ import {
 type Props = {
   lists: TaskList[];
   activeId: string;
-  detailsOpen: boolean;
   archived: boolean;
   grouping: TaskGrouping;
   sorting: TaskSorting;
@@ -56,7 +55,6 @@ const selectSlots = {
 export default function WorkspaceControls({
   lists,
   activeId,
-  detailsOpen,
   archived,
   grouping,
   sorting,
@@ -122,7 +120,7 @@ export default function WorkspaceControls({
         title={t("taskLists.title")}
         color="primary"
         size="small"
-        sx={{ [taskSidebarMedia(theme, detailsOpen)]: { display: "none" } }}
+        sx={{ [taskSidebarMedia(theme)]: { display: "none" } }}
       >
         <FormatListBulletedRounded />
       </IconButton>

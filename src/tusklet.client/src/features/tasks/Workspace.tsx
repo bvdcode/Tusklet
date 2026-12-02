@@ -90,11 +90,11 @@ export default function Workspace(account: AccountPage) {
   const loadError = lists.isLoadingError ? lists.error : taskRows.loadError;
   const hasEntries = entries.length > 0;
   const currentTask = rows.find((task) => task.id === taskId);
+  const detailsOpen = Boolean(currentTask);
   const listFilter = {
     lists: taskLists,
     activeId: active?.id ?? "",
     onListChange: filters.setListId,
-    detailsOpen: Boolean(currentTask),
   };
 
   const create = useMutation({
@@ -230,7 +230,7 @@ export default function Workspace(account: AccountPage) {
       >
         {t("tasks.title")}
       </Typography>
-      <Box sx={taskWorkspaceLayout(listFilter.detailsOpen)}>
+      <Box sx={taskWorkspaceLayout(detailsOpen)}>
         <TaskListSidebar {...account} {...listFilter} onUpdate={saveTask} />
         <Stack spacing={2} useFlexGap sx={taskListColumn}>
           <TaskFilterChip
@@ -278,7 +278,7 @@ export default function Workspace(account: AccountPage) {
           requestToken={requestToken}
           task={currentTask}
           lists={taskLists}
-          open={listFilter.detailsOpen}
+          open={detailsOpen}
           onClose={() => closeDetails()}
           onUpdate={saveTask}
           completionPending={completion.isPending}

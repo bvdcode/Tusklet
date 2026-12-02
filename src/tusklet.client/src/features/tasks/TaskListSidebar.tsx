@@ -27,7 +27,6 @@ import {
 export default function TaskListSidebar({
   lists,
   activeId,
-  detailsOpen,
   onListChange,
   onUpdate,
   session,
@@ -35,7 +34,6 @@ export default function TaskListSidebar({
 }: Pick<AccountPage, "session" | "user"> & {
   lists: TaskList[];
   activeId: string;
-  detailsOpen: boolean;
   onListChange: (id: string) => void;
   onUpdate: (id: string, input: UpdateTaskInput) => Promise<void>;
 }) {
@@ -76,7 +74,7 @@ export default function TaskListSidebar({
             width: taskSidebarWidth,
             marginInlineEnd: taskSidebarGap,
             maxHeight: "100%",
-            [taskSidebarMedia(theme, detailsOpen)]: { display: "block" },
+            [taskSidebarMedia(theme)]: { display: "block" },
           })}
         >
           <List component="div" dense disablePadding>
