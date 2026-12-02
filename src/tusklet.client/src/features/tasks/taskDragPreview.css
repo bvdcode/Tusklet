@@ -1,0 +1,23 @@
+.task-drag-preview {
+  position: fixed;
+  inset-block-start: 0;
+  inset-inline-start: 0;
+  z-index: 1500;
+  inline-size: max-content;
+  max-inline-size: min(22rem, 100%);
+  overflow: hidden;
+  pointer-events: none;
+  color: var(--mui-palette-text-primary);
+  background-color: var(--mui-palette-background-paper);
+  border: 1px solid var(--mui-palette-divider);
+  border-radius: var(--mui-shape-borderRadius);
+}
+
+.task-drag-preview .MuiListItemSecondaryAction-root,
+.task-drag-preview .MuiTouchRipple-root {
+  display: none;
+}
+
+.task-drag-preview > .MuiListItemButton-root {
+  padding-inline-start: 1rem;
+}

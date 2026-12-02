@@ -109,7 +109,7 @@ export default function UserPreferencesProvider({
       ...current,
       [change.key]: change,
     }));
-    save.mutate(change);
+    return save.mutateAsync(change).catch(() => undefined);
   }
 
   return (

@@ -22,10 +22,12 @@ export default function useTaskWorkspaceRows(
   search: string,
   listsPending: boolean,
   {
+    listId: requestedListId,
     archived,
     filter: dueFilter,
     today,
   }: {
+    listId: string;
     archived: boolean;
     filter: TaskDueFilter | null;
     today: string;
@@ -41,6 +43,7 @@ export default function useTaskWorkspaceRows(
       ...(archived ? ["archived"] : []),
     ],
     queryFn: ({ signal }) => readTaskItems(signal, listId, archived),
+    enabled: !requestedListId || lists !== undefined,
     retry: false,
   });
   const loading = listsPending || items.isPending;

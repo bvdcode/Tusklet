@@ -1,38 +1,60 @@
 import SearchRounded from "@mui/icons-material/SearchRounded";
+import PaletteOutlined from "@mui/icons-material/PaletteOutlined";
 import {
   Box,
   Button,
   Dialog,
+  DialogActions,
   DialogContent,
   DialogTitle,
+  IconButton,
   InputAdornment,
+  Stack,
   TextField,
+  Tooltip,
   Typography,
 } from "@mui/material";
 import { useId, useState } from "react";
 import { useTranslation } from "react-i18next";
+import { searchTaskListIcons } from "./searchTaskListIcons";
+import { taskListColorHex, taskListColorText } from "./taskListColor";
+import TaskListColorPicker from "./TaskListColorPicker";
 import { taskListIcons, type TaskListIcon } from "./taskListIcons";
 
 export default function TaskListIconDialog({
   selected,
+  color,
+  lastCustomColor,
   saving,
   onSelect,
+  onColor,
   onClose,
 }: {
   selected: TaskListIcon | null;
+  color: number | null;
+  lastCustomColor: string;
   saving: boolean;
   onSelect: (icon: TaskListIcon | null) => void;
+  onColor: (
+    color: number | null,
+    customColor: string | undefined,
+    onSaved: () => void,
+  ) => void;
   onClose: () => void;
 }) {
-  const { t, i18n } = useTranslation();
+  const { t } = useTranslation();
   const titleId = useId();
+  const colorId = useId();
   const [search, setSearch] = useState("");
-  const query = search.trim().toLocaleLowerCase(i18n.language);
-  const icons = taskListIcons
-    .map((icon) => ({ ...icon, label: t(`taskLists.icons.${icon.id}`) }))
-    .filter(({ label }) =>
-      label.toLocaleLowerCase(i18n.language).includes(query),
-    );
+  const [colorAnchor, setColorAnchor] = useState<HTMLElement | null>(null);
+  const hex = typeof color === "number" ? taskListColorHex(color) : undefined;
+  const icons = searchTaskListIcons(
+    taskListIcons.map((icon) => ({
+      ...icon,
+      label: t(`taskLists.icons.${icon.id}`),
+    })),
+    search,
+  );
 
   return (
     <Dialog
@@ -76,7 +98,11 @@ export default function TaskListIconDialog({
           {t("taskLists.noIcon")}
         </Button>
       </DialogTitle>
-      <Box sx={{ px: 3, pb: 1.5 }}>
+      <Stack
+        direction="row"
+        spacing={1}
+        sx={{ px: 3, pb: 1.5, alignItems: "center" }}
+      >
         <TextField
           fullWidth
           size="small"
@@ -94,7 +120,25 @@ export default function TaskListIconDialog({
             },
           }}
         />
-      </Box>
+        <Tooltip title={t("taskLists.colorTitle")}>
+          <IconButton
+            aria-label={t("taskLists.colorTitle")}
+            aria-haspopup="dialog"
+            aria-expanded={colorAnchor !== null}
+            aria-controls={colorAnchor ? colorId : undefined}
+            onClick={(event) => setColorAnchor(event.currentTarget)}
+            disabled={saving}
+            sx={(theme) => ({
+              flexShrink: 0,
+              color: hex ? taskListColorText(theme, hex) : undefined,
+              bgcolor: hex,
+              "&:hover": { bgcolor: hex },
+            })}
+          >
+            <PaletteOutlined fontSize="small" />
+          </IconButton>
+        </Tooltip>
+      </Stack>
       <DialogContent>
         {icons.length === 0 && (
           <Typography role="status" color="text.secondary" variant="body2">
@@ -129,7 +173,18 @@ export default function TaskListIconDialog({
                 "&[aria-pressed='true']": { bgcolor: "action.selected" },
               }}
             >
-              <Icon />
+              <Icon
+                sx={
+                  selected === id && hex
+                    ? (theme) => ({
+                        bgcolor: hex,
+                        color: taskListColorText(theme, hex),
+                        borderRadius: 0.5,
+                        p: 0.25,
+                      })
+                    : undefined
+                }
+              />
               <Typography variant="caption" sx={{ color: "text.primary" }}>
                 {label}
               </Typography>
@@ -137,6 +192,22 @@ export default function TaskListIconDialog({
           ))}
         </Box>
       </DialogContent>
+      <DialogActions>
+        <Button disabled={saving} onClick={onClose}>
+          {t("common.close")}
+        </Button>
+      </DialogActions>
+      {colorAnchor && (
+        <TaskListColorPicker
+          id={colorId}
+          anchor={colorAnchor}
+          selected={color}
+          lastCustomColor={lastCustomColor}
+          saving={saving}
+          onSelect={onColor}
+          onClose={() => setColorAnchor(null)}
+        />
+      )}
     </Dialog>
   );
 }

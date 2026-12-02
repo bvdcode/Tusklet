@@ -17,7 +17,11 @@ import { startTaskDrag } from "./taskDrag";
 import { taskChecklistProgress } from "./taskChecklistProgress";
 import { dueDateColor } from "./taskDueDate";
 import type { TaskRow } from "./taskView";
-import { taskWorkspaceHeading } from "./taskWorkspaceStyles";
+import {
+  taskListRowContent,
+  taskListRowIcon,
+  taskWorkspaceHeading,
+} from "./taskWorkspaceStyles";
 import type { ChangeTaskCompletion } from "./useTaskCompletion";
 
 export default memo(function TaskListRow({
@@ -73,13 +77,7 @@ export default memo(function TaskListRow({
         },
       }}
     >
-      <ListItemIcon
-        sx={(theme) => ({
-          minWidth: { xs: theme.spacing(7), sm: theme.spacing(8) },
-          flexShrink: 0,
-          justifyContent: "center",
-        })}
-      >
+      <ListItemIcon sx={taskListRowIcon}>
         <Checkbox
           color="success"
           sx={{ p: 1.5 }}
@@ -118,14 +116,7 @@ export default memo(function TaskListRow({
         aria-expanded={selected}
         onClick={() => onTaskSelect(task.id)}
         sx={{
-          minWidth: 0,
-          minHeight: 64,
-          display: { xs: "grid", sm: "flex" },
-          gridTemplateColumns: "minmax(0, 1fr)",
-          alignContent: "center",
-          gap: { xs: 0, sm: 1 },
-          pl: 0,
-          pr: { xs: 1.5, sm: 2.5 },
+          ...taskListRowContent,
           [`&:hover, &.${listItemButtonClasses.focusVisible}`]: {
             bgcolor: "transparent",
           },

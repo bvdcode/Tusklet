@@ -7,13 +7,12 @@ import {
 
 export const taskSidebarWidth = "15.5rem";
 export const taskSidebarGap = "1rem";
+const taskSidebarTrackWidth = `calc(${taskSidebarWidth} + ${taskSidebarGap})`;
 const taskDetailsWidth = "448px";
 
-export function taskSidebarMedia(theme: Theme, detailsOpen: boolean) {
-  const sidebar = `${taskSidebarWidth} + ${taskSidebarGap}`;
-  const details = `${taskDetailsWidth} + ${taskSidebarGap}`;
+export function taskSidebarMedia(theme: Theme) {
   const workspace = theme.breakpoints.values[pageMaxWidth];
-  return `@media (min-width: calc(${workspace}px + ${sidebar} + ${detailsOpen ? details : sidebar}))`;
+  return `@media (min-width: calc(${workspace}px + ${taskSidebarTrackWidth} * 2))`;
 }
 
 export const taskWorkspaceHeading = {
@@ -48,6 +47,8 @@ export function taskWorkspaceLayout(detailsOpen: boolean) {
     const detailsWidth = detailsOpen
       ? `min(50%, calc(${taskDetailsWidth} + var(--tusklet-details-gap)))`
       : "0px";
+    const sidebarTrack = detailsOpen ? "minmax(0px, 0fr)" : "minmax(0px, 1fr)";
+    const contentTracks = `minmax(0, ${maxListWidth}) minmax(${detailsWidth}, 1fr)`;
 
     return {
       display: "flex",
@@ -56,7 +57,7 @@ export function taskWorkspaceLayout(detailsOpen: boolean) {
       "--tusklet-details-gap": taskSidebarGap,
       [theme.breakpoints.up("md")]: {
         display: "grid",
-        gridTemplateColumns: `minmax(0, 1fr) minmax(0, ${maxListWidth}) minmax(${detailsWidth}, 1fr)`,
+        gridTemplateColumns: `${sidebarTrack} ${contentTracks}`,
         gridTemplateRows: "minmax(0, 1fr)",
         transition: theme.transitions.create("grid-template-columns", {
           duration: detailsOpen
@@ -68,6 +69,11 @@ export function taskWorkspaceLayout(detailsOpen: boolean) {
         }),
         "@media (prefers-reduced-motion: reduce)": { transition: "none" },
       },
+      ...(detailsOpen && {
+        [taskSidebarMedia(theme)]: {
+          gridTemplateColumns: `minmax(${taskSidebarTrackWidth}, 1fr) ${contentTracks}`,
+        },
+      }),
     };
   };
 }
@@ -90,6 +96,25 @@ export const taskListViewport = {
   minHeight: 0,
   overflowY: "auto",
   overscrollBehaviorY: "contain",
+} as const;
+
+export const taskListRowHeight = 64;
+
+export const taskListRowIcon = (theme: Theme) => ({
+  minWidth: { xs: theme.spacing(7), sm: theme.spacing(8) },
+  flexShrink: 0,
+  justifyContent: "center",
+});
+
+export const taskListRowContent = {
+  minWidth: 0,
+  minHeight: taskListRowHeight,
+  display: { xs: "grid", sm: "flex" },
+  gridTemplateColumns: "minmax(0, 1fr)",
+  alignContent: "center",
+  gap: { xs: 0, sm: 1 },
+  pl: 0,
+  pr: { xs: 1.5, sm: 2.5 },
 } as const;
 
 export const taskFloatingBottom = (theme: Theme) =>

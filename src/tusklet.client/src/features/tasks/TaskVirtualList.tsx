@@ -15,7 +15,7 @@ import TaskListRow from "./TaskListRow";
 import { getLocalToday } from "./taskDueDate";
 import type { UpdateTaskInput } from "./tasksApi";
 import type { TaskListEntry, TaskRow } from "./taskView";
-import { taskSidebarMedia } from "./taskWorkspaceStyles";
+import { taskListRowHeight, taskSidebarMedia } from "./taskWorkspaceStyles";
 import useTaskActionsMenu from "./useTaskActionsMenu";
 import type { ChangeTaskCompletion } from "./useTaskCompletion";
 
@@ -103,9 +103,7 @@ export default memo(function TaskVirtualList({
     [language],
   );
   const today = getLocalToday();
-  const sidebarVisible = useMediaQuery((theme) =>
-    taskSidebarMedia(theme, selectedTaskId !== null),
-  );
+  const sidebarVisible = useMediaQuery(taskSidebarMedia);
   const menu = useTaskActionsMenu(scroller);
   const menuEntry =
     menu.target &&
@@ -138,7 +136,7 @@ export default memo(function TaskVirtualList({
         context={{ label: t("tasks.title") }}
         computeItemKey={entryKey}
         increaseViewportBy={240}
-        defaultItemHeight={65}
+        defaultItemHeight={taskListRowHeight + 1}
         itemContent={(_, entry) => {
           switch (entry.kind) {
             case "heading":

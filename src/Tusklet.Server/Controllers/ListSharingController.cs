@@ -4,7 +4,9 @@
 using EasyExtensions.Mediator;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.RateLimiting;
 using Tusklet.Server.Auth;
+using Tusklet.Server.Extensions;
 using Tusklet.Server.Handlers.Tasks.Sharing;
 using Tusklet.Server.Models.Dto;
 
@@ -17,6 +19,8 @@ namespace Tusklet.Server.Controllers
     [Route("api/tasks")]
     public class ListSharingController(IMediator mediator) : ControllerBase
     {
+        private const string InvitationRoute = "invitations/{token:length(8,64)}";
+
         private Guid UserId => Session.GetUserId(User) ?? throw new InvalidOperationException("Missing authenticated user.");
 
         [HttpGet("lists/{listId:guid}/sharing")]
@@ -41,14 +45,16 @@ namespace Tusklet.Server.Controllers
         public async Task<IActionResult> RemoveMemberAsync(Guid listId, Guid memberId, CancellationToken ct) =>
             await mediator.Send(new RemoveListMember(UserId, listId, memberId), ct) ? NoContent() : NotFound();
 
-        [HttpGet("invitations/{token:length(64)}")]
+        [HttpGet(InvitationRoute)]
+        [EnableRateLimiting(AccountsRegistration.InvitationAccessRateLimit)]
         public async Task<IActionResult> PreviewAsync(string token, CancellationToken ct)
         {
             InvitedListDto? list = await mediator.Send(new ReadListInvitation(UserId, token), ct);
             return list is null ? NotFound() : Ok(list);
         }
 
-        [HttpPost("invitations/{token:length(64)}")]
+        [HttpPost(InvitationRoute)]
+        [EnableRateLimiting(AccountsRegistration.InvitationAccessRateLimit)]
         public async Task<IActionResult> JoinAsync(string token, CancellationToken ct)
         {
             Guid? listId = await mediator.Send(new AcceptListInvitation(UserId, token), ct);

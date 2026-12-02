@@ -1,4 +1,5 @@
 import { Menu, MenuItem, type MenuProps } from "@mui/material";
+import { useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import type { TaskList } from "./tasksApi";
 
@@ -14,7 +15,6 @@ export default function TaskListActionsMenu({
   onShare,
   onRename,
   onIcon,
-  onColor,
   onDelete,
 }: {
   id: string;
@@ -26,22 +26,27 @@ export default function TaskListActionsMenu({
   onShare: Action;
   onRename: Action;
   onIcon: Action;
-  onColor: Action;
   onDelete: Action;
 }) {
   const { t } = useTranslation();
+  const [open, setOpen] = useState(true);
+  const selection = useRef<(() => void) | null>(null);
   function act(action: Action) {
+    selection.current = () => action(list);
+    setOpen(false);
+  }
+  function finish() {
     onClose();
-    action(list);
+    selection.current?.();
   }
   return (
     <Menu
       anchorEl={anchor}
       anchorReference={position ? "anchorPosition" : "anchorEl"}
       anchorPosition={position}
-      open
-      onClose={onClose}
-      slotProps={{ list: { id } }}
+      open={open}
+      onClose={() => setOpen(false)}
+      slotProps={{ list: { id }, transition: { onExited: finish } }}
     >
       {list.isMember ? (
         <MenuItem onClick={() => act(onLeave)}>{t("sharing.leave")}</MenuItem>
@@ -55,9 +60,6 @@ export default function TaskListActionsMenu({
           </MenuItem>,
           <MenuItem key="icon" onClick={() => act(onIcon)}>
             {t("taskLists.chooseIcon")}
-          </MenuItem>,
-          <MenuItem key="color" onClick={() => act(onColor)}>
-            {t("taskLists.chooseColor")}
           </MenuItem>,
           <MenuItem
             key="delete"

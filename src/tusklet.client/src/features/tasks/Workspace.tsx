@@ -1,9 +1,8 @@
-import { Box, Paper, Stack, Typography } from "@mui/material";
+import { Box, Stack, Typography } from "@mui/material";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useId, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import type { VirtuosoHandle } from "react-virtuoso";
-import PageProgress from "../../shared/PageProgress";
 import AccountPageLayout, {
   type AccountPage,
 } from "../accounts/AccountPageLayout";
@@ -13,11 +12,13 @@ import DeleteTaskDialog from "./DeleteTaskDialog";
 import ScrollToTopButton from "./ScrollToTopButton";
 import TaskCreateFab from "./TaskCreateFab";
 import TaskDetailsPanel from "./TaskDetailsPanel";
+import TaskEmptyState from "./TaskEmptyState";
 import TaskLoadError from "./TaskLoadError";
 import TaskFilterChip from "./TaskFilterChip";
 import TaskGroupNavigation from "./TaskGroupNavigation";
 import TaskHeaderCenter from "./TaskHeaderCenter";
-import TaskListSidebar from "./TaskListSidebar";
+import TaskListNavigation from "./TaskListNavigation";
+import TaskListSurface from "./TaskListSurface";
 import TaskSearchField from "./TaskSearchField";
 import TaskVirtualList from "./TaskVirtualList";
 import WorkspaceControls from "./WorkspaceControls";
@@ -30,9 +31,6 @@ import {
 } from "./tasksApi";
 import {
   taskListColumn,
-  taskListFrame,
-  taskListNotice,
-  taskListViewport,
   taskWorkspaceHeading,
   taskWorkspaceLayout,
 } from "./taskWorkspaceStyles";
@@ -40,6 +38,7 @@ import useTaskCompletion from "./useTaskCompletion";
 import useTaskDeletion from "./useTaskDeletion";
 import useTaskDetailRoute from "./useTaskDetailRoute";
 import useTaskFilters from "./useTaskFilters";
+import useTaskListPanel from "./useTaskListPanel";
 import useTaskRequest from "./useTaskRequest";
 import useTaskWorkspaceRows from "./useTaskWorkspaceRows";
 import useTaskWorkspaceShortcuts from "./useTaskWorkspaceShortcuts";
@@ -67,7 +66,6 @@ export default function Workspace(account: AccountPage) {
   const requestToken = account.session.requestToken;
   const taskRequest = useTaskRequest(requestToken);
   const listsKey = [...taskListsKey, ownerId];
-  const itemsKey = [...taskItemsKey, ownerId];
   const lists = useQuery({
     queryKey: listsKey,
     queryFn: ({ signal }) => readTaskLists(signal),
@@ -95,7 +93,7 @@ export default function Workspace(account: AccountPage) {
     lists: taskLists,
     activeId: active?.id ?? "",
     onListChange: filters.setListId,
-    detailsOpen: Boolean(currentTask),
+    listPanel: useTaskListPanel(),
   };
 
   const create = useMutation({
@@ -105,13 +103,16 @@ export default function Workspace(account: AccountPage) {
       setCreating(false);
       await Promise.all([
         queryClient.invalidateQueries({ queryKey: listsKey }),
-        queryClient.invalidateQueries({ queryKey: itemsKey }),
+        queryClient.invalidateQueries({ queryKey: [...taskItemsKey, ownerId] }),
       ]);
     },
   });
   const completion = useTaskCompletion(ownerId, requestToken);
   const deletion = useTaskDeletion(ownerId, requestToken, closeDetails);
   const canCreate = !!lists.data && !filters.archived && !create.isPending;
+  const showEmpty = !loading && !loadError && !hasEntries;
+  const filtered = (searchOpen && !!search.trim()) || filters.filter !== null;
+  const showEmptyCreate = showEmpty && !filtered && !filters.archived;
 
   function changeSearch(value: string) {
     scroller?.scrollTo({ top: 0, behavior: "instant" });
@@ -218,7 +219,6 @@ export default function Workspace(account: AccountPage) {
         />
       }
     >
-      {loading && <PageProgress />}
       <Typography
         component="h1"
         id={titleId}
@@ -228,65 +228,60 @@ export default function Workspace(account: AccountPage) {
       >
         {t("tasks.title")}
       </Typography>
-      <Box sx={taskWorkspaceLayout(listFilter.detailsOpen)}>
-        <TaskListSidebar {...account} {...listFilter} onUpdate={saveTask} />
+      <Box sx={taskWorkspaceLayout(Boolean(currentTask))}>
+        <TaskListNavigation {...account} {...listFilter} onUpdate={saveTask} />
         <Stack spacing={2} useFlexGap sx={taskListColumn}>
           <TaskFilterChip
             filter={filters.filter}
             clear={filters.clearDueFilter}
           />
           {loadError && <TaskLoadError error={loadError} retry={retry} />}
-          {!loading && !loadError && !hasEntries && (
-            <Typography color="text.secondary" sx={taskListNotice}>
-              {t(
-                searchOpen && search.trim()
-                  ? "tasks.noSearchResults"
-                  : filters.emptyLabel,
-              )}
-            </Typography>
+          {showEmpty && (
+            <TaskEmptyState
+              label={t(filtered ? "tasks.noSearchResults" : filters.emptyLabel)}
+              onCreate={showEmptyCreate ? openCreateTask : undefined}
+            />
           )}
-          <Paper variant="outlined" hidden={!hasEntries} sx={taskListFrame}>
-            <Box
-              ref={setScroller}
-              data-overlayscrollbars-initialize=""
-              role="region"
-              aria-labelledby={titleId}
-              aria-keyshortcuts="ArrowUp ArrowDown Delete"
-              tabIndex={0}
-              sx={taskListViewport}
-            >
-              {scroller && hasEntries && (
-                <TaskVirtualList
-                  entries={entries}
-                  rowTransitionDuration={taskRows.rowTransitionDuration}
-                  listRef={listRef}
-                  scroller={scroller}
-                  showListName={!active && taskGrouping !== "list"}
-                  changing={completion.isPending}
-                  selectedTaskId={taskId}
-                  onTaskSelect={toggleDetails}
-                  onCompletionChange={completion.changeCompletion}
-                  onUpdate={saveTask}
-                  onDelete={deletion.open}
-                />
-              )}
-            </Box>
-            <ScrollToTopButton scroller={scroller} focusTarget={titleRef} />
-          </Paper>
+          <TaskListSurface
+            ref={setScroller}
+            titleId={titleId}
+            loading={loading && !loadError}
+            hasEntries={hasEntries}
+            scrollButton={
+              <ScrollToTopButton scroller={scroller} focusTarget={titleRef} />
+            }
+          >
+            {scroller && hasEntries && (
+              <TaskVirtualList
+                entries={entries}
+                rowTransitionDuration={taskRows.rowTransitionDuration}
+                listRef={listRef}
+                scroller={scroller}
+                showListName={!active && taskGrouping !== "list"}
+                changing={completion.isPending}
+                selectedTaskId={taskId}
+                onTaskSelect={toggleDetails}
+                onCompletionChange={completion.changeCompletion}
+                onUpdate={saveTask}
+                onDelete={deletion.open}
+              />
+            )}
+          </TaskListSurface>
         </Stack>
         <TaskDetailsPanel
           ownerId={ownerId}
           requestToken={requestToken}
           task={currentTask}
           lists={taskLists}
-          open={listFilter.detailsOpen}
           onClose={() => closeDetails()}
           onUpdate={saveTask}
           completionPending={completion.isPending}
           onCompletionChange={completion.changeCompletion}
         />
       </Box>
-      {canCreate && <TaskCreateFab onCreate={openCreateTask} />}
+      {canCreate && !showEmptyCreate && (
+        <TaskCreateFab onCreate={openCreateTask} />
+      )}
       {deletion.task && (
         <DeleteTaskDialog
           title={deletion.task.title}

@@ -35,7 +35,7 @@ For access from other devices, serve Tusklet over HTTPS and configure your rever
 
 ## Public demo
 
-Start a separate instance with its own empty PostgreSQL database and pass `-e TUSKLET_DEMO_MODE=true` to `docker run`. The first sign-in with an unused username and a password creates a regular account. Visitors can create their own lists and tasks, and sign back in with the same credentials.
+Start a separate instance with its own empty PostgreSQL database and pass `-e TUSKLET_DEMO_MODE=true` to `docker run`. The first sign-in with an unused username and a password creates a regular account with editable sample lists and tasks. Each visitor gets their own workspace and can sign back in with the same credentials to keep their changes.
 
 Demo mode disables administrator setup and refuses to start with a database containing an administrator account.
 

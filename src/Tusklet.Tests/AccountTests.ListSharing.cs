@@ -7,6 +7,8 @@ using Microsoft.Extensions.DependencyInjection;
 using NUnit.Framework;
 using System.Net;
 using System.Net.Http.Json;
+using System.Security.Cryptography;
+using System.Text;
 using System.Text.Json;
 using Tusklet.Server;
 using Tusklet.Server.Models.Dto;
@@ -32,6 +34,7 @@ namespace Tusklet.Tests
             string listUrl = $"/api/tasks/lists/{listId}";
             using HttpResponseMessage invite = await SendAsync(owner, ownerSession, HttpMethod.Post, $"{listUrl}/invitations");
             string? token = (await invite.Content.ReadFromJsonAsync<JsonElement>()).GetProperty("token").GetString();
+            Assert.That(token, Does.Match("^[A-Za-z0-9_-]{8}$"));
             string inviteUrl = $"/api/tasks/invitations/{token}";
             using HttpResponseMessage anonymous = await other.GetAsync(inviteUrl);
             Assert.That(anonymous.StatusCode, Is.EqualTo(HttpStatusCode.Unauthorized));
@@ -41,17 +44,19 @@ namespace Tusklet.Tests
 
             InvitedListDto? preview = await member.GetFromJsonAsync<InvitedListDto>(inviteUrl);
             Assert.That(preview?.Name, Is.EqualTo("Shopping"));
-            Assert.That(await member.GetFromJsonAsync<TaskListSummaryDto[]>("/api/tasks/lists"), Is.Empty);
+            Assert.That((await member.GetFromJsonAsync<TaskListSummaryDto[]>("/api/tasks/lists"))!
+                .Any(list => list.Id == listId), Is.False);
             using HttpResponseMessage join = await SendAsync(member, memberSession, HttpMethod.Post, inviteUrl);
             Assert.That(join.StatusCode, Is.EqualTo(HttpStatusCode.OK));
             JsonElement otherSession = await DemoAccountAsync(other, "other");
             using HttpResponseMessage used = await SendAsync(other, otherSession, HttpMethod.Post, inviteUrl);
             Assert.That(used.StatusCode, Is.EqualTo(HttpStatusCode.NotFound));
             TaskListSummaryDto[]? lists = await member.GetFromJsonAsync<TaskListSummaryDto[]>("/api/tasks/lists");
-            Assert.That(lists!.Single().IsMember, Is.True);
-            Assert.That(lists!.Single().Icon, Is.Null);
+            TaskListSummaryDto joined = lists!.Single(list => list.Id == listId);
+            Assert.That(joined.IsMember, Is.True);
+            Assert.That(joined.Icon, Is.Null);
 
-            using HttpResponseMessage setIcon = await SendAsync(owner, ownerSession, HttpMethod.Put, $"{listUrl}/icon", new { icon = "Shopping" });
+            using HttpResponseMessage setIcon = await SendAsync(owner, ownerSession, HttpMethod.Put, $"{listUrl}/icon", new { icon = "Dog" });
             using HttpResponseMessage badIcon = await SendAsync(owner, ownerSession, HttpMethod.Put, $"{listUrl}/icon", new { icon = 100 });
             using HttpResponseMessage missingIcon = await SendAsync(owner, ownerSession, HttpMethod.Put, $"{listUrl}/icon", new { });
             using HttpResponseMessage memberIcon = await SendAsync(member, memberSession, HttpMethod.Put, $"{listUrl}/icon", new { icon = "Code" });
@@ -62,11 +67,12 @@ namespace Tusklet.Tests
                 Assert.That(badIcon.StatusCode, Is.EqualTo(HttpStatusCode.BadRequest));
                 Assert.That(missingIcon.StatusCode, Is.EqualTo(HttpStatusCode.BadRequest));
                 Assert.That(memberIcon.StatusCode, Is.EqualTo(HttpStatusCode.NotFound));
-                Assert.That(decorated!.Single().Icon, Is.EqualTo(TaskListIcon.Shopping));
+                Assert.That(decorated!.Single(list => list.Id == listId).Icon, Is.EqualTo(TaskListIcon.Dog));
             }
             using HttpResponseMessage clearIcon = await SendAsync(owner, ownerSession, HttpMethod.Put, $"{listUrl}/icon", new { icon = (string?)null });
             Assert.That(clearIcon.StatusCode, Is.EqualTo(HttpStatusCode.NoContent));
-            Assert.That((await member.GetFromJsonAsync<TaskListSummaryDto[]>("/api/tasks/lists"))!.Single().Icon, Is.Null);
+            Assert.That((await member.GetFromJsonAsync<TaskListSummaryDto[]>("/api/tasks/lists"))!
+                .Single(list => list.Id == listId).Icon, Is.Null);
 
             using HttpResponseMessage invalidColor = await SendAsync(owner, ownerSession, HttpMethod.Put, $"{listUrl}/color", new { color = 0x1000000 });
             using HttpResponseMessage memberColor = await SendAsync(member, memberSession, HttpMethod.Put, $"{listUrl}/color", new { color = 0xACCBF4 });
@@ -77,21 +83,24 @@ namespace Tusklet.Tests
                 Assert.That(memberColor.StatusCode, Is.EqualTo(HttpStatusCode.NotFound));
                 Assert.That(setColor.StatusCode, Is.EqualTo(HttpStatusCode.NoContent));
             });
-            Assert.That((await member.GetFromJsonAsync<TaskListSummaryDto[]>("/api/tasks/lists"))!.Single().Color, Is.EqualTo(0));
+            Assert.That((await member.GetFromJsonAsync<TaskListSummaryDto[]>("/api/tasks/lists"))!
+                .Single(list => list.Id == listId).Color, Is.EqualTo(0));
             using HttpResponseMessage clearColor = await SendAsync(owner, ownerSession, HttpMethod.Put, $"{listUrl}/color", new { color = (int?)null });
             Assert.That(clearColor.StatusCode, Is.EqualTo(HttpStatusCode.NoContent));
-            Assert.That((await member.GetFromJsonAsync<TaskListSummaryDto[]>("/api/tasks/lists"))!.Single().Color, Is.Null);
+            Assert.That((await member.GetFromJsonAsync<TaskListSummaryDto[]>("/api/tasks/lists"))!
+                .Single(list => list.Id == listId).Color, Is.Null);
 
             using HttpResponseMessage add = await SendAsync(member, memberSession, HttpMethod.Post, "/api/tasks",
                 new { listId, title = "Milk" });
             Assert.That(add.StatusCode, Is.EqualTo(HttpStatusCode.Created));
-            TaskItemSummaryDto[]? tasks = await owner.GetFromJsonAsync<TaskItemSummaryDto[]>("/api/tasks");
+            TaskItemSummaryDto[]? tasks = await owner.GetFromJsonAsync<TaskItemSummaryDto[]>($"/api/tasks?listId={listId}");
             string taskUrl = $"/api/tasks/{tasks!.Single().Id}";
             using HttpResponseMessage edit = await SendAsync(member, memberSession, HttpMethod.Patch, taskUrl, new { note = "Two bottles" });
             Assert.That(edit.StatusCode, Is.EqualTo(HttpStatusCode.NoContent));
             using HttpResponseMessage step = await SendAsync(member, memberSession, HttpMethod.Post, $"{taskUrl}/steps", new { title = "Check stock" });
             Assert.That(step.StatusCode, Is.EqualTo(HttpStatusCode.Created));
             using HttpResponseMessage ownTask = await SendAsync(member, memberSession, HttpMethod.Post, "/api/tasks", new { title = "Private" });
+            Assert.That(ownTask.StatusCode, Is.EqualTo(HttpStatusCode.Created));
             Guid inbox = (await ownTask.Content.ReadFromJsonAsync<JsonElement>()).GetProperty("listId").GetGuid();
             using HttpResponseMessage move = await SendAsync(member, memberSession, HttpMethod.Patch, taskUrl, new { listId = inbox });
             using HttpResponseMessage shareInbox = await SendAsync(member, memberSession, HttpMethod.Post, $"/api/tasks/lists/{inbox}/invitations");
@@ -141,7 +150,8 @@ namespace Tusklet.Tests
             Guid userId = session.GetProperty("user").GetProperty("id").GetGuid();
             using HttpResponseMessage leave = await SendAsync(winner, session, HttpMethod.Delete, $"/api/tasks/lists/{listId}/members/{userId}");
             Assert.That(leave.StatusCode, Is.EqualTo(HttpStatusCode.NoContent));
-            Assert.That(await winner.GetFromJsonAsync<TaskListSummaryDto[]>("/api/tasks/lists"), Is.Empty);
+            Assert.That((await winner.GetFromJsonAsync<TaskListSummaryDto[]>("/api/tasks/lists"))!
+                .Any(list => list.Id == listId), Is.False);
 
             using HttpResponseMessage issuedAgain = await SendAsync(owner, ownerSession, HttpMethod.Post, createPath);
             CreatedInvitationDto expired = (await issuedAgain.Content.ReadFromJsonAsync<CreatedInvitationDto>())!;
@@ -153,6 +163,62 @@ namespace Tusklet.Tests
             using HttpResponseMessage late = await SendAsync(winner, session, HttpMethod.Post, $"/api/tasks/invitations/{expired.Token}");
             Assert.That(late.StatusCode, Is.EqualTo(HttpStatusCode.NotFound));
             Assert.That(await db.TaskListMembers.AnyAsync(), Is.False);
+        }
+
+        [Test]
+        public async Task PreviouslyIssuedInvitationCanStillBeAccepted()
+        {
+            await using TuskletFactory factory = new();
+            await using WebApplicationFactory<Program> app = EnableDemoMode(factory);
+            using HttpClient owner = factory.CreateBrowser(app);
+            using HttpClient member = factory.CreateBrowser(app);
+            JsonElement ownerSession = await DemoAccountAsync(owner, "owner");
+            JsonElement memberSession = await DemoAccountAsync(member, "member");
+            using HttpResponseMessage list = await SendAsync(owner, ownerSession, HttpMethod.Post, "/api/tasks/lists", new { name = "Projects" });
+            Guid listId = (await list.Content.ReadFromJsonAsync<JsonElement>()).GetProperty("id").GetGuid();
+            string token = Convert.ToHexStringLower(RandomNumberGenerator.GetBytes(32));
+            await using AsyncServiceScope scope = app.Services.CreateAsyncScope();
+            TuskletDbContext db = scope.ServiceProvider.GetRequiredService<TuskletDbContext>();
+            db.TaskListInvitations.Add(new TaskListInvitation
+            {
+                TaskListId = listId,
+                TokenHash = Convert.ToHexStringLower(SHA256.HashData(Encoding.UTF8.GetBytes(token))),
+                ExpiresAt = DateTime.UtcNow.AddDays(1),
+            });
+            await db.SaveChangesAsync();
+
+            string inviteUrl = $"/api/tasks/invitations/{token}";
+            InvitedListDto? preview = await member.GetFromJsonAsync<InvitedListDto>(inviteUrl);
+            using HttpResponseMessage join = await SendAsync(member, memberSession, HttpMethod.Post, inviteUrl);
+            using (Assert.EnterMultipleScope())
+            {
+                Assert.That(preview?.Name, Is.EqualTo("Projects"));
+                Assert.That(join.StatusCode, Is.EqualTo(HttpStatusCode.OK));
+            }
+        }
+
+        [Test]
+        public async Task InvitationPreviewAndJoinShareAnAccountRateLimit()
+        {
+            await using TuskletFactory factory = new();
+            await using WebApplicationFactory<Program> app = EnableDemoMode(factory);
+            using HttpClient first = factory.CreateBrowser(app);
+            using HttpClient second = factory.CreateBrowser(app);
+            JsonElement firstSession = await DemoAccountAsync(first, "first");
+            await DemoAccountAsync(second, "second");
+            const string path = "/api/tasks/invitations/AAAAAAAA";
+            for (int attempt = 0; attempt < 20; attempt++)
+            {
+                using HttpResponseMessage preview = await first.GetAsync(path);
+                Assert.That(preview.StatusCode, Is.EqualTo(HttpStatusCode.NotFound));
+            }
+            using HttpResponseMessage blocked = await SendAsync(first, firstSession, HttpMethod.Post, path);
+            using HttpResponseMessage unrelated = await second.GetAsync(path);
+            using (Assert.EnterMultipleScope())
+            {
+                Assert.That(blocked.StatusCode, Is.EqualTo(HttpStatusCode.TooManyRequests));
+                Assert.That(unrelated.StatusCode, Is.EqualTo(HttpStatusCode.NotFound));
+            }
         }
 
         private static async Task<JsonElement> DemoAccountAsync(HttpClient client, string name)

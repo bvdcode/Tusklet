@@ -10,7 +10,6 @@ export default function TaskDetailsPanel({
   requestToken,
   task,
   lists,
-  open,
   onClose,
   onUpdate,
   completionPending,
@@ -20,7 +19,6 @@ export default function TaskDetailsPanel({
   requestToken: string;
   task: TaskRow | undefined;
   lists: TaskList[];
-  open: boolean;
   onClose: () => void;
   onUpdate: (id: string, input: UpdateTaskInput) => Promise<void>;
   completionPending: boolean;
@@ -32,6 +30,7 @@ export default function TaskDetailsPanel({
     setLastTask(task);
   }
   const visibleTask = task ?? lastTask;
+  const open = task !== undefined;
   const theme = useTheme();
   const compact = useMediaQuery(theme.breakpoints.down("md"));
   const reducedMotion = useMediaQuery("(prefers-reduced-motion: reduce)");

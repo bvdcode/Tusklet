@@ -22,7 +22,7 @@ export type PreferenceChange = {
 
 export const UserPreferencesContext = createContext<{
   preferences: UserPreferences;
-  changePreference: (change: PreferenceChange) => void;
+  changePreference: (change: PreferenceChange) => Promise<void>;
 } | null>(null);
 
 export function useUserPreferences() {
