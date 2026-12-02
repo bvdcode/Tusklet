@@ -104,6 +104,7 @@ export default function TaskListIconDialog({
         sx={{ px: 3, pb: 1.5, alignItems: "center" }}
       >
         <TextField
+          autoFocus
           fullWidth
           size="small"
           type="search"
