@@ -3,7 +3,6 @@ import {
   Dialog,
   DialogActions,
   DialogContent,
-  DialogContentText,
   DialogTitle,
   MenuItem,
   TextField,
@@ -14,12 +13,14 @@ import type { TaskList } from "./tasksApi";
 
 export default function DeleteTaskListDialog({
   list,
+  ownerId,
   destinations,
   saving,
   onCancel,
   onDelete,
 }: {
   list: TaskList;
+  ownerId: string;
   destinations: TaskList[];
   saving: boolean;
   onCancel: () => void;
@@ -27,10 +28,10 @@ export default function DeleteTaskListDialog({
 }) {
   const { t } = useTranslation();
   const id = useId();
-  const [destination, setDestination] = useState("");
+  const [destination, setDestination] = useState(ownerId);
   const mustMove = list.taskCount !== 0;
   const activeDestination =
-    destinations.find((item) => item.id === destination)?.id ?? "";
+    destinations.find((item) => item.id === destination)?.id ?? ownerId;
 
   return (
     <Dialog
@@ -45,28 +46,23 @@ export default function DeleteTaskListDialog({
       </DialogTitle>
       {mustMove && (
         <DialogContent>
-          {destinations.length > 0 ? (
-            <TextField
-              select
-              fullWidth
-              size="small"
-              margin="dense"
-              label={t("taskLists.moveTo")}
-              value={activeDestination}
-              disabled={saving}
-              onChange={(event) => setDestination(event.target.value)}
-            >
-              {destinations.map((item) => (
-                <MenuItem value={item.id} key={item.id}>
-                  {item.isInbox ? t("tasks.inbox") : item.name}
-                </MenuItem>
-              ))}
-            </TextField>
-          ) : (
-            <DialogContentText>
-              {t("taskLists.noDestination")}
-            </DialogContentText>
-          )}
+          <TextField
+            select
+            fullWidth
+            size="small"
+            margin="dense"
+            label={t("taskLists.moveTo")}
+            value={activeDestination}
+            disabled={saving}
+            onChange={(event) => setDestination(event.target.value)}
+          >
+            <MenuItem value={ownerId}>{t("tasks.noList")}</MenuItem>
+            {destinations.map((item) => (
+              <MenuItem value={item.id} key={item.id}>
+                {item.name}
+              </MenuItem>
+            ))}
+          </TextField>
         </DialogContent>
       )}
       <DialogActions>
@@ -76,8 +72,7 @@ export default function DeleteTaskListDialog({
         <Button
           color="error"
           loading={saving}
-          disabled={mustMove && !activeDestination}
-          onClick={() => onDelete(activeDestination)}
+          onClick={() => onDelete(mustMove ? activeDestination : "")}
         >
           {t("tasks.deleteAction")}
         </Button>

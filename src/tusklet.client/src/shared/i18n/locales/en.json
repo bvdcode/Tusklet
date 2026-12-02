@@ -359,7 +359,7 @@
     },
     "title": "Tasks",
     "list": "Task list",
-    "inbox": "Inbox",
+    "noList": "No list",
     "empty": "No tasks yet.",
     "loadError": "Could not load tasks.",
     "create": "New task",

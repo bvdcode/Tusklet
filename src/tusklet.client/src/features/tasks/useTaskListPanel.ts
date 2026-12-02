@@ -2,14 +2,16 @@ import { useMediaQuery } from "@mui/material";
 import { useId, useState } from "react";
 import { taskSidebarMedia } from "./taskWorkspaceStyles";
 
-export default function useTaskListPanel() {
+export default function useTaskListPanel(available: boolean) {
   const id = useId();
-  const sidebar = useMediaQuery(taskSidebarMedia);
+  const wide = useMediaQuery(taskSidebarMedia);
+  const sidebar = available && wide;
   const [anchor, setAnchor] = useState<HTMLElement | null>(null);
+  const [creating, setCreating] = useState(false);
 
-  if (sidebar && anchor) {
+  if ((!available || sidebar) && anchor) {
     setAnchor(null);
   }
 
-  return { id, sidebar, anchor, setAnchor };
+  return { id, sidebar, anchor, setAnchor, creating, setCreating };
 }

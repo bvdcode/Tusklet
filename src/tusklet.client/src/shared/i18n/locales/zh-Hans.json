@@ -359,7 +359,7 @@
     },
     "title": "任务",
     "list": "任务列表",
-    "inbox": "收件箱",
+    "noList": "无列表",
     "empty": "暂无任务。",
     "loadError": "无法加载任务。",
     "create": "新建任务",

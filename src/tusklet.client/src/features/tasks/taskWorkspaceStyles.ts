@@ -41,7 +41,7 @@ export const taskStepTitle = (completed: boolean) => ({
   },
 });
 
-export function taskWorkspaceLayout(detailsOpen: boolean) {
+export function taskWorkspaceLayout(detailsOpen: boolean, sidebar: boolean) {
   return (theme: Theme) => {
     const maxListWidth = pageContentWidth(theme);
     const detailsWidth = detailsOpen
@@ -71,7 +71,7 @@ export function taskWorkspaceLayout(detailsOpen: boolean) {
       },
       ...(detailsOpen && {
         [taskSidebarMedia(theme)]: {
-          gridTemplateColumns: `minmax(${taskSidebarTrackWidth}, 1fr) ${contentTracks}`,
+          gridTemplateColumns: `minmax(${sidebar ? taskSidebarTrackWidth : "0px"}, 1fr) ${contentTracks}`,
         },
       }),
     };

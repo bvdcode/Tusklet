@@ -359,7 +359,7 @@
     },
     "title": "Tugas",
     "list": "Daftar tugas",
-    "inbox": "Kotak masuk",
+    "noList": "Tanpa daftar",
     "empty": "Belum ada tugas.",
     "loadError": "Tugas tidak dapat dimuat.",
     "create": "Tugas baru",

@@ -361,7 +361,7 @@
     },
     "title": "Tâches",
     "list": "Liste de tâches",
-    "inbox": "Boîte de réception",
+    "noList": "Sans liste",
     "empty": "Aucune tâche pour le moment.",
     "loadError": "Impossible de charger les tâches.",
     "create": "Nouvelle tâche",

@@ -14,6 +14,67 @@ afterEach(() => {
   vi.unstubAllGlobals();
 });
 
+test("hides the default list and keeps first-list creation available in filters", async () => {
+  const request = vi.fn((url: string, options?: RequestInit) => {
+    switch (url) {
+      case "/api/auth/session":
+        return Response.json({
+          requestToken: "test",
+          user: { id: "owner", username: "alex" },
+        });
+      case "/api/tasks/lists":
+        return Response.json([{ id: "owner", name: "Inbox", isInbox: true }]);
+      case "/api/tasks":
+        return options?.method === "POST"
+          ? Response.json({ listId: "owner" }, { status: 201 })
+          : Response.json([]);
+      default:
+        throw new Error(`Unexpected request: ${url}`);
+    }
+  });
+  vi.stubGlobal("fetch", request);
+  renderApp("/tasks");
+
+  await screen.findByText("No tasks yet.");
+  expect(screen.queryByRole("button", { name: "Task lists" })).toBeNull();
+  expect(screen.queryByRole("navigation", { name: "Task lists" })).toBeNull();
+  fireEvent.click(screen.getAllByRole("button", { name: "New task" })[0]);
+  const task = await screen.findByRole("dialog", { name: "New task" });
+  expect(
+    within(task).queryByRole("combobox", { name: "Task list" }),
+  ).toBeNull();
+  fireEvent.change(within(task).getByRole("textbox", { name: "Title" }), {
+    target: { value: "Read the agenda" },
+  });
+  fireEvent.click(within(task).getByRole("button", { name: "Create" }));
+  await waitFor(() =>
+    expect(screen.queryByRole("dialog", { name: "New task" })).toBeNull(),
+  );
+  expect(
+    request.mock.calls.some(
+      ([url, options]) =>
+        url === "/api/tasks" &&
+        options?.method === "POST" &&
+        options.body ===
+          JSON.stringify({
+            listId: null,
+            title: "Read the agenda",
+            note: null,
+            dueDate: null,
+            isImportant: false,
+          }),
+    ),
+  ).toBe(true);
+
+  fireEvent.click(screen.getByRole("button", { name: "Filters" }));
+  const filters = await screen.findByRole("dialog", { name: "Filters" });
+  expect(
+    within(filters).queryByRole("combobox", { name: "Task list" }),
+  ).toBeNull();
+  fireEvent.click(within(filters).getByRole("button", { name: "New list" }));
+  expect(await screen.findByRole("dialog", { name: "New list" })).toBeTruthy();
+});
+
 test("keeps task details open while another list loads and revalidates the selected task", async () => {
   vi.stubGlobal(
     "ResizeObserver",

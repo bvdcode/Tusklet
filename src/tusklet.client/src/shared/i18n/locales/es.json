@@ -361,7 +361,7 @@
     },
     "title": "Tareas",
     "list": "Lista de tareas",
-    "inbox": "Bandeja de entrada",
+    "noList": "Sin lista",
     "empty": "Aún no hay tareas.",
     "loadError": "No se pudieron cargar las tareas.",
     "create": "Nueva tarea",

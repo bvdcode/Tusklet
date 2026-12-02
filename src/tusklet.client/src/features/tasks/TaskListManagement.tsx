@@ -39,11 +39,15 @@ export default function TaskListManagement({
   ownerId,
   requestToken,
   lists,
+  creating,
+  setCreating,
   children,
 }: {
   ownerId: string;
   requestToken: string;
   lists: TaskList[];
+  creating: boolean;
+  setCreating: (value: boolean) => void;
   children: (management: {
     add: () => void;
     actionsFor: (list: TaskList) => ReactNode;
@@ -62,32 +66,36 @@ export default function TaskListManagement({
     anchor: HTMLElement;
     list: TaskList;
   } | null>(null);
-  const [editing, setEditing] = useState<{ list: TaskList | null } | null>(
-    null,
-  );
+  const [editing, setEditing] = useState<TaskList | null>(null);
   const [iconListId, setIconListId] = useState<string | null>(null);
   const [sharingId, setSharingId] = useState<string | null>(null);
   const [deletingId, setDeletingId] = useState<string | null>(null);
   const listsKey = [...taskListsKey, ownerId];
-  const sharing = lists.find(
-    (list) => list.id === sharingId && !list.isMember,
-  );
+  const sharing = lists.find((list) => list.id === sharingId && !list.isMember);
   const iconList = lists.find((list) => list.id === iconListId);
   const deleting = lists.find((list) => list.id === deletingId);
   const menuList =
     menu?.list ?? lists.find((list) => list.id === contextMenu.target?.id);
 
   function add() {
-    setEditing({ list: null });
+    setCreating(true);
+  }
+
+  function closeEditor() {
+    setCreating(false);
+    setEditing(null);
   }
 
   useHotkeys("ctrl+shift+n", add, {
     enableOnFormTags: true,
     preventDefault: true,
     ignoreEventWhen: (event) => {
-      const overlay = event.target instanceof Element
-        ? event.target.closest('[role="dialog"], [role="menu"], [role="listbox"]')
-        : null;
+      const overlay =
+        event.target instanceof Element
+          ? event.target.closest(
+              '[role="dialog"], [role="menu"], [role="listbox"]',
+            )
+          : null;
       return (
         event.repeat ||
         event.defaultPrevented ||
@@ -117,7 +125,7 @@ export default function TaskListManagement({
       }
     },
     onSuccess: async () => {
-      setEditing(null);
+      closeEditor();
       await refreshLists();
     },
   });
@@ -178,33 +186,30 @@ export default function TaskListManagement({
     },
   });
 
-  const nameForm = editing && (
+  const nameForm = (creating || editing) && (
     <TaskListNameForm
-      key={editing.list?.id ?? "new"}
-      initialName={editing.list?.name ?? ""}
-      creating={editing.list === null}
+      key={editing?.id ?? "new"}
+      initialName={editing?.name ?? ""}
+      creating={creating}
       saving={save.isPending}
-      onCancel={() => setEditing(null)}
-      onSave={(name) => save.mutate({ list: editing.list, name })}
+      onCancel={closeEditor}
+      onSave={(name) => save.mutate({ list: editing, name })}
     />
   );
 
   function actionsFor(list: TaskList) {
-    const name = list.isInbox ? t("tasks.inbox") : list.name;
     return (
-      !list.isInbox && (
-        <IconButton
-          size="small"
-          aria-label={t("taskLists.actions", { name })}
-          aria-haspopup="menu"
-          aria-controls={menuList?.id === list.id ? menuId : undefined}
-          aria-expanded={menuList?.id === list.id}
-          disabled={save.isPending || remove.isPending || leave.isPending}
-          onClick={(event) => setMenu({ anchor: event.currentTarget, list })}
-        >
-          <MoreHorizRounded fontSize="small" />
-        </IconButton>
-      )
+      <IconButton
+        size="small"
+        aria-label={t("taskLists.actions", { name: list.name })}
+        aria-haspopup="menu"
+        aria-controls={menuList?.id === list.id ? menuId : undefined}
+        aria-expanded={menuList?.id === list.id}
+        disabled={save.isPending || remove.isPending || leave.isPending}
+        onClick={(event) => setMenu({ anchor: event.currentTarget, list })}
+      >
+        <MoreHorizRounded fontSize="small" />
+      </IconButton>
     );
   }
 
@@ -216,16 +221,16 @@ export default function TaskListManagement({
         saving: save.isPending,
         actionsRoot: setRoot,
       })}
-      {editing && (
+      {nameForm && (
         <Dialog
           open
           fullWidth
           maxWidth="xs"
           aria-labelledby={`${menuId}-edit`}
-          onClose={save.isPending ? undefined : () => setEditing(null)}
+          onClose={save.isPending ? undefined : closeEditor}
         >
           <DialogTitle id={`${menuId}-edit`}>
-            {editing.list ? t("taskLists.rename") : t("taskLists.add")}
+            {t(creating ? "taskLists.add" : "taskLists.rename")}
           </DialogTitle>
           {nameForm}
         </Dialog>
@@ -243,7 +248,7 @@ export default function TaskListManagement({
           }}
           onLeave={(list) => leave.mutate(list.id)}
           onShare={(list) => setSharingId(list.id)}
-          onRename={(list) => setEditing({ list })}
+          onRename={setEditing}
           onIcon={(list) => setIconListId(list.id)}
           onDelete={(list) => setDeletingId(list.id)}
         />
@@ -282,6 +287,7 @@ export default function TaskListManagement({
         <DeleteTaskListDialog
           key={deleting.id}
           list={deleting}
+          ownerId={ownerId}
           destinations={lists.filter(
             (list) => list.id !== deleting.id && !list.isMember,
           )}

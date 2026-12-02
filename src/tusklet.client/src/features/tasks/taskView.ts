@@ -75,7 +75,7 @@ export function arrangeTasks(
   grouping: TaskGrouping,
   sorting: TaskSorting,
   language: string | undefined,
-  statusLabels: { open: string; completed: string },
+  labels: { open: string; completed: string; noList: string },
 ) {
   const tasks = sortTasks(rows, sorting, language);
   switch (grouping) {
@@ -85,12 +85,12 @@ export function arrangeTasks(
       return [
         {
           id: "open",
-          title: statusLabels.open,
+          title: labels.open,
           tasks: tasks.filter((task) => !task.isCompleted),
         },
         {
           id: "completed",
-          title: statusLabels.completed,
+          title: labels.completed,
           tasks: tasks.filter((task) => task.isCompleted),
         },
       ];
@@ -103,7 +103,7 @@ export function arrangeTasks(
         if (!lists.has(task.listId)) {
           lists.set(task.listId, {
             id: task.listId,
-            title: task.listName,
+            title: task.listName || labels.noList,
             tasks: [],
           });
         }

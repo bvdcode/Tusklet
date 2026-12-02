@@ -76,8 +76,13 @@ export default function TaskListNavigation({
       ownerId={user.id}
       requestToken={session.requestToken}
       lists={lists}
+      creating={listPanel.creating}
+      setCreating={listPanel.setCreating}
     >
       {({ add, actionsFor, saving, actionsRoot }) => {
+        if (displayLists.rows.length === 0) {
+          return null;
+        }
         const content = (
           <>
             <List
@@ -97,13 +102,12 @@ export default function TaskListNavigation({
               </ListItemButton>
               {displayLists.rows.map((list) => {
                 const transition = displayLists.transitions.get(list.id);
-                const name = list.isInbox ? t("tasks.inbox") : list.name;
                 const label = list.taskCount
                   ? t("tasks.statusGroupTitle", {
-                      status: name,
+                      status: list.name,
                       taskCount: list.taskCount,
                     })
-                  : name;
+                  : list.name;
                 return (
                   <Collapse
                     key={list.id}
@@ -115,12 +119,9 @@ export default function TaskListNavigation({
                     <ListItem
                       component="div"
                       disablePadding
-                      data-list-action-id={list.isInbox ? undefined : list.id}
+                      data-list-action-id={list.id}
                       {...drag(list)}
-                      sx={[
-                        taskListDropRow,
-                        !list.isInbox && taskSidebarActionRow,
-                      ]}
+                      sx={[taskListDropRow, taskSidebarActionRow]}
                       secondaryAction={actionsFor(list)}
                     >
                       <ListItemButton
