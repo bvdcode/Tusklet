@@ -14,7 +14,7 @@ namespace Tusklet.Server.Handlers.Auth
     internal record SignInWithPassword(Credentials Input) : IRequest<User?>;
 
     internal class SignInWithPasswordHandler(TuskletDbContext db, IPasswordHasher<User> passwords,
-        DemoMode demo, ILogger<SignInWithPasswordHandler> logger) : IRequestHandler<SignInWithPassword, User?>
+        DemoMode demo, TimeProvider clock, ILogger<SignInWithPasswordHandler> logger) : IRequestHandler<SignInWithPassword, User?>
     {
         public async Task<User?> Handle(SignInWithPassword request, CancellationToken ct)
         {
@@ -28,7 +28,7 @@ namespace Tusklet.Server.Handlers.Auth
             User? user = await FindUserAsync(normalizedUsername, ct);
             if (user is null && demo.Enabled && !request.Input.ExistingAccountOnly)
             {
-                User? guest = await TryCreateGuestAsync(username, normalizedUsername, request.Input.Password, ct);
+                User? guest = await TryCreateGuestAsync(username, normalizedUsername, request.Input, ct);
                 if (guest is not null)
                 {
                     return guest;
@@ -59,7 +59,7 @@ namespace Tusklet.Server.Handlers.Auth
             return db.Users.SingleOrDefaultAsync(user => user.NormalizedUsername == normalizedUsername, ct);
         }
 
-        private async Task<User?> TryCreateGuestAsync(string username, string normalizedUsername, string password,
+        private async Task<User?> TryCreateGuestAsync(string username, string normalizedUsername, Credentials credentials,
             CancellationToken ct)
         {
             User guest = new()
@@ -67,9 +67,12 @@ namespace Tusklet.Server.Handlers.Auth
                 Username = username,
                 NormalizedUsername = normalizedUsername,
                 IsAdmin = false,
+                Preferences = new() { ["taskGrouping"] = "status" },
             };
-            guest.PasswordHash = passwords.HashPassword(guest, password);
+            guest.PasswordHash = passwords.HashPassword(guest, credentials.Password);
             db.Users.Add(guest);
+            DemoWorkspace workspace = new(db, guest, clock.GetUtcNow().UtcDateTime, credentials.TimeZone);
+            workspace.Add();
 
             try
             {
@@ -80,7 +83,7 @@ namespace Tusklet.Server.Handlers.Auth
                 { SqlState: PostgresErrorCodes.UniqueViolation, ConstraintName: "IX_users_normalized_username" })
             {
                 logger.LogInformation("Another sign-in created the demo account concurrently");
-                db.Entry(guest).State = EntityState.Detached;
+                db.ChangeTracker.Clear();
                 return null;
             }
         }
