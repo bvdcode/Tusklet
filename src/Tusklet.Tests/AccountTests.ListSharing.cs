@@ -56,8 +56,8 @@ namespace Tusklet.Tests
             Assert.That(joined.IsMember, Is.True);
             Assert.That(joined.Icon, Is.Null);
 
-            using HttpResponseMessage setIcon = await SendAsync(owner, ownerSession, HttpMethod.Put, $"{listUrl}/icon", new { icon = "Dog" });
-            using HttpResponseMessage badIcon = await SendAsync(owner, ownerSession, HttpMethod.Put, $"{listUrl}/icon", new { icon = 100 });
+            using HttpResponseMessage setIcon = await SendAsync(owner, ownerSession, HttpMethod.Put, $"{listUrl}/icon", new { icon = "Pig" });
+            using HttpResponseMessage badIcon = await SendAsync(owner, ownerSession, HttpMethod.Put, $"{listUrl}/icon", new { icon = short.MaxValue });
             using HttpResponseMessage missingIcon = await SendAsync(owner, ownerSession, HttpMethod.Put, $"{listUrl}/icon", new { });
             using HttpResponseMessage memberIcon = await SendAsync(member, memberSession, HttpMethod.Put, $"{listUrl}/icon", new { icon = "Code" });
             TaskListSummaryDto[]? decorated = await member.GetFromJsonAsync<TaskListSummaryDto[]>("/api/tasks/lists");
@@ -67,7 +67,7 @@ namespace Tusklet.Tests
                 Assert.That(badIcon.StatusCode, Is.EqualTo(HttpStatusCode.BadRequest));
                 Assert.That(missingIcon.StatusCode, Is.EqualTo(HttpStatusCode.BadRequest));
                 Assert.That(memberIcon.StatusCode, Is.EqualTo(HttpStatusCode.NotFound));
-                Assert.That(decorated!.Single(list => list.Id == listId).Icon, Is.EqualTo(TaskListIcon.Dog));
+                Assert.That(decorated!.Single(list => list.Id == listId).Icon, Is.EqualTo(TaskListIcon.Pig));
             }
             using HttpResponseMessage clearIcon = await SendAsync(owner, ownerSession, HttpMethod.Put, $"{listUrl}/icon", new { icon = (string?)null });
             Assert.That(clearIcon.StatusCode, Is.EqualTo(HttpStatusCode.NoContent));

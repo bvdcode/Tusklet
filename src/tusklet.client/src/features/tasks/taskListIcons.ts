@@ -1,8 +1,10 @@
 import AccountTreeOutlined from "@mui/icons-material/AccountTreeOutlined";
+import AgricultureOutlined from "@mui/icons-material/AgricultureOutlined";
 import BadgeOutlined from "@mui/icons-material/BadgeOutlined";
 import BakeryDiningOutlined from "@mui/icons-material/BakeryDiningOutlined";
 import BeachAccessOutlined from "@mui/icons-material/BeachAccessOutlined";
 import BookOutlined from "@mui/icons-material/BookOutlined";
+import BookmarksOutlined from "@mui/icons-material/BookmarksOutlined";
 import BrushOutlined from "@mui/icons-material/BrushOutlined";
 import BugReportOutlined from "@mui/icons-material/BugReportOutlined";
 import BuildOutlined from "@mui/icons-material/BuildOutlined";
@@ -28,7 +30,9 @@ import DnsOutlined from "@mui/icons-material/DnsOutlined";
 import EditNoteOutlined from "@mui/icons-material/EditNoteOutlined";
 import ElectricCarOutlined from "@mui/icons-material/ElectricCarOutlined";
 import ElectricalServicesOutlined from "@mui/icons-material/ElectricalServicesOutlined";
+import EmailOutlined from "@mui/icons-material/EmailOutlined";
 import EmojiFoodBeverageOutlined from "@mui/icons-material/EmojiFoodBeverageOutlined";
+import EmojiNatureOutlined from "@mui/icons-material/EmojiNatureOutlined";
 import EventAvailableOutlined from "@mui/icons-material/EventAvailableOutlined";
 import FavoriteBorderOutlined from "@mui/icons-material/FavoriteBorderOutlined";
 import FitnessCenterOutlined from "@mui/icons-material/FitnessCenterOutlined";
@@ -36,11 +40,13 @@ import FlightTakeoffOutlined from "@mui/icons-material/FlightTakeoffOutlined";
 import FlutterDashOutlined from "@mui/icons-material/FlutterDashOutlined";
 import FolderOutlined from "@mui/icons-material/FolderOutlined";
 import ForestOutlined from "@mui/icons-material/ForestOutlined";
+import FormatPaintOutlined from "@mui/icons-material/FormatPaintOutlined";
 import GavelOutlined from "@mui/icons-material/GavelOutlined";
 import GroupsOutlined from "@mui/icons-material/GroupsOutlined";
 import HeadphonesOutlined from "@mui/icons-material/HeadphonesOutlined";
 import HikingOutlined from "@mui/icons-material/HikingOutlined";
 import HomeOutlined from "@mui/icons-material/HomeOutlined";
+import HotelOutlined from "@mui/icons-material/HotelOutlined";
 import IcecreamOutlined from "@mui/icons-material/IcecreamOutlined";
 import InboxOutlined from "@mui/icons-material/InboxOutlined";
 import Inventory2Outlined from "@mui/icons-material/Inventory2Outlined";
@@ -52,9 +58,12 @@ import LightbulbOutlined from "@mui/icons-material/LightbulbOutlined";
 import LocalCafeOutlined from "@mui/icons-material/LocalCafeOutlined";
 import LocalFireDepartmentOutlined from "@mui/icons-material/LocalFireDepartmentOutlined";
 import LocalGroceryStoreOutlined from "@mui/icons-material/LocalGroceryStoreOutlined";
+import LocalLaundryServiceOutlined from "@mui/icons-material/LocalLaundryServiceOutlined";
 import LocalPizzaOutlined from "@mui/icons-material/LocalPizzaOutlined";
 import LocalShippingOutlined from "@mui/icons-material/LocalShippingOutlined";
+import LockOutlined from "@mui/icons-material/LockOutlined";
 import LunchDiningOutlined from "@mui/icons-material/LunchDiningOutlined";
+import MapOutlined from "@mui/icons-material/MapOutlined";
 import MedicalServicesOutlined from "@mui/icons-material/MedicalServicesOutlined";
 import MedicationOutlined from "@mui/icons-material/MedicationOutlined";
 import MemoryOutlined from "@mui/icons-material/MemoryOutlined";
@@ -63,24 +72,34 @@ import MovieOutlined from "@mui/icons-material/MovieOutlined";
 import MusicNoteOutlined from "@mui/icons-material/MusicNoteOutlined";
 import NotificationsNoneOutlined from "@mui/icons-material/NotificationsNoneOutlined";
 import PaletteOutlined from "@mui/icons-material/PaletteOutlined";
+import PestControlRodentOutlined from "@mui/icons-material/PestControlRodentOutlined";
 import PetsOutlined from "@mui/icons-material/PetsOutlined";
 import PhotoCameraOutlined from "@mui/icons-material/PhotoCameraOutlined";
 import PhotoLibraryOutlined from "@mui/icons-material/PhotoLibraryOutlined";
+import PodcastsOutlined from "@mui/icons-material/PodcastsOutlined";
 import PolicyOutlined from "@mui/icons-material/PolicyOutlined";
 import PoolOutlined from "@mui/icons-material/PoolOutlined";
 import PrintOutlined from "@mui/icons-material/PrintOutlined";
+import RecyclingOutlined from "@mui/icons-material/RecyclingOutlined";
 import RestaurantOutlined from "@mui/icons-material/RestaurantOutlined";
+import RocketLaunchOutlined from "@mui/icons-material/RocketLaunchOutlined";
+import SailingOutlined from "@mui/icons-material/SailingOutlined";
 import SavingsOutlined from "@mui/icons-material/SavingsOutlined";
 import SchoolOutlined from "@mui/icons-material/SchoolOutlined";
 import ScienceOutlined from "@mui/icons-material/ScienceOutlined";
+import SelfImprovementOutlined from "@mui/icons-material/SelfImprovementOutlined";
 import SetMealOutlined from "@mui/icons-material/SetMealOutlined";
 import ShieldOutlined from "@mui/icons-material/ShieldOutlined";
 import ShoppingCartOutlined from "@mui/icons-material/ShoppingCartOutlined";
 import SmartToyOutlined from "@mui/icons-material/SmartToyOutlined";
+import SmartphoneOutlined from "@mui/icons-material/SmartphoneOutlined";
 import SoupKitchenOutlined from "@mui/icons-material/SoupKitchenOutlined";
+import SportsBasketballOutlined from "@mui/icons-material/SportsBasketballOutlined";
 import SportsEsportsOutlined from "@mui/icons-material/SportsEsportsOutlined";
 import SportsSoccerOutlined from "@mui/icons-material/SportsSoccerOutlined";
+import SportsTennisOutlined from "@mui/icons-material/SportsTennisOutlined";
 import StorageOutlined from "@mui/icons-material/StorageOutlined";
+import StrollerOutlined from "@mui/icons-material/StrollerOutlined";
 import SupportAgentOutlined from "@mui/icons-material/SupportAgentOutlined";
 import TerminalOutlined from "@mui/icons-material/TerminalOutlined";
 import TrainOutlined from "@mui/icons-material/TrainOutlined";
@@ -89,10 +108,15 @@ import VaccinesOutlined from "@mui/icons-material/VaccinesOutlined";
 import ViewInArOutlined from "@mui/icons-material/ViewInArOutlined";
 import ViewKanbanOutlined from "@mui/icons-material/ViewKanbanOutlined";
 import VpnKeyOutlined from "@mui/icons-material/VpnKeyOutlined";
+import WaterDropOutlined from "@mui/icons-material/WaterDropOutlined";
 import WbSunnyOutlined from "@mui/icons-material/WbSunnyOutlined";
 import WorkOutlineOutlined from "@mui/icons-material/WorkOutlineOutlined";
 import YardOutlined from "@mui/icons-material/YardOutlined";
-import { CatOutlined, DogOutlined } from "./taskListAnimalIcons.tsx";
+import {
+  CatOutlined,
+  DogOutlined,
+  PigOutlined,
+} from "./taskListAnimalIcons.tsx";
 
 export const taskListIcons = [
   { id: "Home", Icon: HomeOutlined },
@@ -191,6 +215,27 @@ export const taskListIcons = [
   { id: "Notebook", Icon: BookOutlined },
   { id: "Education", Icon: CastForEducationOutlined },
   { id: "Art", Icon: BrushOutlined },
+  { id: "Pig", Icon: PigOutlined },
+  { id: "Bee", Icon: EmojiNatureOutlined },
+  { id: "Mouse", Icon: PestControlRodentOutlined },
+  { id: "Farm", Icon: AgricultureOutlined },
+  { id: "Stroller", Icon: StrollerOutlined },
+  { id: "Basketball", Icon: SportsBasketballOutlined },
+  { id: "Tennis", Icon: SportsTennisOutlined },
+  { id: "Yoga", Icon: SelfImprovementOutlined },
+  { id: "Map", Icon: MapOutlined },
+  { id: "Sailing", Icon: SailingOutlined },
+  { id: "Hotel", Icon: HotelOutlined },
+  { id: "Laundry", Icon: LocalLaundryServiceOutlined },
+  { id: "Paint", Icon: FormatPaintOutlined },
+  { id: "Recycling", Icon: RecyclingOutlined },
+  { id: "Water", Icon: WaterDropOutlined },
+  { id: "Mail", Icon: EmailOutlined },
+  { id: "Mobile", Icon: SmartphoneOutlined },
+  { id: "Podcast", Icon: PodcastsOutlined },
+  { id: "Bookmarks", Icon: BookmarksOutlined },
+  { id: "Rocket", Icon: RocketLaunchOutlined },
+  { id: "Lock", Icon: LockOutlined },
 ] as const;
 
 export type TaskListIcon = (typeof taskListIcons)[number]["id"];
