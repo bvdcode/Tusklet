@@ -24,6 +24,8 @@ namespace Tusklet.Server.Handlers.Auth.OpenId
                     CallbackUrl = provider.CallbackUrl,
                     HasClientSecret = provider.ProtectedClientSecret != "",
                     Enabled = provider.Enabled,
+                    AllowRegistration = provider.AllowRegistration,
+                    DisablePasswordSignIn = provider.DisablePasswordSignIn,
                 })
                 .SingleOrDefaultAsync(ct);
         }

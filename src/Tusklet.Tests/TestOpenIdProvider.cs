@@ -24,10 +24,12 @@ namespace Tusklet.Tests
         private string? _code;
         private string _subject = "subject-123";
         private string? _pictureUrl;
+        private string? _username;
 
         public Exception? CallbackFailure { get; set; }
 
-        public string Authorize(Uri redirect, string callback, string subject = "subject-123", string? pictureUrl = null)
+        public string Authorize(Uri redirect, string callback, string subject = "subject-123", string? pictureUrl = null,
+            string? username = null)
         {
             Dictionary<string, Microsoft.Extensions.Primitives.StringValues> query = QueryHelpers.ParseQuery(redirect.Query);
             Assert.That(redirect.GetLeftPart(UriPartial.Path), Is.EqualTo($"{Issuer}/authorize"));
@@ -38,6 +40,7 @@ namespace Tusklet.Tests
             _challenge = query["code_challenge"];
             _subject = subject;
             _pictureUrl = pictureUrl;
+            _username = username;
             _code = Guid.NewGuid().ToString("N");
             return QueryHelpers.AddQueryString(callback, new Dictionary<string, string?>
             {
@@ -107,6 +110,10 @@ namespace Tusklet.Tests
             if (_pictureUrl is not null)
             {
                 claims["picture"] = _pictureUrl;
+            }
+            if (_username is not null)
+            {
+                claims["preferred_username"] = _username;
             }
             string token = _tokens.CreateToken(new SecurityTokenDescriptor
             {

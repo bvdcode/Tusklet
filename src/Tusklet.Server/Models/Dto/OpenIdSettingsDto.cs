@@ -16,5 +16,9 @@ namespace Tusklet.Server.Models.Dto
         public required bool HasClientSecret { get; init; }
 
         public required bool Enabled { get; init; }
+
+        public required bool AllowRegistration { get; init; }
+
+        public required bool DisablePasswordSignIn { get; init; }
     }
 }

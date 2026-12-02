@@ -21,7 +21,7 @@ namespace Tusklet.Server.Handlers.Auth
         {
             await using IDbContextTransaction transaction = await db.Database.BeginTransactionAsync(IsolationLevel.RepeatableRead, ct);
             User? user = await db.Users.FindAsync([request.UserId], ct);
-            if (user is null || passwords.VerifyHashedPassword(user, user.PasswordHash, request.Input.CurrentPassword)
+            if (user?.PasswordHash is not string passwordHash || passwords.VerifyHashedPassword(user, passwordHash, request.Input.CurrentPassword)
                 == PasswordVerificationResult.Failed)
             {
                 return false;

@@ -19,7 +19,7 @@ namespace Tusklet.Server.Data.Migrations
         // If you encounter a merge conflict in the line below, it means you need to
         // discard one of the migration branches and recreate its migrations on top of
         // the other branch. See https://aka.ms/efcore-docs-migrations-conflicts for more info.
-        public override string LastMigrationId => "20261201214124_AddTaskListColor";
+        public override string LastMigrationId => "20261202080559_ConfigureOpenIdSignIn";
 
         protected override void BuildModel(ModelBuilder modelBuilder)
         {
@@ -153,6 +153,10 @@ namespace Tusklet.Server.Data.Migrations
                         .HasColumnType("uuid")
                         .HasColumnName("id");
 
+                    b.Property<bool>("AllowRegistration")
+                        .HasColumnType("boolean")
+                        .HasColumnName("allow_registration");
+
                     b.Property<string>("CallbackUrl")
                         .IsRequired()
                         .HasMaxLength(512)
@@ -168,6 +172,10 @@ namespace Tusklet.Server.Data.Migrations
                     b.Property<DateTime>("CreatedAt")
                         .HasColumnType("timestamp with time zone")
                         .HasColumnName("created_at");
+
+                    b.Property<bool>("DisablePasswordSignIn")
+                        .HasColumnType("boolean")
+                        .HasColumnName("disable_password_sign_in");
 
                     b.Property<bool>("Enabled")
                         .HasColumnType("boolean")
@@ -687,7 +695,6 @@ namespace Tusklet.Server.Data.Migrations
                         .HasColumnName("normalized_username");
 
                     b.Property<string>("PasswordHash")
-                        .IsRequired()
                         .HasColumnType("text")
                         .HasColumnName("password_hash");
 

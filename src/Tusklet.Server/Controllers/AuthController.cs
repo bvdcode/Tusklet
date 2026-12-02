@@ -33,6 +33,7 @@ namespace Tusklet.Server.Controllers
             {
                 session.SetupRequired,
                 session.OpenIdEnabled,
+                session.DisablePasswordSignIn,
                 session.User,
                 tokens.RequestToken,
             });
@@ -129,8 +130,7 @@ namespace Tusklet.Server.Controllers
             {
                 return Unauthorized();
             }
-            await mediator.Send(new UnlinkOpenIdAccount(userId), ct);
-            return NoContent();
+            return await mediator.Send(new UnlinkOpenIdAccount(userId), ct) ? NoContent() : Conflict();
         }
 
         private async Task<IActionResult> SignInAsync(User? user, string? timeZone)
