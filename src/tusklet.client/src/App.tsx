@@ -22,12 +22,7 @@ import useAccountPush from "./features/accounts/useAccountPush";
 import UserPreferencesProvider from "./features/accounts/UserPreferencesProvider";
 import { mcpConsentPath } from "./features/accounts/mcpApi";
 import ListInvitationPage from "./features/tasks/ListInvitationPage";
-import TaskListsPage from "./features/tasks/TaskListsPage";
-import {
-  invitationRoute,
-  taskListsPath,
-  tasksPath,
-} from "./features/tasks/taskRoutes";
+import { invitationRoute, tasksPath } from "./features/tasks/taskRoutes";
 import TaskRealtimeProvider from "./features/tasks/TaskRealtimeProvider";
 import Workspace from "./features/tasks/Workspace";
 import { apiErrorMessage } from "./shared/apiErrorMessage";
@@ -130,15 +125,6 @@ export default function App() {
                 element={
                   <ListInvitationPage
                     userId={user.id}
-                    requestToken={requestToken}
-                  />
-                }
-              />
-              <Route
-                path={taskListsPath}
-                element={
-                  <TaskListsPage
-                    ownerId={user.id}
                     requestToken={requestToken}
                   />
                 }

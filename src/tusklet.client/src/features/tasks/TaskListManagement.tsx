@@ -39,17 +39,14 @@ export default function TaskListManagement({
   ownerId,
   requestToken,
   lists,
-  editInDialog = false,
   children,
 }: {
   ownerId: string;
   requestToken: string;
-  lists: TaskList[] | undefined;
-  editInDialog?: boolean;
+  lists: TaskList[];
   children: (management: {
     add: () => void;
     actionsFor: (list: TaskList) => ReactNode;
-    nameForm: ReactNode;
     saving: boolean;
     actionsRoot: (node: HTMLElement | null) => void;
   }) => ReactNode;
@@ -72,30 +69,32 @@ export default function TaskListManagement({
   const [sharingId, setSharingId] = useState<string | null>(null);
   const [deletingId, setDeletingId] = useState<string | null>(null);
   const listsKey = [...taskListsKey, ownerId];
-  const sharing = lists?.find(
+  const sharing = lists.find(
     (list) => list.id === sharingId && !list.isMember,
   );
-  const iconList = lists?.find((list) => list.id === iconListId);
-  const deleting = lists?.find((list) => list.id === deletingId);
+  const iconList = lists.find((list) => list.id === iconListId);
+  const deleting = lists.find((list) => list.id === deletingId);
   const menuList =
-    menu?.list ?? lists?.find((list) => list.id === contextMenu.target?.id);
+    menu?.list ?? lists.find((list) => list.id === contextMenu.target?.id);
 
   function add() {
     setEditing({ list: null });
   }
 
   useHotkeys("ctrl+shift+n", add, {
-    enabled: editInDialog,
     enableOnFormTags: true,
     preventDefault: true,
-    ignoreEventWhen: (event) =>
-      event.repeat ||
-      event.defaultPrevented ||
-      event.isComposing ||
-      (event.target instanceof Element &&
-        event.target.closest(
-          '[role="dialog"], [role="menu"], [role="listbox"]',
-        ) !== null),
+    ignoreEventWhen: (event) => {
+      const overlay = event.target instanceof Element
+        ? event.target.closest('[role="dialog"], [role="menu"], [role="listbox"]')
+        : null;
+      return (
+        event.repeat ||
+        event.defaultPrevented ||
+        event.isComposing ||
+        (overlay !== null && !overlay.contains(root))
+      );
+    },
   });
 
   function refreshLists() {
@@ -214,11 +213,10 @@ export default function TaskListManagement({
       {children({
         add,
         actionsFor,
-        nameForm: editInDialog ? null : nameForm,
         saving: save.isPending,
         actionsRoot: setRoot,
       })}
-      {editInDialog && editing && (
+      {editing && (
         <Dialog
           open
           fullWidth
@@ -280,7 +278,7 @@ export default function TaskListManagement({
           onClose={() => setSharingId(null)}
         />
       )}
-      {deleting && lists && (
+      {deleting && (
         <DeleteTaskListDialog
           key={deleting.id}
           list={deleting}

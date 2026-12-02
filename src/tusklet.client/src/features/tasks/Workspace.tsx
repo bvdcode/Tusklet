@@ -18,7 +18,7 @@ import TaskLoadError from "./TaskLoadError";
 import TaskFilterChip from "./TaskFilterChip";
 import TaskGroupNavigation from "./TaskGroupNavigation";
 import TaskHeaderCenter from "./TaskHeaderCenter";
-import TaskListSidebar from "./TaskListSidebar";
+import TaskListNavigation from "./TaskListNavigation";
 import TaskSearchField from "./TaskSearchField";
 import TaskVirtualList from "./TaskVirtualList";
 import WorkspaceControls from "./WorkspaceControls";
@@ -40,6 +40,7 @@ import useTaskCompletion from "./useTaskCompletion";
 import useTaskDeletion from "./useTaskDeletion";
 import useTaskDetailRoute from "./useTaskDetailRoute";
 import useTaskFilters from "./useTaskFilters";
+import useTaskListPanel from "./useTaskListPanel";
 import useTaskRequest from "./useTaskRequest";
 import useTaskWorkspaceRows from "./useTaskWorkspaceRows";
 import useTaskWorkspaceShortcuts from "./useTaskWorkspaceShortcuts";
@@ -90,11 +91,11 @@ export default function Workspace(account: AccountPage) {
   const loadError = lists.isLoadingError ? lists.error : taskRows.loadError;
   const hasEntries = entries.length > 0;
   const currentTask = rows.find((task) => task.id === taskId);
-  const detailsOpen = Boolean(currentTask);
   const listFilter = {
     lists: taskLists,
     activeId: active?.id ?? "",
     onListChange: filters.setListId,
+    listPanel: useTaskListPanel(),
   };
 
   const create = useMutation({
@@ -230,8 +231,8 @@ export default function Workspace(account: AccountPage) {
       >
         {t("tasks.title")}
       </Typography>
-      <Box sx={taskWorkspaceLayout(detailsOpen)}>
-        <TaskListSidebar {...account} {...listFilter} onUpdate={saveTask} />
+      <Box sx={taskWorkspaceLayout(Boolean(currentTask))}>
+        <TaskListNavigation {...account} {...listFilter} onUpdate={saveTask} />
         <Stack spacing={2} useFlexGap sx={taskListColumn}>
           <TaskFilterChip
             filter={filters.filter}
@@ -278,7 +279,6 @@ export default function Workspace(account: AccountPage) {
           requestToken={requestToken}
           task={currentTask}
           lists={taskLists}
-          open={detailsOpen}
           onClose={() => closeDetails()}
           onUpdate={saveTask}
           completionPending={completion.isPending}

@@ -18,10 +18,8 @@ import {
 import { useId, useState, type Ref } from "react";
 import TaskListGlyph from "./TaskListGlyph";
 import { useTranslation } from "react-i18next";
-import { Link } from "react-router-dom";
-import { fromTaskWorkspace, taskListsPath } from "./taskRoutes";
 import type { TaskList } from "./tasksApi";
-import { taskSidebarMedia } from "./taskWorkspaceStyles";
+import type useTaskListPanel from "./useTaskListPanel";
 import {
   groupingOptions,
   sortingOptions,
@@ -32,6 +30,7 @@ import {
 type Props = {
   lists: TaskList[];
   activeId: string;
+  listPanel: ReturnType<typeof useTaskListPanel>;
   archived: boolean;
   grouping: TaskGrouping;
   sorting: TaskSorting;
@@ -55,6 +54,7 @@ const selectSlots = {
 export default function WorkspaceControls({
   lists,
   activeId,
+  listPanel,
   archived,
   grouping,
   sorting,
@@ -112,18 +112,20 @@ export default function WorkspaceControls({
       >
         <FilterAltOutlined />
       </IconButton>
-      <IconButton
-        component={Link}
-        to={taskListsPath}
-        state={fromTaskWorkspace}
-        aria-label={t("taskLists.title")}
-        title={t("taskLists.title")}
-        color="primary"
-        size="small"
-        sx={{ [taskSidebarMedia(theme)]: { display: "none" } }}
-      >
-        <FormatListBulletedRounded />
-      </IconButton>
+      {!listPanel.sidebar && (
+        <IconButton
+          aria-label={t("taskLists.title")}
+          title={t("taskLists.title")}
+          aria-haspopup="dialog"
+          aria-expanded={listPanel.anchor !== null}
+          aria-controls={listPanel.anchor ? listPanel.id : undefined}
+          color="primary"
+          size="small"
+          onClick={(event) => listPanel.setAnchor(event.currentTarget)}
+        >
+          <FormatListBulletedRounded />
+        </IconButton>
+      )}
       {!compact && (
         <IconButton
           aria-label={t("tasks.create")}

@@ -4,7 +4,7 @@ const menuButton = " .MuiListItemSecondaryAction-root button";
 const rowButton = " > .MuiListItemButton-root";
 const visible = { opacity: 1, pointerEvents: "auto" } as const;
 
-export const taskListActionRow = {
+const taskListActionRow = {
   [`&${menuButton}:not([aria-expanded="true"])`]: {
     opacity: 0,
     pointerEvents: "none",
