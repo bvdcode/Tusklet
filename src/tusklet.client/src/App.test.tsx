@@ -226,39 +226,79 @@ test("opens profile and administration from the account menu", async () => {
     await screen.findByRole("menuitem", { name: "Administration" }),
   );
   expect(await screen.findByLabelText(/^Issuer URL/)).toBeTruthy();
+  expect(
+    screen.getByRole<HTMLInputElement>("switch", {
+      name: "Create accounts on first sign-in",
+    }).checked,
+  ).toBe(false);
+  expect(
+    screen.getByRole<HTMLInputElement>("switch", {
+      name: "Allow password sign-in",
+    }).checked,
+  ).toBe(true);
   expect(screen.getByRole("heading", { name: "OpenID Connect" })).toBeTruthy();
   expect(screen.queryByRole("heading", { name: "Administration" })).toBeNull();
 });
 
-test("shows a linked OpenID account with an accessible check icon", async () => {
+test.each([true, false])(
+  "shows linked OpenID with hasPassword=%s",
+  async (hasPassword) => {
+    vi.stubGlobal(
+      "fetch",
+      vi.fn().mockResolvedValue(
+        Response.json({
+          setupRequired: false,
+          openIdEnabled: true,
+          user: {
+            id: "admin-id",
+            username: "admin",
+            isAdmin: true,
+            hasPassword,
+            openIdLinked: true,
+            pictureUrl: null,
+          },
+          requestToken: "test-csrf",
+        }),
+      ),
+    );
+
+    renderApp("/profile?openid=linked");
+
+    expect(
+      await screen.findByRole("img", { name: "OpenID account linked." }),
+    ).toBeTruthy();
+    expect(screen.queryByRole("alert")).toBeNull();
+    expect(
+      screen.queryByText("OpenID account linked.", { selector: "p" }),
+    ).toBeNull();
+    const unlink = screen.queryByRole("button", {
+      name: "Unlink OpenID account",
+    });
+    const change = screen.queryByRole("button", { name: "Change" });
+    expect(Boolean(unlink)).toBe(hasPassword);
+    expect(Boolean(change)).toBe(hasPassword);
+  },
+);
+
+test("offers only the provider when password sign-in is disabled", async () => {
   vi.stubGlobal(
     "fetch",
     vi.fn().mockResolvedValue(
       Response.json({
         setupRequired: false,
         openIdEnabled: true,
-        user: {
-          id: "admin-id",
-          username: "admin",
-          isAdmin: true,
-          openIdLinked: true,
-          pictureUrl: null,
-        },
+        disablePasswordSignIn: true,
+        user: null,
         requestToken: "test-csrf",
       }),
     ),
   );
 
-  renderApp("/profile?openid=linked");
+  renderApp("/tasks");
 
   expect(
-    await screen.findByRole("img", { name: "OpenID account linked." }),
+    await screen.findByRole("button", { name: "Sign in with OpenID" }),
   ).toBeTruthy();
-  expect(screen.queryByRole("alert")).toBeNull();
-  expect(
-    screen.queryByText("OpenID account linked.", { selector: "p" }),
-  ).toBeNull();
-  expect(
-    screen.getByRole("button", { name: "Unlink OpenID account" }),
-  ).toBeTruthy();
+  expect(screen.queryByLabelText("Username")).toBeNull();
+  expect(screen.queryByLabelText("Password")).toBeNull();
 });

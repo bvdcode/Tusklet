@@ -101,6 +101,9 @@
     "callbackCopyFailed": "Impossible de copier l’URL. Sélectionnez-la et copiez-la depuis le champ.",
     "secretStored": "Laissez le champ vide pour conserver le secret enregistré pour ce client.",
     "enabled": "Activer la connexion avec OpenID",
+    "allowRegistration": "Créer un compte à la première connexion",
+    "passwordSignIn": "Autoriser la connexion par mot de passe",
+    "passwordSignInConflict": "Connectez-vous via OpenID avant de désactiver la connexion par mot de passe. Réactivez-la avant de modifier la connexion au fournisseur.",
     "saved": "Paramètres OpenID enregistrés.",
     "loadError": "Impossible de charger les paramètres du fournisseur.",
     "saveError": "Impossible d’enregistrer les paramètres. Vérifiez l’émetteur HTTPS, l’URL de rappel et le secret client."

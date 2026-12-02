@@ -59,6 +59,8 @@ export default function ProviderForm({
       clientSecret: String(form.get("clientSecret") ?? "") || null,
       callbackUrl: String(form.get("callbackUrl")).trim(),
       enabled: form.has("enabled"),
+      allowRegistration: form.has("allowRegistration"),
+      disablePasswordSignIn: !form.has("passwordSignIn"),
     });
   }
 
@@ -156,23 +158,32 @@ export default function ProviderForm({
         }}
         disabled={isSaving}
       />
-      <FormControlLabel
-        control={
-          <Switch name="enabled" defaultChecked={settings?.enabled ?? true} />
-        }
-        label={t("provider.enabled")}
-        labelPlacement="start"
-        disabled={isSaving}
-        sx={{
-          m: 0,
-          px: 1.5,
-          py: 0.5,
-          border: 1,
-          borderColor: "divider",
-          borderRadius: 1,
-          justifyContent: "space-between",
-        }}
-      />
+      {[
+        {
+          name: "enabled",
+          label: t("provider.enabled"),
+          checked: settings?.enabled ?? true,
+        },
+        {
+          name: "allowRegistration",
+          label: t("provider.allowRegistration"),
+          checked: settings?.allowRegistration ?? false,
+        },
+        {
+          name: "passwordSignIn",
+          label: t("provider.passwordSignIn"),
+          checked: !settings?.disablePasswordSignIn,
+        },
+      ].map(({ name, label, checked }) => (
+        <FormControlLabel
+          key={name}
+          control={<Switch name={name} defaultChecked={checked} />}
+          label={label}
+          labelPlacement="start"
+          disabled={isSaving}
+          sx={{ m: 0, px: 1.5, py: 0.5, justifyContent: "space-between" }}
+        />
+      ))}
       <Button
         type="submit"
         variant="contained"

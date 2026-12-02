@@ -101,6 +101,9 @@
     "callbackCopyFailed": "Não foi possível copiar a URL. Selecione e copie o endereço no campo.",
     "secretStored": "Deixe o campo em branco para manter o segredo salvo deste cliente.",
     "enabled": "Ativar login com OpenID",
+    "allowRegistration": "Criar contas no primeiro acesso",
+    "passwordSignIn": "Permitir login com senha",
+    "passwordSignInConflict": "Entre com OpenID antes de desativar o login com senha. Reative-o antes de alterar a conexão com o provedor.",
     "saved": "Configurações do OpenID salvas.",
     "loadError": "Não foi possível carregar as configurações do provedor.",
     "saveError": "Não foi possível salvar as configurações. Verifique o emissor HTTPS, a URL de retorno e o segredo do cliente."

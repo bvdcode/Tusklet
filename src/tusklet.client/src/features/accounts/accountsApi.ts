@@ -5,6 +5,7 @@ export type SessionUser = {
   id: string;
   username: string;
   isAdmin: boolean;
+  hasPassword: boolean;
   openIdLinked: boolean;
   pictureUrl: string | null;
   preferences?: Partial<UserPreferences>;
@@ -13,6 +14,7 @@ export type SessionUser = {
 export type SessionStatus = {
   setupRequired: boolean;
   openIdEnabled: boolean;
+  disablePasswordSignIn: boolean;
   user: SessionUser | null;
   requestToken: string;
 };
@@ -23,6 +25,8 @@ export type OpenIdSettings = {
   callbackUrl: string;
   hasClientSecret: boolean;
   enabled: boolean;
+  allowRegistration: boolean;
+  disablePasswordSignIn: boolean;
 };
 
 export type OpenIdSettingsInput = Omit<OpenIdSettings, "hasClientSecret"> & {

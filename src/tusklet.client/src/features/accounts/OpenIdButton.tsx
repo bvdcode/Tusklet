@@ -13,6 +13,7 @@ type Props = {
   redirecting: boolean;
   setRedirecting: (value: boolean) => void;
   disabled: boolean;
+  variant?: "outlined" | "contained";
 };
 
 export default function OpenIdButton({
@@ -21,6 +22,7 @@ export default function OpenIdButton({
   redirecting,
   setRedirecting,
   disabled,
+  variant = "outlined",
 }: Props) {
   const { pathname, search, hash } = useLocation();
   const { t } = useTranslation();
@@ -70,7 +72,7 @@ export default function OpenIdButton({
       )}
       <Button
         type="submit"
-        variant="outlined"
+        variant={variant}
         size={buttonSizes[action]}
         fullWidth
         startIcon={<KeyOutlined />}

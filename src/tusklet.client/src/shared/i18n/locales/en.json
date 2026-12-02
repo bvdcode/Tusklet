@@ -101,6 +101,9 @@
     "callbackCopyFailed": "Could not copy the URL. Select and copy it from the field.",
     "secretStored": "Leave blank to keep the saved secret for this client.",
     "enabled": "Enable OpenID sign-in",
+    "allowRegistration": "Create accounts on first sign-in",
+    "passwordSignIn": "Allow password sign-in",
+    "passwordSignInConflict": "Sign in with OpenID before turning off password sign-in. Turn password sign-in back on before changing the provider connection.",
     "saved": "OpenID settings saved.",
     "loadError": "Could not load provider settings.",
     "saveError": "Could not save settings. Check the HTTPS issuer, callback URL and client secret."

@@ -25,8 +25,9 @@ export default function SignInForm({
 }: Props) {
   const { t } = useTranslation();
   const queryClient = useQueryClient();
-  const { requestToken, openIdEnabled } = session;
+  const { requestToken, openIdEnabled, disablePasswordSignIn } = session;
   const setupRequired = session.setupRequired && !existingAccountOnly;
+  const showPasswordForm = setupRequired || !disablePasswordSignIn;
   const [redirecting, setRedirecting] = useState(false);
 
   const signIn = useMutation({
@@ -74,55 +75,58 @@ export default function SignInForm({
       {signIn.isError && (
         <Alert severity="error">{errorMessage(signIn.error)}</Alert>
       )}
-      <Stack
-        component="form"
-        aria-busy={signIn.isPending}
-        onSubmit={submit}
-        spacing={2}
-      >
-        <TextField
-          name="username"
-          label={t("auth.username")}
-          autoComplete="username"
-          disabled={busy}
-          slotProps={{
-            htmlInput: { maxLength: 64, minLength: setupRequired ? 3 : 1 },
-          }}
-          required
-          fullWidth
-        />
-        <TextField
-          name="password"
-          label={t("auth.password")}
-          type="password"
-          autoComplete={setupRequired ? "new-password" : "current-password"}
-          disabled={busy}
-          slotProps={{
-            htmlInput: { maxLength: 128, minLength: setupRequired ? 12 : 1 },
-          }}
-          helperText={setupRequired ? t("auth.passwordHint") : undefined}
-          required
-          fullWidth
-        />
-        <Button
-          type="submit"
-          variant="contained"
-          size="large"
-          loading={signIn.isPending}
-          disabled={redirecting}
+      {showPasswordForm && (
+        <Stack
+          component="form"
+          aria-busy={signIn.isPending}
+          onSubmit={submit}
+          spacing={2}
         >
-          {t(setupRequired ? "auth.setupAction" : "auth.loginAction")}
-        </Button>
-      </Stack>
+          <TextField
+            name="username"
+            label={t("auth.username")}
+            autoComplete="username"
+            disabled={busy}
+            slotProps={{
+              htmlInput: { maxLength: 64, minLength: setupRequired ? 3 : 1 },
+            }}
+            required
+            fullWidth
+          />
+          <TextField
+            name="password"
+            label={t("auth.password")}
+            type="password"
+            autoComplete={setupRequired ? "new-password" : "current-password"}
+            disabled={busy}
+            slotProps={{
+              htmlInput: { maxLength: 128, minLength: setupRequired ? 12 : 1 },
+            }}
+            helperText={setupRequired ? t("auth.passwordHint") : undefined}
+            required
+            fullWidth
+          />
+          <Button
+            type="submit"
+            variant="contained"
+            size="large"
+            loading={signIn.isPending}
+            disabled={redirecting}
+          >
+            {t(setupRequired ? "auth.setupAction" : "auth.loginAction")}
+          </Button>
+        </Stack>
+      )}
       {!setupRequired && openIdEnabled && (
         <Stack spacing={2}>
-          <Divider />
+          {showPasswordForm && <Divider />}
           <OpenIdButton
             action="login"
             requestToken={requestToken}
             redirecting={redirecting}
             setRedirecting={setRedirecting}
             disabled={signIn.isPending}
+            variant={showPasswordForm ? "outlined" : "contained"}
           />
         </Stack>
       )}

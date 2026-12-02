@@ -24,6 +24,7 @@ export default function SecuritySettings({
 }) {
   const { t } = useTranslation();
   const queryClient = useQueryClient();
+  const canUsePassword = user.hasPassword && !session.disablePasswordSignIn;
   const [redirecting, setRedirecting] = useState(false);
   const [dialog, setDialog] = useState<(typeof securityOptions)[number] | null>(
     null,
@@ -66,7 +67,7 @@ export default function SecuritySettings({
             </Typography>
           )}
         </Stack>
-        {user.openIdLinked && (
+        {user.openIdLinked && canUsePassword && (
           <Button
             variant="outlined"
             onClick={() => unlink.mutate()}
@@ -85,23 +86,25 @@ export default function SecuritySettings({
           />
         )}
       </Stack>
-      {securityOptions.map((option) => (
-        <Stack
-          key={option}
-          direction="row"
-          sx={{
-            alignItems: "center",
-            justifyContent: "space-between",
-            gap: 1.5,
-          }}
-        >
-          <Typography>{t(`security.${option}`)}</Typography>
-          <Button onClick={() => setDialog(option)}>
-            {t(option === "password" ? "security.change" : "security.view")}
-          </Button>
-        </Stack>
-      ))}
-      {dialog === "password" && (
+      {securityOptions
+        .filter((option) => option !== "password" || canUsePassword)
+        .map((option) => (
+          <Stack
+            key={option}
+            direction="row"
+            sx={{
+              alignItems: "center",
+              justifyContent: "space-between",
+              gap: 1.5,
+            }}
+          >
+            <Typography>{t(`security.${option}`)}</Typography>
+            <Button onClick={() => setDialog(option)}>
+              {t(option === "password" ? "security.change" : "security.view")}
+            </Button>
+          </Stack>
+        ))}
+      {dialog === "password" && canUsePassword && (
         <ChangePasswordDialog
           requestToken={session.requestToken}
           onClose={() => setDialog(null)}
