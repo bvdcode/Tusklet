@@ -14,7 +14,7 @@ import {
   Tooltip,
   Typography,
 } from "@mui/material";
-import { useId, useState } from "react";
+import { useId, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { searchTaskListIcons } from "./searchTaskListIcons";
 import { taskListColorHex, taskListColorText } from "./taskListColor";
@@ -45,6 +45,7 @@ export default function TaskListIconDialog({
   const { t } = useTranslation();
   const titleId = useId();
   const colorId = useId();
+  const searchInput = useRef<HTMLInputElement>(null);
   const [search, setSearch] = useState("");
   const [colorAnchor, setColorAnchor] = useState<HTMLElement | null>(null);
   const hex = typeof color === "number" ? taskListColorHex(color) : undefined;
@@ -56,12 +57,23 @@ export default function TaskListIconDialog({
     search,
   );
 
+  function focusSearch() {
+    const input = searchInput.current;
+    if (
+      input &&
+      input.closest('[role="dialog"]') === input.ownerDocument.activeElement
+    ) {
+      input.focus({ preventScroll: true });
+    }
+  }
+
   return (
     <Dialog
       open
       fullWidth
       maxWidth="sm"
       slotProps={{
+        transition: { onEntered: focusSearch },
         paper: {
           sx: (theme) => ({
             height: { xs: "42rem", sm: "48rem" },
@@ -105,6 +117,7 @@ export default function TaskListIconDialog({
       >
         <TextField
           autoFocus
+          inputRef={searchInput}
           fullWidth
           size="small"
           type="search"

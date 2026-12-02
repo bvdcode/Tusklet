@@ -50,15 +50,19 @@ test("closes the list icon picker after saving a choice or confirming the curren
   fireEvent.click(await screen.findByRole("button", { name: "Task lists" }));
 
   async function openPicker() {
-    const row = await screen.findByRole("button", { name: "Personal" });
-    fireEvent.contextMenu(row, { clientX: 80, clientY: 80 });
+    fireEvent.click(
+      await screen.findByRole("button", { name: "Actions for “Personal”" }),
+    );
     fireEvent.click(await screen.findByRole("menuitem", { name: "Icon…" }));
     return screen.findByRole("dialog", { name: "List icon" });
   }
 
   const dialog = await openPicker();
-  expect(document.activeElement).toBe(
-    within(dialog).getByRole("searchbox", { name: "Search icons" }),
+  dialog.focus();
+  await waitFor(() =>
+    expect(document.activeElement).toBe(
+      within(dialog).getByRole("searchbox", { name: "Search icons" }),
+    ),
   );
   fireEvent.click(within(dialog).getByRole("button", { name: "Legal" }));
   expect(screen.getByRole("dialog", { name: "List icon" })).toBe(dialog);
