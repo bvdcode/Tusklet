@@ -22,6 +22,7 @@ namespace Tusklet.Server.Extensions
         public const string AnonymousAuthRateLimit = "anonymous-auth";
         public const string PasswordChangeRateLimit = "password-change";
         public const string InvitationAccessRateLimit = "invitation-access";
+        public const string InvitationPageRateLimit = "invitation-page";
 
         public static IServiceCollection AddAccounts(this IServiceCollection services)
         {
@@ -116,6 +117,13 @@ namespace Tusklet.Server.Extensions
                         Window = TimeSpan.FromMinutes(1),
                     })
                     : RateLimitPartition.GetNoLimiter(Guid.Empty));
+                options.AddPolicy(InvitationPageRateLimit, context => RateLimitPartition.GetFixedWindowLimiter(
+                    context.Connection.RemoteIpAddress,
+                    _ => new FixedWindowRateLimiterOptions
+                    {
+                        PermitLimit = 60,
+                        Window = TimeSpan.FromMinutes(1),
+                    }));
             });
             return services;
         }

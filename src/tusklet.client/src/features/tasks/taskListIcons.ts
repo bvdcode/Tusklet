@@ -92,7 +92,7 @@ import VpnKeyOutlined from "@mui/icons-material/VpnKeyOutlined";
 import WbSunnyOutlined from "@mui/icons-material/WbSunnyOutlined";
 import WorkOutlineOutlined from "@mui/icons-material/WorkOutlineOutlined";
 import YardOutlined from "@mui/icons-material/YardOutlined";
-import { CatOutlined, DogOutlined } from "./taskListAnimalIcons";
+import { CatOutlined, DogOutlined } from "./taskListAnimalIcons.tsx";
 
 export const taskListIcons = [
   { id: "Home", Icon: HomeOutlined },

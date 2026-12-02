@@ -2,6 +2,7 @@ import react from "@vitejs/plugin-react";
 import { VitePWA } from "vite-plugin-pwa";
 import { defineConfig } from "vitest/config";
 import launchSettings from "../Tusklet.Server/Properties/launchSettings.json" with { type: "json" };
+import listInvitationImages from "./scripts/listInvitationImages.ts";
 import { brandColors } from "./src/shared/brandColors.ts";
 
 const apiAddress = launchSettings.profiles.http.applicationUrl;
@@ -9,13 +10,17 @@ const apiAddress = launchSettings.profiles.http.applicationUrl;
 export default defineConfig({
   plugins: [
     react(),
+    listInvitationImages(),
     VitePWA({
       registerType: "prompt",
       injectRegister: false,
       strategies: "injectManifest",
       srcDir: "src",
       filename: "sw.ts",
-      injectManifest: { globPatterns: ["**/*.{css,html,js,png,svg,woff2}"] },
+      injectManifest: {
+        globPatterns: ["**/*.{css,html,js,png,svg,woff2}"],
+        globIgnores: ["**/list-previews/**"],
+      },
       manifest: {
         id: "/",
         name: "Tusklet",
