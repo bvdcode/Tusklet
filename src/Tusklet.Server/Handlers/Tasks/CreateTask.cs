@@ -21,7 +21,8 @@ namespace Tusklet.Server.Handlers.Tasks
             {
                 return await CreateAsync(request, ct);
             }
-            catch (DbUpdateException exception) when (request.Input.ListId is null && exception.InnerException is PostgresException
+            catch (DbUpdateException exception) when ((request.Input.ListId is null || request.Input.ListId == request.OwnerId)
+                && exception.InnerException is PostgresException
                 { SqlState: PostgresErrorCodes.UniqueViolation, ConstraintName: "PK_task_lists" })
             {
                 logger.LogInformation("Reusing the task list created by a concurrent request");
@@ -33,19 +34,12 @@ namespace Tusklet.Server.Handlers.Tasks
         private async Task<TaskItem?> CreateAsync(CreateTask request, CancellationToken ct)
         {
             CreateTaskInput input = request.Input;
-            IQueryable<TaskList> lists = db.ListsFor(request.OwnerId);
-            TaskList? list = input.ListId is Guid listId
-                ? await lists.SingleOrDefaultAsync(list => list.Id == listId, ct)
-                : await lists.Where(list => list.OwnerId == request.OwnerId).OrderBy(list => list.Id != request.OwnerId)
-                    .ThenBy(list => list.Position).ThenBy(list => list.Id).FirstOrDefaultAsync(ct);
+            TaskList? list = input.ListId is Guid listId && listId != request.OwnerId
+                ? await db.ListsFor(request.OwnerId).SingleOrDefaultAsync(list => list.Id == listId, ct)
+                : await db.GetOrCreateDefaultListAsync(request.OwnerId, ct);
             if (list is null)
             {
-                if (input.ListId.HasValue)
-                {
-                    return null;
-                }
-                list = new TaskList(request.OwnerId) { OwnerId = request.OwnerId, Name = "Inbox" };
-                db.TaskLists.Add(list);
+                return null;
             }
 
             int? lastPosition = await db.TaskItems.Where(task => task.TaskListId == list.Id)

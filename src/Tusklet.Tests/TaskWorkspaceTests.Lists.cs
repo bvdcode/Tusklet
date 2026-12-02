@@ -12,6 +12,41 @@ namespace Tusklet.Tests
     public partial class TaskWorkspaceTests
     {
         [Test]
+        public async Task TasksCanBeCreatedAndKeptWithoutAList()
+        {
+            await using TuskletFactory factory = new();
+            using HttpClient browser = factory.CreateBrowser();
+            string initialToken = await GetRequestTokenAsync(browser);
+            using HttpResponseMessage setup = await SendAsync(browser, HttpMethod.Post, "/api/auth/setup", initialToken,
+                new { username = "unlisted-admin", password = "local-test-passphrase" });
+            setup.EnsureSuccessStatusCode();
+            string token = await GetRequestTokenAsync(browser);
+            using HttpResponseMessage creation = await SendAsync(browser, HttpMethod.Post, "/api/tasks/lists", token, new { name = "Projects" });
+            TaskListSummaryDto list = (await creation.Content.ReadFromJsonAsync<TaskListSummaryDto>())!;
+            await SendAsync(browser, HttpMethod.Post, "/api/tasks", token, new { title = "Project work", listId = list.Id });
+            Guid ownerId = (await browser.GetFromJsonAsync<JsonElement>("/api/auth/session")).GetProperty("user").GetProperty("id").GetGuid();
+            TaskItemSummaryDto[]? listed = await browser.GetFromJsonAsync<TaskItemSummaryDto[]>($"/api/tasks?listId={list.Id}");
+            using HttpResponseMessage unlist = await SendAsync(browser, HttpMethod.Patch, $"/api/tasks/{listed!.Single().Id}", token,
+                new { listId = ownerId, expectedListId = list.Id });
+            using HttpResponseMessage unlisted = await SendAsync(browser, HttpMethod.Post, "/api/tasks", token, new { title = "Personal errand" });
+
+            using HttpResponseMessage secondList = await SendAsync(browser, HttpMethod.Post, "/api/tasks/lists", token, new { name = "Temporary" });
+            TaskListSummaryDto temporary = (await secondList.Content.ReadFromJsonAsync<TaskListSummaryDto>())!;
+            using HttpResponseMessage secondTask = await SendAsync(browser, HttpMethod.Post, "/api/tasks", token, new { title = "Keep after removal", listId = temporary.Id });
+            using HttpResponseMessage delete = await SendAsync(browser, HttpMethod.Delete, $"/api/tasks/lists/{temporary.Id}?moveToListId={ownerId}", token);
+            TaskItemSummaryDto[]? items = await browser.GetFromJsonAsync<TaskItemSummaryDto[]>("/api/tasks");
+            using (Assert.EnterMultipleScope())
+            {
+                Assert.That(unlist.StatusCode, Is.EqualTo(HttpStatusCode.NoContent));
+                Assert.That(unlisted.StatusCode, Is.EqualTo(HttpStatusCode.Created));
+                Assert.That(secondTask.StatusCode, Is.EqualTo(HttpStatusCode.Created));
+                Assert.That(delete.StatusCode, Is.EqualTo(HttpStatusCode.NoContent));
+                Assert.That(items, Has.Length.EqualTo(3));
+                Assert.That(items!.Select(item => item.ListId), Is.All.EqualTo(ownerId));
+            }
+        }
+
+        [Test]
         public async Task ManagesListsAndMovesArchivedTasksWhenDeletingAList()
         {
             await using TuskletFactory factory = new();

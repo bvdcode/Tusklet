@@ -1,10 +1,23 @@
 // SPDX-License-Identifier: MIT
 // Copyright (c) 2026 Vadim Belov <https://belov.us>
 
+using Microsoft.EntityFrameworkCore;
+
 namespace Tusklet.Server.Handlers.Tasks
 {
     internal static class TaskListAccess
     {
+        public static async Task<TaskList> GetOrCreateDefaultListAsync(this TuskletDbContext db, Guid ownerId, CancellationToken ct)
+        {
+            TaskList? list = await db.TaskLists.SingleOrDefaultAsync(item => item.Id == ownerId && item.OwnerId == ownerId, ct);
+            if (list is null)
+            {
+                list = new TaskList(ownerId) { OwnerId = ownerId, Name = "Inbox" };
+                db.TaskLists.Add(list);
+            }
+            return list;
+        }
+
         public static IQueryable<TaskList> ListsFor(this TuskletDbContext db, Guid userId) =>
             db.TaskLists.Where(list => list.OwnerId == userId || list.Members.Any(member => member.UserId == userId));
 
