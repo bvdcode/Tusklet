@@ -35,6 +35,7 @@ import {
   taskWorkspaceLayout,
 } from "./taskWorkspaceStyles";
 import useTaskCompletion from "./useTaskCompletion";
+import useSelectedTask from "./useSelectedTask";
 import useTaskDeletion from "./useTaskDeletion";
 import useTaskDetailRoute from "./useTaskDetailRoute";
 import useTaskFilters from "./useTaskFilters";
@@ -88,7 +89,7 @@ export default function Workspace(account: AccountPage) {
   const { rows, entries, headings, loading, retryItems } = taskRows;
   const loadError = lists.isLoadingError ? lists.error : taskRows.loadError;
   const hasEntries = entries.length > 0;
-  const currentTask = rows.find((task) => task.id === taskId);
+  const currentTask = useSelectedTask(ownerId, taskId, taskRows);
   const listFilter = {
     lists: taskLists,
     activeId: active?.id ?? "",
@@ -162,7 +163,8 @@ export default function Workspace(account: AccountPage) {
   const saveTask = useWorkspaceTaskUpdates(
     ownerId,
     requestToken,
-    rows,
+    (id) =>
+      currentTask?.id === id ? currentTask : rows.find((task) => task.id === id),
     taskLists,
     active?.id,
     closeDetails,

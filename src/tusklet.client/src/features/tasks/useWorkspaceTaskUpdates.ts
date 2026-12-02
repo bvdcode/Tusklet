@@ -14,7 +14,7 @@ import useTaskUndoNotice from "./useTaskUndoNotice";
 export default function useWorkspaceTaskUpdates(
   ownerId: string,
   requestToken: string,
-  rows: TaskRow[],
+  findTask: (id: string) => TaskRow | undefined,
   lists: TaskList[],
   activeId: string | undefined,
   closeDetails: (id?: string) => void,
@@ -40,7 +40,7 @@ export default function useWorkspaceTaskUpdates(
   });
 
   return async (id: string, input: UpdateTaskInput) => {
-    const task = input.listId ? rows.find((row) => row.id === id) : undefined;
+    const task = input.listId ? findTask(id) : undefined;
     const target = lists.find((list) => list.id === input.listId);
     if (task && target && task.listId !== target.id) {
       await updateTask(

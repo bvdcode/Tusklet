@@ -7,10 +7,105 @@ import {
 } from "@testing-library/react";
 import { afterEach, expect, test, vi } from "vitest";
 import { renderApp } from "../../test/renderApp";
+import type { TaskItem } from "./tasksApi";
 
 afterEach(() => {
   cleanup();
   vi.unstubAllGlobals();
+});
+
+test("keeps task details open while another list loads and revalidates the selected task", async () => {
+  vi.stubGlobal(
+    "ResizeObserver",
+    class {
+      observe = vi.fn();
+      unobserve = vi.fn();
+      disconnect = vi.fn();
+    },
+  );
+  const kept: TaskItem = {
+    id: "first-task",
+    title: "Review schedule",
+    listId: "personal",
+    note: null,
+    archivedAt: null,
+    dueDate: null,
+    isImportant: false,
+    isCompleted: false,
+    completedAt: null,
+    progress: null,
+    startsAt: null,
+    reminderAt: null,
+    reminderEnabled: null,
+    recurrence: null,
+    links: [],
+    steps: [],
+  };
+  let finishOther!: () => void;
+  const request = vi.fn((url: string) => {
+    switch (url) {
+      case "/api/auth/session":
+        return Response.json({
+          requestToken: "test",
+          user: { id: "owner", username: "alex" },
+        });
+      case "/api/tasks/lists":
+        return Response.json([
+          { id: "personal", name: "Personal", isInbox: false, taskCount: 1 },
+          { id: "work", name: "Work", isInbox: false, taskCount: 1 },
+        ]);
+      case "/api/tasks?listId=personal":
+        return Response.json([kept]);
+      case "/api/tasks?listId=work":
+        return new Promise<Response>((resolve) => {
+          finishOther = () =>
+            resolve(
+              Response.json([
+                {
+                  ...kept,
+                  id: "second-task",
+                  title: "Check figures",
+                  listId: "work",
+                },
+              ]),
+            );
+        });
+      case "/api/tasks?taskId=first-task":
+        return Response.json([{ ...kept, title: "Updated schedule" }]);
+      default:
+        throw new Error(`Unexpected request: ${url}`);
+    }
+  });
+  vi.stubGlobal("fetch", request);
+  renderApp("/tasks?list=personal");
+
+  fireEvent.click(await screen.findByRole("button", { name: kept.title }));
+  const details = await screen.findByRole("complementary", {
+    name: kept.title,
+  });
+  expect(request.mock.calls.flat()).not.toContain(
+    "/api/tasks?taskId=first-task",
+  );
+  fireEvent.click(screen.getByRole("button", { name: "Task lists" }));
+  const lists = await screen.findByRole("dialog", { name: "Task lists" });
+  fireEvent.click(within(lists).getByRole("button", { name: "Work (1)" }));
+  await waitFor(() =>
+    expect(request.mock.calls.flat()).toContain("/api/tasks?listId=work"),
+  );
+  await screen.findByRole("region", { name: "Tasks", busy: true });
+  expect(screen.getByRole("complementary", { name: kept.title })).toBe(details);
+
+  finishOther();
+  const otherRow = await screen.findByRole("button", { name: "Check figures" });
+  expect(
+    await screen.findByRole("complementary", { name: "Updated schedule" }),
+  ).toBe(details);
+  expect(screen.queryByRole("button", { name: kept.title })).toBeNull();
+  fireEvent.click(otherRow);
+  await screen.findByRole("complementary", { name: "Check figures" });
+  fireEvent.click(otherRow);
+  await waitFor(() => expect(screen.queryByRole("complementary")).toBeNull());
+  expect(otherRow.isConnected).toBe(true);
 });
 
 test("manages and selects lists in the workspace popover", async () => {
