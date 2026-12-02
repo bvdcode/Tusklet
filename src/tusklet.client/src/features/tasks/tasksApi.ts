@@ -110,6 +110,7 @@ export type TaskRequest = {
 
 export const taskListsKey = ["task-lists"];
 export const taskItemsKey = ["task-items"];
+export const maxTaskListNameLength = 40;
 
 export function mutationHeaders(request: TaskRequest, json = false) {
   return {

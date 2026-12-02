@@ -53,6 +53,10 @@ export default function TaskListManagement({
     actionsFor: (list: TaskList) => ReactNode;
     saving: boolean;
     actionsRoot: (node: HTMLElement | null) => void;
+    editingId: string | null;
+    rename: (list: TaskList) => void;
+    cancelRename: () => void;
+    saveName: (id: string, name: string) => void;
   }) => ReactNode;
 }) {
   const { t } = useTranslation();
@@ -66,7 +70,7 @@ export default function TaskListManagement({
     anchor: HTMLElement;
     list: TaskList;
   } | null>(null);
-  const [editing, setEditing] = useState<TaskList | null>(null);
+  const [editingId, setEditingId] = useState<string | null>(null);
   const [iconListId, setIconListId] = useState<string | null>(null);
   const [sharingId, setSharingId] = useState<string | null>(null);
   const [deletingId, setDeletingId] = useState<string | null>(null);
@@ -79,11 +83,6 @@ export default function TaskListManagement({
 
   function add() {
     setCreating(true);
-  }
-
-  function closeEditor() {
-    setCreating(false);
-    setEditing(null);
   }
 
   useHotkeys("ctrl+shift+n", add, {
@@ -111,21 +110,22 @@ export default function TaskListManagement({
 
   const save = useMutation({
     meta: { errorTitle: "taskLists.saveError" },
-    mutationFn: async ({
-      list,
-      name,
-    }: {
-      list: TaskList | null;
-      name: string;
-    }) => {
-      if (list) {
-        await renameTaskList(list.id, name, request());
+    mutationFn: async ({ id, name }: { id?: string; name: string }) => {
+      if (id) {
+        await renameTaskList(id, name, request());
       } else {
         await createTaskList(name, request());
       }
     },
-    onSuccess: async () => {
-      closeEditor();
+    onSuccess: async (_, { id, name }) => {
+      if (id) {
+        client.setQueryData<TaskList[]>(listsKey, (current) =>
+          current?.map((list) => (list.id === id ? { ...list, name } : list)),
+        );
+        setEditingId((previous) => (previous === id ? null : previous));
+      } else {
+        setCreating(false);
+      }
       await refreshLists();
     },
   });
@@ -186,16 +186,11 @@ export default function TaskListManagement({
     },
   });
 
-  const nameForm = (creating || editing) && (
-    <TaskListNameForm
-      key={editing?.id ?? "new"}
-      initialName={editing?.name ?? ""}
-      creating={creating}
-      saving={save.isPending}
-      onCancel={closeEditor}
-      onSave={(name) => save.mutate({ list: editing, name })}
-    />
-  );
+  function rename(list: TaskList) {
+    if (!list.isMember && !save.isPending) {
+      setEditingId(list.id);
+    }
+  }
 
   function actionsFor(list: TaskList) {
     return (
@@ -220,19 +215,25 @@ export default function TaskListManagement({
         actionsFor,
         saving: save.isPending,
         actionsRoot: setRoot,
+        editingId,
+        rename,
+        cancelRename: () => setEditingId(null),
+        saveName: (id, name) => save.mutate({ id, name }),
       })}
-      {nameForm && (
+      {creating && (
         <Dialog
           open
           fullWidth
           maxWidth="xs"
           aria-labelledby={`${menuId}-edit`}
-          onClose={save.isPending ? undefined : closeEditor}
+          onClose={save.isPending ? undefined : () => setCreating(false)}
         >
-          <DialogTitle id={`${menuId}-edit`}>
-            {t(creating ? "taskLists.add" : "taskLists.rename")}
-          </DialogTitle>
-          {nameForm}
+          <DialogTitle id={`${menuId}-edit`}>{t("taskLists.add")}</DialogTitle>
+          <TaskListNameForm
+            saving={save.isPending}
+            onCancel={() => setCreating(false)}
+            onSave={(name) => save.mutate({ name })}
+          />
         </Dialog>
       )}
       {menuList && (
@@ -248,7 +249,7 @@ export default function TaskListManagement({
           }}
           onLeave={(list) => leave.mutate(list.id)}
           onShare={(list) => setSharingId(list.id)}
-          onRename={setEditing}
+          onRename={rename}
           onIcon={(list) => setIconListId(list.id)}
           onDelete={(list) => setDeletingId(list.id)}
         />

@@ -1,5 +1,4 @@
 import AddRounded from "@mui/icons-material/AddRounded";
-import PeopleOutlineRounded from "@mui/icons-material/PeopleOutlineRounded";
 import {
   Collapse,
   Divider,
@@ -13,17 +12,20 @@ import {
   useTheme,
 } from "@mui/material";
 import type { PopoverProps } from "@mui/material/Popover";
-import TaskListGlyph from "./TaskListGlyph";
+import { useEffect, useRef, type MouseEvent } from "react";
 import { useTranslation } from "react-i18next";
 import { pageScrollSurface } from "../../shared/pageLayout";
 import useRowTransitions from "../../shared/useRowTransitions";
 import type { AccountPage } from "../accounts/AccountPageLayout";
+import TaskListEntryButton from "./TaskListEntryButton";
 import TaskListManagement from "./TaskListManagement";
 import { taskListDropRow, taskSidebarActionRow } from "./taskListActionStyles";
 import useTaskListDrag from "./useTaskListDrag";
 import type useTaskListPanel from "./useTaskListPanel";
 import type { TaskList, UpdateTaskInput } from "./tasksApi";
 import { taskSidebarGap, taskSidebarWidth } from "./taskWorkspaceStyles";
+
+const doubleClickWindow = 400;
 
 export default function TaskListNavigation({
   lists,
@@ -44,6 +46,7 @@ export default function TaskListNavigation({
   const theme = useTheme();
   const compact = useMediaQuery(theme.breakpoints.down("sm"));
   const { anchor, id, setAnchor, sidebar } = listPanel;
+  const dismissTimer = useRef<number | undefined>(undefined);
   const header = anchor?.closest("header");
   const panelAnchor: PopoverProps["anchorEl"] =
     anchor && header && !compact
@@ -64,10 +67,39 @@ export default function TaskListNavigation({
     (taskId, listId) => onUpdate(taskId, { listId }),
   );
 
-  function selectList(id: string) {
+  useEffect(() => () => window.clearTimeout(dismissTimer.current), []);
+
+  function cancelDismissal() {
+    window.clearTimeout(dismissTimer.current);
+  }
+
+  function closePanel() {
+    cancelDismissal();
     setAnchor(null);
+  }
+
+  function selectList(id: string, close = true) {
     if (id !== activeId) {
       onListChange(id);
+    }
+    if (close) {
+      closePanel();
+    }
+  }
+
+  function selectNamedList(event: MouseEvent<HTMLDivElement>, list: TaskList) {
+    const click = event.nativeEvent;
+    if (
+      !sidebar &&
+      !list.isMember &&
+      click instanceof PointerEvent &&
+      click.pointerType === "mouse"
+    ) {
+      selectList(list.id, false);
+      cancelDismissal();
+      dismissTimer.current = window.setTimeout(closePanel, doubleClickWindow);
+    } else {
+      selectList(list.id);
     }
   }
 
@@ -79,7 +111,16 @@ export default function TaskListNavigation({
       creating={listPanel.creating}
       setCreating={listPanel.setCreating}
     >
-      {({ add, actionsFor, saving, actionsRoot }) => {
+      {({
+        add,
+        actionsFor,
+        saving,
+        actionsRoot,
+        editingId,
+        rename,
+        cancelRename,
+        saveName,
+      }) => {
         if (displayLists.rows.length === 0) {
           return null;
         }
@@ -88,6 +129,7 @@ export default function TaskListNavigation({
             <List
               component="div"
               ref={actionsRoot}
+              onPointerDownCapture={cancelDismissal}
               dense
               disablePadding
               sx={pageScrollSurface}
@@ -102,12 +144,7 @@ export default function TaskListNavigation({
               </ListItemButton>
               {displayLists.rows.map((list) => {
                 const transition = displayLists.transitions.get(list.id);
-                const label = list.taskCount
-                  ? t("tasks.statusGroupTitle", {
-                      status: list.name,
-                      taskCount: list.taskCount,
-                    })
-                  : list.name;
+                const editing = editingId === list.id;
                 return (
                   <Collapse
                     key={list.id}
@@ -119,31 +156,24 @@ export default function TaskListNavigation({
                     <ListItem
                       component="div"
                       disablePadding
-                      data-list-action-id={list.id}
-                      {...drag(list)}
+                      data-list-action-id={editing ? undefined : list.id}
+                      {...(!editing && drag(list))}
                       sx={[taskListDropRow, taskSidebarActionRow]}
                       secondaryAction={actionsFor(list)}
                     >
-                      <ListItemButton
+                      <TaskListEntryButton
+                        list={list}
                         selected={activeId === list.id}
-                        aria-pressed={activeId === list.id}
-                        title={label}
-                        onClick={() => selectList(list.id)}
-                      >
-                        <TaskListGlyph icon={list.icon} color={list.color} />
-                        <ListItemText
-                          primary={label}
-                          slotProps={{ primary: { noWrap: true } }}
-                          sx={{ minWidth: 0 }}
-                        />
-                        {list.isShared && (
-                          <PeopleOutlineRounded
-                            fontSize="small"
-                            titleAccess={t("sharing.shared")}
-                            sx={{ marginInlineStart: 1, flexShrink: 0 }}
-                          />
-                        )}
-                      </ListItemButton>
+                        editing={editing}
+                        saving={saving}
+                        onSelect={(event) => selectNamedList(event, list)}
+                        onRename={() => {
+                          cancelDismissal();
+                          rename(list);
+                        }}
+                        onSave={(name) => saveName(list.id, name)}
+                        onCancel={cancelRename}
+                      />
                     </ListItem>
                   </Collapse>
                 );
@@ -195,7 +225,12 @@ export default function TaskListNavigation({
             transformOrigin={{ vertical: "top", horizontal: alignment }}
             marginThreshold={compact ? 0 : undefined}
             elevation={0}
-            onClose={() => setAnchor(null)}
+            onClose={() => {
+              if (!saving) {
+                closePanel();
+                cancelRename();
+              }
+            }}
             slotProps={{
               paper: {
                 id,

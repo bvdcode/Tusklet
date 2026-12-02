@@ -2,6 +2,7 @@ import type { Theme } from "@mui/material/styles";
 
 const menuButton = " .MuiListItemSecondaryAction-root button";
 const rowButton = " > .MuiListItemButton-root";
+const actionFocus = ":has(button:focus-visible, [role='button']:focus-visible)";
 const visible = { opacity: 1, pointerEvents: "auto" } as const;
 
 const taskListActionRow = {
@@ -9,7 +10,7 @@ const taskListActionRow = {
     opacity: 0,
     pointerEvents: "none",
   },
-  [`&:has(:focus-visible)${menuButton}`]: visible,
+  [`&${actionFocus}${menuButton}`]: visible,
   "@media (hover: hover)": {
     [`&:hover${menuButton}`]: visible,
   },
@@ -37,7 +38,7 @@ export function taskSidebarActionRow(theme: Theme) {
         duration,
       }),
     },
-    [`&:has(:focus-visible, button[aria-expanded="true"])${rowButton}`]:
+    [`&${actionFocus}${rowButton}, &:has(button[aria-expanded="true"])${rowButton}`]:
       actionPadding,
     "@media (hover: hover)": {
       ...taskListActionRow["@media (hover: hover)"],

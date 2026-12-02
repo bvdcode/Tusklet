@@ -170,7 +170,8 @@ test("keeps task details open while another list loads and revalidates the selec
 });
 
 test("manages and selects lists in the workspace popover", async () => {
-  const request = vi.fn((url: string) => {
+  let name = "Personal";
+  const request = vi.fn((url: string, options?: RequestInit) => {
     switch (url) {
       case "/api/auth/session":
         return Promise.resolve(
@@ -184,13 +185,18 @@ test("manages and selects lists in the workspace popover", async () => {
           Response.json([
             {
               id: "personal",
-              name: "Personal",
+              name,
               isInbox: false,
               taskCount: 3,
             },
             { id: "empty", name: "Empty list", isInbox: false, taskCount: 0 },
           ]),
         );
+      case "/api/tasks/lists/personal": {
+        const payload: { name: string } = JSON.parse(String(options?.body));
+        name = payload.name;
+        return Promise.resolve(new Response(null, { status: 204 }));
+      }
       case "/api/tasks?listId=personal":
       case "/api/tasks?listId=empty":
         return Promise.resolve(Response.json([]));
@@ -208,6 +214,26 @@ test("manages and selects lists in the workspace popover", async () => {
     name: "Personal (3)",
   });
   expect(personal.getAttribute("aria-pressed")).toBe("true");
+  fireEvent.doubleClick(personal);
+  const editor = within(panel).getByRole("textbox", { name: "List name" });
+  expect(document.activeElement).toBe(editor);
+  fireEvent.change(editor, { target: { value: "Discard" } });
+  fireEvent.keyDown(editor, { key: "Escape" });
+  const restored = within(panel).getByRole("button", { name: "Personal (3)" });
+  expect(document.activeElement).toBe(restored);
+  expect(name).toBe("Personal");
+
+  fireEvent.contextMenu(restored, { clientX: 80, clientY: 80 });
+  fireEvent.click(await screen.findByRole("menuitem", { name: "Rename" }));
+  const rename = await within(panel).findByRole("textbox", {
+    name: "List name",
+  });
+  expect(screen.queryByRole("dialog", { name: "Rename" })).toBeNull();
+  fireEvent.change(rename, { target: { value: "  Home  " } });
+  fireEvent.keyDown(rename, { key: "Enter" });
+  await within(panel).findByRole("button", { name: "Home (3)" });
+  expect(name).toBe("Home");
+
   const empty = within(panel).getByRole("button", { name: "Empty list" });
   expect(within(panel).getByRole("button", { name: "All tasks" })).toBeTruthy();
   expect(
@@ -241,5 +267,5 @@ test("manages and selects lists in the workspace popover", async () => {
     within(listOptions)
       .getAllByRole("option")
       .map((option) => option.textContent),
-  ).toEqual(["All tasks", "Personal", "Empty list"]);
+  ).toEqual(["All tasks", "Home", "Empty list"]);
 });
