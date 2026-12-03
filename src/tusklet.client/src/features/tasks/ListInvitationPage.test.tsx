@@ -24,8 +24,10 @@ test("returns to the invitation after sign-in and joins only on confirmation", a
           }),
         );
       case "/api/auth/login":
-        expect(JSON.parse(String(init?.body))).toMatchObject({
-          existingAccountOnly: true,
+        expect(JSON.parse(String(init?.body))).toEqual({
+          username: "alice",
+          password: "secret",
+          timeZone: Intl.DateTimeFormat().resolvedOptions().timeZone,
         });
         signedIn = true;
         return Promise.resolve(new Response(null, { status: 204 }));

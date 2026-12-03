@@ -69,7 +69,8 @@ namespace Tusklet.Tests
             await CompleteOpenIdAsync(unregistered, provider, "unregistered-user", "guest", invite,
                 $"/invite/{token}?source=tasks&openid=failed#join");
             Assert.That((await SessionAsync(unregistered)).GetProperty("user").ValueKind, Is.EqualTo(JsonValueKind.Null));
-            await CompleteOpenIdAsync(browser, provider, "new-user", "changed-name", invite, invite);
+            const string profile = "/profile?view=security#sessions";
+            await CompleteOpenIdAsync(browser, provider, "new-user", "changed-name", profile, profile);
             JsonElement returning = (await SessionAsync(browser)).GetProperty("user");
             Assert.That(returning.GetProperty("id").GetString(), Is.EqualTo(id));
             Assert.That(returning.GetProperty("username").GetString(), Is.EqualTo("reader"));

@@ -45,7 +45,6 @@ export default function App() {
     refetchOnReconnect: true,
   });
   const pwaInstall = usePwaInstall();
-  const onInvitation = useMatch(invitationRoute) !== null;
   const onTaskList = useMatch(tasksPath) !== null;
   const showInstall = onTaskList && pwaInstall.method !== null;
   const pushPermission = useAccountPush(session.data?.user?.id, showInstall);
@@ -167,7 +166,6 @@ export default function App() {
       <SignInForm
         key={String(session.data.setupRequired)}
         session={session.data}
-        existingAccountOnly={onInvitation}
       />
     </AccountLayout>
   );

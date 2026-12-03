@@ -14,22 +14,18 @@ import { ApiError } from "../../shared/apiRequest";
 import OpenIdButton from "./OpenIdButton";
 import { changeAccount, type SessionStatus, sessionKey } from "./accountsApi";
 
-type Props = {
-  session: SessionStatus;
-  existingAccountOnly?: boolean;
-};
-
-export default function SignInForm({
-  session,
-  existingAccountOnly = false,
-}: Props) {
+export default function SignInForm({ session }: { session: SessionStatus }) {
   const { t } = useTranslation();
   const queryClient = useQueryClient();
-  const { requestToken, openIdEnabled, disablePasswordSignIn, demoEnabled } =
-    session;
-  const setupRequired = session.setupRequired && !existingAccountOnly;
+  const {
+    requestToken,
+    openIdEnabled,
+    disablePasswordSignIn,
+    demoEnabled,
+    setupRequired,
+  } = session;
   const showPasswordForm = setupRequired || !disablePasswordSignIn;
-  const showDemoHint = demoEnabled && showPasswordForm && !existingAccountOnly;
+  const showDemoHint = demoEnabled && showPasswordForm;
   const demoHintId = useId();
   const [redirecting, setRedirecting] = useState(false);
 
@@ -38,7 +34,6 @@ export default function SignInForm({
       const input = {
         username: String(form.get("username")).trim(),
         password: String(form.get("password")),
-        ...(existingAccountOnly && { existingAccountOnly }),
         timeZone: Intl.DateTimeFormat().resolvedOptions().timeZone,
       };
       const path = setupRequired ? "/api/auth/setup" : "/api/auth/login";

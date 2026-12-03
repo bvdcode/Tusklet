@@ -7,5 +7,5 @@ namespace Tusklet.Server.Models.Requests
 {
     public record Credentials(
         [Required, StringLength(64)] string Username,
-        [Required, StringLength(128)] string Password, string? TimeZone = null, bool ExistingAccountOnly = false);
+        [Required, StringLength(128)] string Password, string? TimeZone = null);
 }
