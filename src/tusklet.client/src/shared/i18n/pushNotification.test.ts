@@ -51,17 +51,42 @@ test("opens the task from a localized task reminder", () => {
   expect(pushNotificationPath({ taskId: "//example.com" })).toBe("/profile");
 });
 
-test("groups the daily counts and opens the matching due filter", () => {
-  const event = {
-    type: "reminderDigest",
-    language: "ru",
-    today: 2,
-    overdue: 3,
-  };
-  const message = pushNotification(event);
-  expect(message?.options.body).toBe("Срок сегодня: 2 · Просрочено: 3");
-  expect(pushNotificationPath({ due: "today-and-overdue" })).toBe(
-    "/tasks?due=today-and-overdue",
-  );
-  expect(pushNotification({ ...event, today: 0, overdue: 0 })).toBeNull();
+test.each([
+  ["en", 0, 248, "248 overdue tasks", "overdue"],
+  ["en", 1, 0, "1 task due today", "today"],
+  ["en", 0, 1, "1 overdue task", "overdue"],
+  [
+    "ru",
+    2,
+    3,
+    "2 задачи на сегодня · 3 просроченные задачи",
+    "today-and-overdue",
+  ],
+  ["ru", 0, 248, "248 просроченных задач", "overdue"],
+] as const)(
+  "labels daily counts in %s (%i due today, %i overdue)",
+  (language, today, overdue, body, due) => {
+    const message = pushNotification({
+      type: "reminderDigest",
+      language,
+      today,
+      overdue,
+    });
+    expect(message?.options.body).toBe(body);
+    const options = message?.options;
+    expect(
+      pushNotificationPath(options && "data" in options ? options.data : null),
+    ).toBe(`/tasks?due=${due}`);
+  },
+);
+
+test("omits an empty task summary", () => {
+  expect(
+    pushNotification({
+      type: "reminderDigest",
+      language: "ru",
+      today: 0,
+      overdue: 0,
+    }),
+  ).toBeNull();
 });

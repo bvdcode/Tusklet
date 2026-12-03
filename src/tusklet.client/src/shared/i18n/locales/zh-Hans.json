@@ -460,8 +460,10 @@
   },
   "notification": {
     "digestTitle": "任务摘要",
-    "digestToday": "今天到期：{{count}}",
-    "digestOverdue": "已逾期：{{count}}",
+    "digestToday_one": "{{count}} 项任务今天到期",
+    "digestToday_other": "{{count}} 项任务今天到期",
+    "digestOverdue_one": "{{count}} 项任务已逾期",
+    "digestOverdue_other": "{{count}} 项任务已逾期",
     "signInTitle": "新的登录",
     "signInBody": "你的 Tusklet 账户于 {{date}} 登录。",
     "taskReminderTitle": "任务提醒"

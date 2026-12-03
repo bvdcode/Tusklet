@@ -474,8 +474,14 @@
   },
   "notification": {
     "digestTitle": "Сводка задач",
-    "digestToday": "Срок сегодня: {{count}}",
-    "digestOverdue": "Просрочено: {{count}}",
+    "digestToday_one": "{{count}} задача на сегодня",
+    "digestToday_few": "{{count}} задачи на сегодня",
+    "digestToday_many": "{{count}} задач на сегодня",
+    "digestToday_other": "{{count}} задач на сегодня",
+    "digestOverdue_one": "{{count}} просроченная задача",
+    "digestOverdue_few": "{{count}} просроченные задачи",
+    "digestOverdue_many": "{{count}} просроченных задач",
+    "digestOverdue_other": "{{count}} просроченных задач",
     "signInTitle": "Новый вход",
     "signInBody": "Вход в ваш аккаунт Tusklet выполнен {{date}}.",
     "taskReminderTitle": "Напоминание о задаче"

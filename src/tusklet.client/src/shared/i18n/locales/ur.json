@@ -460,8 +460,10 @@
   },
   "notification": {
     "digestTitle": "کاموں کا خلاصہ",
-    "digestToday": "آج کی آخری تاریخ: {{count}}",
-    "digestOverdue": "تاخیر شدہ: {{count}}",
+    "digestToday_one": "آج {{count}} کام کی آخری تاریخ ہے",
+    "digestToday_other": "آج {{count}} کاموں کی آخری تاریخ ہے",
+    "digestOverdue_one": "{{count}} کام کی آخری تاریخ گزر چکی ہے",
+    "digestOverdue_other": "{{count}} کاموں کی آخری تاریخ گزر چکی ہے",
     "signInTitle": "نیا سائن ان",
     "signInBody": "آپ کے Tusklet اکاؤنٹ میں {{date}} کو سائن ان ہوا۔",
     "taskReminderTitle": "کام کی یاد دہانی"

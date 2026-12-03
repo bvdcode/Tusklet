@@ -460,8 +460,10 @@
   },
   "notification": {
     "digestTitle": "Ringkasan tugas",
-    "digestToday": "Hari ini: {{count}}",
-    "digestOverdue": "Terlambat: {{count}}",
+    "digestToday_one": "{{count}} tugas jatuh tempo hari ini",
+    "digestToday_other": "{{count}} tugas jatuh tempo hari ini",
+    "digestOverdue_one": "{{count}} tugas lewat tenggat",
+    "digestOverdue_other": "{{count}} tugas lewat tenggat",
     "signInTitle": "Login baru",
     "signInBody": "Akun Tusklet Anda diakses pada {{date}}.",
     "taskReminderTitle": "Pengingat tugas"

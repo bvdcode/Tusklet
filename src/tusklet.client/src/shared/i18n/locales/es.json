@@ -467,8 +467,12 @@
   },
   "notification": {
     "digestTitle": "Resumen de tareas",
-    "digestToday": "Para hoy: {{count}}",
-    "digestOverdue": "Vencidas: {{count}}",
+    "digestToday_one": "{{count}} tarea para hoy",
+    "digestToday_many": "{{count}} tareas para hoy",
+    "digestToday_other": "{{count}} tareas para hoy",
+    "digestOverdue_one": "{{count}} tarea vencida",
+    "digestOverdue_many": "{{count}} tareas vencidas",
+    "digestOverdue_other": "{{count}} tareas vencidas",
     "signInTitle": "Nuevo inicio de sesión",
     "signInBody": "Se inició sesión en tu cuenta de Tusklet el {{date}}.",
     "taskReminderTitle": "Recordatorio de tarea"
