@@ -5,5 +5,5 @@ using Tusklet.Server.Models.Dto;
 
 namespace Tusklet.Server.Models
 {
-    internal record SessionStatus(bool SetupRequired, bool OpenIdEnabled, bool DisablePasswordSignIn, SessionUserDto? User);
+    internal record SessionStatus(bool SetupRequired, bool OpenIdEnabled, bool DisablePasswordSignIn, bool DemoEnabled, SessionUserDto? User);
 }

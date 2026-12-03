@@ -28,6 +28,7 @@ namespace Tusklet.Tests
             using HttpClient second = factory.CreateBrowser(app);
             JsonElement anonymous = await SessionAsync(first);
             Assert.That(anonymous.GetProperty("setupRequired").GetBoolean(), Is.False);
+            Assert.That(anonymous.GetProperty("demoEnabled").GetBoolean(), Is.True);
 
             using HttpResponseMessage setup = await SendAsync(first, anonymous, HttpMethod.Post, "/api/auth/setup",
                 new { username = "admin", password = Password });
@@ -156,6 +157,7 @@ namespace Tusklet.Tests
             await using TuskletFactory factory = new();
             using HttpClient browser = factory.CreateBrowser();
             JsonElement anonymous = await SessionAsync(browser);
+            Assert.That(anonymous.GetProperty("demoEnabled").GetBoolean(), Is.False);
 
             using HttpResponseMessage login = await SendAsync(browser, anonymous, HttpMethod.Post, "/api/auth/login",
                 new { username = "guest", password = "a" });

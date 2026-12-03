@@ -40,6 +40,7 @@
   "auth": {
     "setupTitle": "Crea tu cuenta de administrador",
     "loginTitle": "Iniciar sesión",
+    "demoSignInHint": "Esta es la demo de Tusklet. Inicia sesión con un nombre de usuario libre para crear una cuenta con la contraseña que elijas y tareas de ejemplo.",
     "username": "Nombre de usuario",
     "password": "Contraseña",
     "passwordHint": "Usa al menos 12 caracteres.",

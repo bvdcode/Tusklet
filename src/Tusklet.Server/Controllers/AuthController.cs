@@ -34,6 +34,7 @@ namespace Tusklet.Server.Controllers
                 session.SetupRequired,
                 session.OpenIdEnabled,
                 session.DisablePasswordSignIn,
+                session.DemoEnabled,
                 session.User,
                 tokens.RequestToken,
             });
