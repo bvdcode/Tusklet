@@ -10,9 +10,14 @@ afterEach(() => {
 test.each([
   { demoEnabled: true, path: "/", showsHint: true },
   { demoEnabled: false, path: "/", showsHint: false },
-  { demoEnabled: true, path: "/invite/Abcd1234", showsHint: false },
+  { demoEnabled: true, path: "/invite/Abcd1234", showsHint: true },
+  {
+    demoEnabled: true,
+    path: "/profile?view=security#sessions",
+    showsHint: true,
+  },
 ])(
-  "shows demo account instructions only where sign-in can create one ($path, demo=$demoEnabled)",
+  "shows demo account instructions based on the instance ($path, demo=$demoEnabled)",
   async ({ demoEnabled, path, showsHint }) => {
     vi.stubGlobal(
       "fetch",

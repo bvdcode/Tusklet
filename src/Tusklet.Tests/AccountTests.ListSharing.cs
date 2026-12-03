@@ -19,7 +19,7 @@ namespace Tusklet.Tests
     public partial class AccountTests
     {
         [Test]
-        public async Task ExistingAccountsJoinOnceAndLoseAccessWhenRemoved()
+        public async Task InvitedAccountsJoinOnceAndLoseAccessWhenRemoved()
         {
             await using TuskletFactory factory = new();
             await using WebApplicationFactory<Program> app = EnableDemoMode(factory);
@@ -27,8 +27,6 @@ namespace Tusklet.Tests
             using HttpClient member = factory.CreateBrowser(app);
             using HttpClient other = factory.CreateBrowser(app);
             JsonElement ownerSession = await DemoAccountAsync(owner, "owner");
-            JsonElement memberSession = await DemoAccountAsync(member, "member");
-            Guid memberId = memberSession.GetProperty("user").GetProperty("id").GetGuid();
             using HttpResponseMessage list = await SendAsync(owner, ownerSession, HttpMethod.Post, "/api/tasks/lists", new { name = "Shopping" });
             Guid listId = (await list.Content.ReadFromJsonAsync<JsonElement>()).GetProperty("id").GetGuid();
             string listUrl = $"/api/tasks/lists/{listId}";
@@ -36,11 +34,10 @@ namespace Tusklet.Tests
             string? token = (await invite.Content.ReadFromJsonAsync<JsonElement>()).GetProperty("token").GetString();
             Assert.That(token, Does.Match("^[A-Za-z0-9_-]{8}$"));
             string inviteUrl = $"/api/tasks/invitations/{token}";
-            using HttpResponseMessage anonymous = await other.GetAsync(inviteUrl);
+            using HttpResponseMessage anonymous = await member.GetAsync(inviteUrl);
             Assert.That(anonymous.StatusCode, Is.EqualTo(HttpStatusCode.Unauthorized));
-            using HttpResponseMessage missingAccount = await SendAsync(other, await SessionAsync(other), HttpMethod.Post, "/api/auth/login",
-                new { username = "unknown", password = "test", existingAccountOnly = true });
-            Assert.That(missingAccount.StatusCode, Is.EqualTo(HttpStatusCode.Unauthorized));
+            JsonElement memberSession = await DemoAccountAsync(member, "member");
+            Guid memberId = memberSession.GetProperty("user").GetProperty("id").GetGuid();
 
             InvitedListDto? preview = await member.GetFromJsonAsync<InvitedListDto>(inviteUrl);
             Assert.That(preview?.Name, Is.EqualTo("Shopping"));
