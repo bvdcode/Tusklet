@@ -2,7 +2,7 @@ import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { useCallback, useEffect, useRef } from "react";
 import { useTranslation } from "react-i18next";
 import TaskCompletionSound from "./TaskCompletionSound";
-import { setTaskCompletion, taskItemsKey } from "./tasksApi";
+import { setTaskCompletion, taskItemsKey, taskListsKey } from "./tasksApi";
 import type { TaskRow } from "./taskView";
 import useTaskRequest from "./useTaskRequest";
 import useTaskUndoNotice from "./useTaskUndoNotice";
@@ -56,6 +56,11 @@ export default function useTaskCompletion(
           }),
           () => mutate({ task, isCompleted: !isCompleted, undo: true }),
         );
+      }
+      if (task.recurrence) {
+        void queryClient.invalidateQueries({
+          queryKey: [...taskListsKey, ownerId],
+        });
       }
       return queryClient.invalidateQueries({ queryKey: itemsKey });
     },

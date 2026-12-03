@@ -28,11 +28,13 @@ type StepDraft = { id: string; title: string };
 export default function TaskChecklist({
   taskId,
   steps,
+  isRecurring,
   ownerId,
   requestToken,
 }: {
   taskId: string;
   steps: TaskStep[];
+  isRecurring: boolean;
   ownerId: string;
   requestToken: string;
 }) {
@@ -46,7 +48,12 @@ export default function TaskChecklist({
   const cancelling = useRef(false);
   const addButton = useRef<HTMLDivElement>(null);
   const addInput = useRef<HTMLInputElement>(null);
-  const checklist = useTaskChecklist(taskId, ownerId, requestToken);
+  const checklist = useTaskChecklist(
+    taskId,
+    ownerId,
+    requestToken,
+    isRecurring,
+  );
   const { adding, addedStepId, stepPending } = checklist;
   const reducedMotion = useMediaQuery("(prefers-reduced-motion: reduce)");
   const hasSteps = steps.length > 0;
