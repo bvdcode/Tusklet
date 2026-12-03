@@ -3,7 +3,9 @@
 
 using NUnit.Framework;
 using System.Net;
+using System.Net.Http.Json;
 using System.Text.Json;
+using Tusklet.Server.Models.Dto;
 
 namespace Tusklet.Tests
 {
@@ -16,14 +18,18 @@ namespace Tusklet.Tests
             await using TuskletFactory factory = new(provider);
             using HttpClient admin = factory.CreateBrowser();
             await ConfigureOpenIdAsync(admin, allowRegistration: true);
+            JsonElement adminSession = await SessionAsync(admin);
+            using HttpResponseMessage list = await SendAsync(admin, adminSession, HttpMethod.Post,
+                "/api/tasks/lists", new { name = "Shared tasks" });
+            Assert.That(list.StatusCode, Is.EqualTo(HttpStatusCode.Created));
+            Guid listId = (await list.Content.ReadFromJsonAsync<JsonElement>()).GetProperty("id").GetGuid();
+            using HttpResponseMessage invitation = await SendAsync(admin, adminSession, HttpMethod.Post,
+                $"/api/tasks/lists/{listId}/invitations");
+            string? token = (await invitation.Content.ReadFromJsonAsync<JsonElement>()).GetProperty("token").GetString();
+            string invite = $"/invite/{token}?source=tasks#join";
 
             using HttpClient browser = factory.CreateBrowser();
-            const string invite = "/invite/a_bCdEf1?source=tasks#join";
-            await CompleteOpenIdAsync(browser, provider, "new-user", "reader", invite,
-                "/invite/a_bCdEf1?source=tasks&openid=failed#join");
-            Assert.That((await SessionAsync(browser)).GetProperty("user").ValueKind, Is.EqualTo(JsonValueKind.Null));
-
-            await CompleteOpenIdAsync(browser, provider, "new-user", "reader");
+            await CompleteOpenIdAsync(browser, provider, "new-user", "reader", invite, invite);
             JsonElement session = await SessionAsync(browser);
             JsonElement user = session.GetProperty("user");
             string? id = user.GetProperty("id").GetString();
@@ -34,6 +40,12 @@ namespace Tusklet.Tests
                 Assert.That(user.GetProperty("hasPassword").GetBoolean(), Is.False);
                 Assert.That(user.GetProperty("openIdLinked").GetBoolean(), Is.True);
             });
+            TaskListSummaryDto[]? beforeJoin = await browser.GetFromJsonAsync<TaskListSummaryDto[]>("/api/tasks/lists");
+            Assert.That(beforeJoin!.Any(item => item.Id == listId), Is.False);
+            using HttpResponseMessage join = await SendAsync(browser, session, HttpMethod.Post, $"/api/tasks/invitations/{token}");
+            Assert.That(join.StatusCode, Is.EqualTo(HttpStatusCode.OK));
+            TaskListSummaryDto[]? afterJoin = await browser.GetFromJsonAsync<TaskListSummaryDto[]>("/api/tasks/lists");
+            Assert.That(afterJoin!.Single(item => item.Id == listId).IsMember, Is.True);
             using HttpResponseMessage unlink = await SendAsync(browser, session, HttpMethod.Delete, "/api/auth/openid/link");
             Assert.That(unlink.StatusCode, Is.EqualTo(HttpStatusCode.Conflict));
             using HttpResponseMessage password = await SendAsync(browser, session, HttpMethod.Put, "/api/auth/password",
@@ -53,6 +65,10 @@ namespace Tusklet.Tests
 
             using HttpResponseMessage disableRegistration = await SaveOpenIdPolicyAsync(admin, false, false);
             Assert.That(disableRegistration.StatusCode, Is.EqualTo(HttpStatusCode.NoContent));
+            using HttpClient unregistered = factory.CreateBrowser();
+            await CompleteOpenIdAsync(unregistered, provider, "unregistered-user", "guest", invite,
+                $"/invite/{token}?source=tasks&openid=failed#join");
+            Assert.That((await SessionAsync(unregistered)).GetProperty("user").ValueKind, Is.EqualTo(JsonValueKind.Null));
             await CompleteOpenIdAsync(browser, provider, "new-user", "changed-name", invite, invite);
             JsonElement returning = (await SessionAsync(browser)).GetProperty("user");
             Assert.That(returning.GetProperty("id").GetString(), Is.EqualTo(id));
