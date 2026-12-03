@@ -40,6 +40,7 @@
   "auth": {
     "setupTitle": "Créer votre compte administrateur",
     "loginTitle": "Connexion",
+    "demoSignInHint": "Vous êtes sur la démo de Tusklet. Connectez-vous avec un nom d’utilisateur disponible pour créer un compte avec le mot de passe de votre choix et des exemples de tâches.",
     "username": "Nom d’utilisateur",
     "password": "Mot de passe",
     "passwordHint": "Utilisez au moins 12 caractères.",

@@ -40,6 +40,7 @@
   "auth": {
     "setupTitle": "Create your admin account",
     "loginTitle": "Sign in",
+    "demoSignInHint": "This is the Tusklet demo. Sign in with an unused username to create an account with your chosen password and sample tasks.",
     "username": "Username",
     "password": "Password",
     "passwordHint": "Use at least 12 characters.",

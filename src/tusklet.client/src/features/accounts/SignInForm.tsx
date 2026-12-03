@@ -7,7 +7,7 @@ import {
   Typography,
 } from "@mui/material";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
-import { useState, type FormEvent } from "react";
+import { useId, useState, type FormEvent } from "react";
 import { useTranslation } from "react-i18next";
 import { apiErrorMessage } from "../../shared/apiErrorMessage";
 import { ApiError } from "../../shared/apiRequest";
@@ -25,9 +25,12 @@ export default function SignInForm({
 }: Props) {
   const { t } = useTranslation();
   const queryClient = useQueryClient();
-  const { requestToken, openIdEnabled, disablePasswordSignIn } = session;
+  const { requestToken, openIdEnabled, disablePasswordSignIn, demoEnabled } =
+    session;
   const setupRequired = session.setupRequired && !existingAccountOnly;
   const showPasswordForm = setupRequired || !disablePasswordSignIn;
+  const showDemoHint = demoEnabled && showPasswordForm && !existingAccountOnly;
+  const demoHintId = useId();
   const [redirecting, setRedirecting] = useState(false);
 
   const signIn = useMutation({
@@ -69,9 +72,16 @@ export default function SignInForm({
 
   return (
     <Stack spacing={3}>
-      <Typography component="h1" variant="h4">
-        {t(setupRequired ? "auth.setupTitle" : "auth.loginTitle")}
-      </Typography>
+      <Stack spacing={1}>
+        <Typography component="h1" variant="h4">
+          {t(setupRequired ? "auth.setupTitle" : "auth.loginTitle")}
+        </Typography>
+        {showDemoHint && (
+          <Typography id={demoHintId} variant="body2" color="textSecondary">
+            {t("auth.demoSignInHint")}
+          </Typography>
+        )}
+      </Stack>
       {signIn.isError && (
         <Alert severity="error">{errorMessage(signIn.error)}</Alert>
       )}
@@ -79,6 +89,7 @@ export default function SignInForm({
         <Stack
           component="form"
           aria-busy={signIn.isPending}
+          aria-describedby={showDemoHint ? demoHintId : undefined}
           onSubmit={submit}
           spacing={2}
         >

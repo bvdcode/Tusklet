@@ -15,6 +15,7 @@ export type SessionStatus = {
   setupRequired: boolean;
   openIdEnabled: boolean;
   disablePasswordSignIn: boolean;
+  demoEnabled: boolean;
   user: SessionUser | null;
   requestToken: string;
 };

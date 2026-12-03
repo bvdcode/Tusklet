@@ -35,7 +35,7 @@ namespace Tusklet.Server.Handlers.Auth
                 .SingleOrDefaultAsync(ct);
 
             bool setupRequired = !demo.Enabled && user is null && !await db.Users.AnyAsync(ct);
-            return new SessionStatus(setupRequired, provider?.Enabled == true, provider?.DisablePasswordSignIn == true, user);
+            return new SessionStatus(setupRequired, provider?.Enabled == true, provider?.DisablePasswordSignIn == true, demo.Enabled, user);
         }
     }
 }
