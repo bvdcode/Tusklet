@@ -4,6 +4,9 @@
 using EasyExtensions.Mediator;
 using EasyExtensions.Mediator.Contracts;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.EntityFrameworkCore.Storage;
+using Npgsql.EntityFrameworkCore.PostgreSQL;
+using System.Data;
 using Tusklet.Server.Realtime;
 
 namespace Tusklet.Server.Handlers.Tasks
@@ -14,18 +17,36 @@ namespace Tusklet.Server.Handlers.Tasks
     {
         public async Task<bool> Handle(SetTaskCompletion request, CancellationToken ct)
         {
+            NpgsqlRetryingExecutionStrategy strategy = new(db);
+            (bool Changed, bool ListsChanged, Guid ListId)? result = await strategy.ExecuteAsync(token => ApplyAsync(request, token), ct);
+            if (result is { Changed: true } change)
+            {
+                await publisher.PublishListsAsync([change.ListId], change.ListsChanged, ct);
+            }
+            return result.HasValue;
+        }
+
+        private async Task<(bool Changed, bool ListsChanged, Guid ListId)?> ApplyAsync(SetTaskCompletion request, CancellationToken ct)
+        {
+            db.ChangeTracker.Clear();
+            await using IDbContextTransaction transaction = await db.Database.BeginTransactionAsync(IsolationLevel.Serializable, ct);
             TaskItem? task = await db.TasksFor(request.OwnerId).SingleOrDefaultAsync(item => item.Id == request.TaskId, ct);
             if (task is null)
             {
-                return false;
+                return null;
             }
-            if (task.CompletedAt.HasValue != request.IsCompleted)
+            if (task.CompletedAt.HasValue == request.IsCompleted)
             {
-                task.CompletedAt = request.IsCompleted ? DateTime.UtcNow : null;
-                await db.SaveChangesAsync(ct);
-                await publisher.PublishListsAsync([task.TaskListId], false, ct);
+                return (false, false, task.TaskListId);
             }
-            return true;
+
+            task.CompletedAt = request.IsCompleted ? DateTime.UtcNow : null;
+            await db.SaveChangesAsync(ct);
+            bool listsChanged = request.IsCompleted
+                ? await TaskRecurrenceOccurrences.CreateNextAsync(db, task, ct)
+                : await TaskRecurrenceOccurrences.RemoveUnchangedNextAsync(db, task, ct);
+            await transaction.CommitAsync(ct);
+            return (true, listsChanged, task.TaskListId);
         }
     }
 }
