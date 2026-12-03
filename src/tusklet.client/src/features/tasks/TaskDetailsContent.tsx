@@ -121,6 +121,7 @@ export default function TaskDetailsContent({
         <TaskChecklist
           taskId={task.id}
           steps={task.steps}
+          isRecurring={task.recurrence !== null}
           ownerId={ownerId}
           requestToken={requestToken}
         />

@@ -6,6 +6,7 @@ import {
   renameTaskStep,
   setTaskStepCompletion,
   taskItemsKey,
+  taskListsKey,
   type TaskItem,
 } from "./tasksApi";
 import useTaskRequest from "./useTaskRequest";
@@ -27,6 +28,7 @@ export default function useTaskChecklist(
   taskId: string,
   ownerId: string,
   requestToken: string,
+  isRecurring: boolean,
 ) {
   const queryClient = useQueryClient();
   const taskRequest = useTaskRequest(requestToken);
@@ -71,6 +73,11 @@ export default function useTaskChecklist(
             change.isCompleted,
             request,
           );
+          if (taskCompleted && isRecurring) {
+            void queryClient.invalidateQueries({
+              queryKey: [...taskListsKey, ownerId],
+            });
+          }
           return (task) => ({
             ...task,
             isCompleted: task.isCompleted || taskCompleted,

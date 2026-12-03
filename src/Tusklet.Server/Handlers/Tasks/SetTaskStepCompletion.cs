@@ -18,15 +18,15 @@ namespace Tusklet.Server.Handlers.Tasks
         public async Task<bool?> Handle(SetTaskStepCompletion request, CancellationToken ct)
         {
             NpgsqlRetryingExecutionStrategy strategy = new(db);
-            (bool Changed, bool TaskCompleted, Guid ListId)? result = await strategy.ExecuteAsync(token => ApplyAsync(request, token), ct);
-            if (result is { Changed: true })
+            (bool Changed, bool TaskCompleted, bool ListsChanged, Guid ListId)? result = await strategy.ExecuteAsync(token => ApplyAsync(request, token), ct);
+            if (result is { Changed: true } change)
             {
-                await publisher.PublishListsAsync([result.Value.ListId], false, ct);
+                await publisher.PublishListsAsync([change.ListId], change.ListsChanged, ct);
             }
             return result?.TaskCompleted;
         }
 
-        private async Task<(bool Changed, bool TaskCompleted, Guid ListId)?> ApplyAsync(SetTaskStepCompletion request, CancellationToken ct)
+        private async Task<(bool Changed, bool TaskCompleted, bool ListsChanged, Guid ListId)?> ApplyAsync(SetTaskStepCompletion request, CancellationToken ct)
         {
             db.ChangeTracker.Clear();
             await using IDbContextTransaction transaction = await db.Database.BeginTransactionAsync(IsolationLevel.Serializable, ct);
@@ -38,7 +38,7 @@ namespace Tusklet.Server.Handlers.Tasks
             }
             if (step.CompletedAt.HasValue == request.IsCompleted)
             {
-                return (false, false, step.TaskItem.TaskListId);
+                return (false, false, false, step.TaskItem.TaskListId);
             }
 
             step.CompletedAt = request.IsCompleted ? DateTime.UtcNow : null;
@@ -51,8 +51,9 @@ namespace Tusklet.Server.Handlers.Tasks
             }
 
             await db.SaveChangesAsync(ct);
+            bool listsChanged = taskCompleted && await TaskRecurrenceOccurrences.CreateNextAsync(db, step.TaskItem, ct);
             await transaction.CommitAsync(ct);
-            return (true, taskCompleted, step.TaskItem.TaskListId);
+            return (true, taskCompleted, listsChanged, step.TaskItem.TaskListId);
         }
     }
 }
