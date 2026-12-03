@@ -460,8 +460,10 @@
   },
   "notification": {
     "digestTitle": "Task summary",
-    "digestToday": "Due today: {{count}}",
-    "digestOverdue": "Overdue: {{count}}",
+    "digestToday_one": "{{count}} task due today",
+    "digestToday_other": "{{count}} tasks due today",
+    "digestOverdue_one": "{{count}} overdue task",
+    "digestOverdue_other": "{{count}} overdue tasks",
     "signInTitle": "New sign-in",
     "signInBody": "Your Tusklet account was accessed on {{date}}.",
     "taskReminderTitle": "Task reminder"

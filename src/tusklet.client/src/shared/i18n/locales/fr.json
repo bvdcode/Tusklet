@@ -467,8 +467,12 @@
   },
   "notification": {
     "digestTitle": "Résumé des tâches",
-    "digestToday": "Pour aujourd’hui : {{count}}",
-    "digestOverdue": "En retard : {{count}}",
+    "digestToday_one": "{{count}} tâche à terminer aujourd’hui",
+    "digestToday_many": "{{count}} tâches à terminer aujourd’hui",
+    "digestToday_other": "{{count}} tâches à terminer aujourd’hui",
+    "digestOverdue_one": "{{count}} tâche en retard",
+    "digestOverdue_many": "{{count}} tâches en retard",
+    "digestOverdue_other": "{{count}} tâches en retard",
     "signInTitle": "Nouvelle connexion",
     "signInBody": "Connexion à votre compte Tusklet le {{date}}.",
     "taskReminderTitle": "Rappel de tâche"

@@ -467,8 +467,12 @@
   },
   "notification": {
     "digestTitle": "Resumo de tarefas",
-    "digestToday": "Para hoje: {{count}}",
-    "digestOverdue": "Atrasadas: {{count}}",
+    "digestToday_one": "{{count}} tarefa para hoje",
+    "digestToday_many": "{{count}} tarefas para hoje",
+    "digestToday_other": "{{count}} tarefas para hoje",
+    "digestOverdue_one": "{{count}} tarefa atrasada",
+    "digestOverdue_many": "{{count}} tarefas atrasadas",
+    "digestOverdue_other": "{{count}} tarefas atrasadas",
     "signInTitle": "Novo acesso",
     "signInBody": "Sua conta do Tusklet foi acessada em {{date}}.",
     "taskReminderTitle": "Lembrete de tarefa"

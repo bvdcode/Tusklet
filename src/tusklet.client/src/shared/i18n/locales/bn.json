@@ -460,8 +460,10 @@
   },
   "notification": {
     "digestTitle": "কাজের সারাংশ",
-    "digestToday": "আজকের সময়সীমা: {{count}}",
-    "digestOverdue": "সময়সীমা পেরিয়েছে: {{count}}",
+    "digestToday_one": "আজ {{count}}টি কাজের সময়সীমা",
+    "digestToday_other": "আজ {{count}}টি কাজের সময়সীমা",
+    "digestOverdue_one": "{{count}}টি কাজের সময়সীমা পেরিয়েছে",
+    "digestOverdue_other": "{{count}}টি কাজের সময়সীমা পেরিয়েছে",
     "signInTitle": "নতুন সাইন-ইন",
     "signInBody": "আপনার Tusklet অ্যাকাউন্টে {{date}} তারিখে সাইন ইন করা হয়েছে।",
     "taskReminderTitle": "কাজের অনুস্মারক"
