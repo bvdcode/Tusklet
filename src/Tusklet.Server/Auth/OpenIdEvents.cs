@@ -66,8 +66,7 @@ namespace Tusklet.Server.Auth
             IMediator mediator = http.RequestServices.GetRequiredService<IMediator>();
             string? pictureUrl = ReadPictureUrl(identity?.FindFirstValue("picture"));
             string? username = identity?.FindFirstValue("preferred_username") ?? identity?.FindFirstValue("name");
-            bool existingAccountOnly = context.ReturnUri?.StartsWith("/invite/", StringComparison.OrdinalIgnoreCase) == true;
-            User? user = await mediator.Send(new ResolveOpenIdAccount(revision, issuer, subject, linkUserId, pictureUrl, username, existingAccountOnly),
+            User? user = await mediator.Send(new ResolveOpenIdAccount(revision, issuer, subject, linkUserId, pictureUrl, username),
                 http.RequestAborted);
             if (user is null)
             {

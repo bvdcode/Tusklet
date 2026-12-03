@@ -10,7 +10,7 @@ using Npgsql;
 namespace Tusklet.Server.Handlers.Auth.OpenId
 {
     internal record ResolveOpenIdAccount(Guid Revision, string Issuer, string Subject, Guid? LinkUserId,
-        string? PictureUrl, string? Username, bool ExistingAccountOnly)
+        string? PictureUrl, string? Username)
         : IRequest<User?>;
 
     internal class ResolveOpenIdAccountHandler(TuskletDbContext db, ILogger<ResolveOpenIdAccountHandler> logger)
@@ -71,7 +71,7 @@ namespace Tusklet.Server.Handlers.Auth.OpenId
                 {
                     user = await FindLinkableUserAsync(userId, request.Issuer, ct);
                 }
-                else if (allowRegistration.Value && !request.ExistingAccountOnly)
+                else if (allowRegistration.Value)
                 {
                     user = await CreateUserAsync(request.Username, ct);
                 }
