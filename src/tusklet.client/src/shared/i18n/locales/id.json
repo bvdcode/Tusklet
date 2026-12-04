@@ -39,6 +39,7 @@
   },
   "auth": {
     "setupTitle": "Buat akun administrator",
+    "brandedLoginTitle": "Masuk ke {{appName}}",
     "loginTitle": "Masuk",
     "demoSignInHint": "Ini adalah demo Tusklet. Masuk dengan nama pengguna yang belum dipakai untuk membuat akun dengan kata sandi pilihan Anda dan contoh tugas.",
     "username": "Nama pengguna",

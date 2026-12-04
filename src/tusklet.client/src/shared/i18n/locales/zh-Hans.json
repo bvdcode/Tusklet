@@ -39,6 +39,7 @@
   },
   "auth": {
     "setupTitle": "创建管理员账号",
+    "brandedLoginTitle": "登录 {{appName}}",
     "loginTitle": "登录",
     "demoSignInHint": "这是 Tusklet 的演示版。使用未被占用的用户名和自选密码登录，即可创建一个包含示例任务的账号。",
     "username": "用户名",
