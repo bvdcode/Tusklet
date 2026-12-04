@@ -1,12 +1,6 @@
 import DoneRounded from "@mui/icons-material/DoneRounded";
 import UndoRounded from "@mui/icons-material/UndoRounded";
-import {
-  Box,
-  ListItem,
-  ListItemButton,
-  ListItemText,
-  Stack,
-} from "@mui/material";
+import { ListItem, ListItemButton, ListItemText, Stack } from "@mui/material";
 import { useId } from "react";
 import { useTranslation } from "react-i18next";
 import { useUserPreferences } from "../accounts/userPreferences";
@@ -32,8 +26,11 @@ export default function TaskStatus({
   const completionId = useId();
   const completionTime = completedAt
     ? new Intl.DateTimeFormat(i18n.resolvedLanguage, {
-        dateStyle: "medium",
-        timeStyle: "short",
+        month: "numeric",
+        day: "numeric",
+        hour: "2-digit",
+        minute: "2-digit",
+        hourCycle: "h23",
         timeZone: preferences.timeZone,
       }).format(new Date(completedAt))
     : null;
@@ -71,9 +68,10 @@ export default function TaskStatus({
                   </>
                 )}
                 {completedBy && (
-                  <Box component="span" sx={{ display: "block" }}>
+                  <>
+                    {" · "}
                     {t("notification.taskCompletedBy", { name: completedBy })}
-                  </Box>
+                  </>
                 )}
               </span>
               <Icon fontSize="small" color="action" sx={{ flexShrink: 0 }} />
