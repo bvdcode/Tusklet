@@ -467,6 +467,8 @@
     "digestOverdue_other": "{{count}} 项任务已逾期",
     "signInTitle": "新的登录",
     "signInBody": "你的 Tusklet 账户于 {{date}} 登录。",
-    "taskReminderTitle": "任务提醒"
+    "taskReminderTitle": "任务提醒",
+    "taskCompletedTitle": "任务已完成",
+    "taskCompletedBy": "完成者 {{name}}"
   }
 }

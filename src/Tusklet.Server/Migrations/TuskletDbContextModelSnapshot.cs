@@ -19,7 +19,7 @@ namespace Tusklet.Server.Data.Migrations
         // If you encounter a merge conflict in the line below, it means you need to
         // discard one of the migration branches and recreate its migrations on top of
         // the other branch. See https://aka.ms/efcore-docs-migrations-conflicts for more info.
-        public override string LastMigrationId => "20261202080559_ConfigureOpenIdSignIn";
+        public override string LastMigrationId => "20261204063550_RecordTaskCompletionAuthor";
 
         protected override void BuildModel(ModelBuilder modelBuilder)
         {
@@ -372,6 +372,10 @@ namespace Tusklet.Server.Data.Migrations
                         .HasColumnType("timestamp with time zone")
                         .HasColumnName("completed_at");
 
+                    b.Property<Guid?>("CompletedById")
+                        .HasColumnType("uuid")
+                        .HasColumnName("completed_by_id");
+
                     b.Property<DateTime>("CreatedAt")
                         .HasColumnType("timestamp with time zone")
                         .HasColumnName("created_at");
@@ -437,6 +441,8 @@ namespace Tusklet.Server.Data.Migrations
                         .HasColumnName("updated_at");
 
                     b.HasKey("Id");
+
+                    b.HasIndex("CompletedById");
 
                     b.HasIndex("TaskListId", "Position");
 
@@ -777,11 +783,18 @@ namespace Tusklet.Server.Data.Migrations
 
             modelBuilder.Entity("Tusklet.Server.Database.TaskItem", b =>
                 {
+                    b.HasOne("Tusklet.Server.Database.User", "CompletedBy")
+                        .WithMany()
+                        .HasForeignKey("CompletedById")
+                        .OnDelete(DeleteBehavior.Restrict);
+
                     b.HasOne("Tusklet.Server.Database.TaskList", "TaskList")
                         .WithMany()
                         .HasForeignKey("TaskListId")
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
+
+                    b.Navigation("CompletedBy");
 
                     b.Navigation("TaskList");
                 });

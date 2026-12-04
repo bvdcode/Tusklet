@@ -476,6 +476,8 @@
     "digestOverdue_other": "{{count}} tarefas atrasadas",
     "signInTitle": "Novo acesso",
     "signInBody": "Sua conta do Tusklet foi acessada em {{date}}.",
-    "taskReminderTitle": "Lembrete de tarefa"
+    "taskReminderTitle": "Lembrete de tarefa",
+    "taskCompletedTitle": "Tarefa concluída",
+    "taskCompletedBy": "Por {{name}}"
   }
 }

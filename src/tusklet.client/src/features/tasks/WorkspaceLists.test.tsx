@@ -94,6 +94,7 @@ test("keeps task details open while another list loads and revalidates the selec
     isImportant: false,
     isCompleted: false,
     completedAt: null,
+    completedBy: null,
     progress: null,
     startsAt: null,
     reminderAt: null,

@@ -34,6 +34,7 @@ test("shows tasks across lists and lets users sort, group and select a list", as
     isImportant: false,
     isCompleted: false,
     completedAt: null,
+    completedBy: null,
     progress: null,
     startsAt: null,
     reminderAt: null,

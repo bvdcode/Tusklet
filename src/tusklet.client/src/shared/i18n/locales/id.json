@@ -467,6 +467,8 @@
     "digestOverdue_other": "{{count}} tugas lewat tenggat",
     "signInTitle": "Login baru",
     "signInBody": "Akun Tusklet Anda diakses pada {{date}}.",
-    "taskReminderTitle": "Pengingat tugas"
+    "taskReminderTitle": "Pengingat tugas",
+    "taskCompletedTitle": "Tugas selesai",
+    "taskCompletedBy": "Oleh {{name}}"
   }
 }

@@ -467,6 +467,8 @@
     "digestOverdue_other": "{{count}}টি কাজের সময়সীমা পেরিয়েছে",
     "signInTitle": "নতুন সাইন-ইন",
     "signInBody": "আপনার Tusklet অ্যাকাউন্টে {{date}} তারিখে সাইন ইন করা হয়েছে।",
-    "taskReminderTitle": "কাজের অনুস্মারক"
+    "taskReminderTitle": "কাজের অনুস্মারক",
+    "taskCompletedTitle": "কাজ সম্পন্ন হয়েছে",
+    "taskCompletedBy": "সম্পন্নকারী {{name}}"
   }
 }

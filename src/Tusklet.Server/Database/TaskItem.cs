@@ -63,6 +63,12 @@ namespace Tusklet.Server.Database
         [Column("completed_at")]
         public DateTime? CompletedAt { get; set; }
 
+        [Column("completed_by_id")]
+        public Guid? CompletedById { get; set; }
+
+        [ForeignKey(nameof(CompletedById)), DeleteBehavior(DeleteBehavior.Restrict)]
+        public User? CompletedBy { get; set; }
+
         [Column("archived_at")]
         public DateTime? ArchivedAt { get; set; }
 

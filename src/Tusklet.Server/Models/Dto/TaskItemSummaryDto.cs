@@ -13,6 +13,7 @@ namespace Tusklet.Server.Models.Dto
         public string? Note { get; init; }
         public DateOnly? DueDate { get; init; }
         public DateTime? CompletedAt { get; init; }
+        public string? CompletedBy { get; init; }
         public DateTime? ArchivedAt { get; init; }
         public TaskProgress? Progress { get; init; }
         public DateTime? StartsAt { get; init; }

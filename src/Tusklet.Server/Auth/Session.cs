@@ -68,7 +68,8 @@ namespace Tusklet.Server.Auth
                 IssuedUtc = now,
                 ExpiresUtc = now + lifetime,
             });
-            SignInNotifications.AfterResponse(http, user);
+            SendSignInPush notification = new(user.Id, DateTime.UtcNow, user.Preferences?.GetValueOrDefault("language") ?? "auto");
+            await http.RequestServices.GetRequiredService<PushNotifications>().SendAsync(notification, http.RequestAborted);
         }
     }
 }

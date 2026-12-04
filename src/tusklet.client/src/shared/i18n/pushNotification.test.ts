@@ -51,6 +51,26 @@ test("opens the task from a localized task reminder", () => {
   expect(pushNotificationPath({ taskId: "//example.com" })).toBe("/profile");
 });
 
+test("names the actor and links to the completed task", () => {
+  const taskId = "4a73b865-36c1-4a78-92f5-fbb627a21b78";
+  const event = {
+    type: "taskCompletion",
+    language: "ru",
+    taskId,
+    title: "Купить бумагу",
+  };
+  const message = pushNotification({ ...event, actor: "Alex" });
+  expect(message?.title).toBe("Задача выполнена");
+  expect(message?.options.body).toBe(
+    "Купить бумагу\nОтметка от Alex",
+  );
+  const options = message?.options;
+  expect(
+    pushNotificationPath(options && "data" in options ? options.data : null),
+  ).toBe(`/tasks/${taskId}`);
+  expect(pushNotification(event)).toBeNull();
+});
+
 test.each([
   ["en", 0, 248, "248 overdue tasks", "overdue"],
   ["en", 1, 0, "1 task due today", "today"],

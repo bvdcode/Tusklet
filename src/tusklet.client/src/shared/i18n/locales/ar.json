@@ -503,6 +503,8 @@
     "digestOverdue_other": "{{count}} مهمة متأخرة",
     "signInTitle": "تسجيل دخول جديد",
     "signInBody": "تم تسجيل الدخول إلى حسابك في Tusklet بتاريخ {{date}}.",
-    "taskReminderTitle": "تذكير بمهمة"
+    "taskReminderTitle": "تذكير بمهمة",
+    "taskCompletedTitle": "اكتملت المهمة",
+    "taskCompletedBy": "بواسطة {{name}}"
   }
 }
