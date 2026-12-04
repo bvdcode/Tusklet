@@ -12,6 +12,8 @@ export type UserPreferences = {
   lastTaskListColor: string;
   dueTodayReminders: "on" | "off";
   overdueReminders: "on" | "off";
+  sharedTaskAddedNotifications: "on" | "off";
+  taskCompletedNotifications: "on" | "off";
 };
 
 type PreferenceKey = keyof UserPreferences;

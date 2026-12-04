@@ -113,7 +113,9 @@
     "dueTodayReminders": "Vencem hoje",
     "overdueReminders": "Atrasadas",
     "appearance": "Aparência",
-    "reminders": "Lembretes",
+    "notifications": "Notificações",
+    "sharedTaskAddedNotifications": "Novas tarefas em listas compartilhadas",
+    "taskCompletedNotifications": "Conclusão de tarefas",
     "security": "Segurança",
     "import": "Importação",
     "deviceNotifications": "Notificações neste dispositivo",
@@ -478,6 +480,8 @@
     "signInBody": "Sua conta do Tusklet foi acessada em {{date}}.",
     "taskReminderTitle": "Lembrete de tarefa",
     "taskCompletedTitle": "Tarefa concluída",
-    "taskCompletedBy": "Por {{name}}"
+    "taskCompletedBy": "Por {{name}}",
+    "taskAddedTitle": "Nova tarefa em «{{listName}}»",
+    "taskAddedBy": "Adicionada por {{name}}"
   }
 }

@@ -113,7 +113,9 @@
     "dueTodayReminders": "Due today",
     "overdueReminders": "Overdue",
     "appearance": "Appearance",
-    "reminders": "Reminders",
+    "notifications": "Notifications",
+    "sharedTaskAddedNotifications": "New tasks in shared lists",
+    "taskCompletedNotifications": "Task completion",
     "security": "Security",
     "import": "Import",
     "deviceNotifications": "Notifications on this device",
@@ -469,6 +471,8 @@
     "signInBody": "Your Tusklet account was accessed on {{date}}.",
     "taskReminderTitle": "Task reminder",
     "taskCompletedTitle": "Task completed",
-    "taskCompletedBy": "By {{name}}"
+    "taskCompletedBy": "By {{name}}",
+    "taskAddedTitle": "New task in {{listName}}",
+    "taskAddedBy": "Added by {{name}}"
   }
 }

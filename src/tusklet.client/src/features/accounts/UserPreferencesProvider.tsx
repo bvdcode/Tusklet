@@ -44,6 +44,8 @@ export default function UserPreferencesProvider({
     lastTaskListColor: "",
     dueTodayReminders: "off",
     overdueReminders: "off",
+    sharedTaskAddedNotifications: "on",
+    taskCompletedNotifications: "on",
     ...(session?.user?.id === user.id ? session.user.preferences : undefined),
   };
   for (const change of Object.values(pending)) {

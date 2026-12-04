@@ -113,7 +113,9 @@
     "dueTodayReminders": "موعدها اليوم",
     "overdueReminders": "متأخرة",
     "appearance": "المظهر",
-    "reminders": "التذكيرات",
+    "notifications": "الإشعارات",
+    "sharedTaskAddedNotifications": "مهام جديدة في القوائم المشتركة",
+    "taskCompletedNotifications": "اكتمال المهام",
     "security": "الأمان",
     "import": "الاستيراد",
     "deviceNotifications": "الإشعارات على هذا الجهاز",
@@ -505,6 +507,8 @@
     "signInBody": "تم تسجيل الدخول إلى حسابك في Tusklet بتاريخ {{date}}.",
     "taskReminderTitle": "تذكير بمهمة",
     "taskCompletedTitle": "اكتملت المهمة",
-    "taskCompletedBy": "بواسطة {{name}}"
+    "taskCompletedBy": "بواسطة {{name}}",
+    "taskAddedTitle": "مهمة جديدة في «{{listName}}»",
+    "taskAddedBy": "أضافها {{name}}"
   }
 }

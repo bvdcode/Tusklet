@@ -4,7 +4,7 @@ import { useTranslation } from "react-i18next";
 import { settingsPageSurface } from "../../shared/pageLayout";
 import LanguageSettings from "./LanguageSettings";
 import McpSettings from "./McpSettings";
-import ReminderSettings from "./ReminderSettings";
+import NotificationSettings from "./NotificationSettings";
 import SecuritySettings from "./SecuritySettings";
 import TaskImportSettings from "./TaskImportSettings";
 import TimeZoneSettings from "./TimeZoneSettings";
@@ -21,7 +21,7 @@ type Props = {
 export default function ProfilePage({ session, user, pushPermission }: Props) {
   const { t } = useTranslation();
   const appearanceId = useId();
-  const remindersId = useId();
+  const notificationsId = useId();
   const securityId = useId();
   const mcpId = useId();
   const importId = useId();
@@ -68,11 +68,15 @@ export default function ProfilePage({ session, user, pushPermission }: Props) {
           <TimeZoneSettings />
         </Stack>
         <Divider />
-        <Stack component="section" aria-labelledby={remindersId} spacing={1.5}>
-          <Typography component="h2" variant="h6" id={remindersId}>
-            {t("profile.reminders")}
+        <Stack
+          component="section"
+          aria-labelledby={notificationsId}
+          spacing={1.5}
+        >
+          <Typography component="h2" variant="h6" id={notificationsId}>
+            {t("profile.notifications")}
           </Typography>
-          <ReminderSettings pushPermission={pushPermission} />
+          <NotificationSettings pushPermission={pushPermission} />
         </Stack>
         <Divider />
         <Stack component="section" aria-labelledby={securityId} spacing={1.5}>

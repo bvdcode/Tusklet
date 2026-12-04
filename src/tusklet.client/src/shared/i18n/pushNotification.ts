@@ -92,6 +92,7 @@ export function pushNotification(payload: object) {
       };
     }
     case "taskReminder":
+    case "taskCreation":
     case "taskCompletion": {
       if (
         !("taskId" in payload) ||
@@ -120,6 +121,24 @@ export function pushNotification(payload: object) {
         !payload.actor.trim()
       ) {
         return null;
+      }
+      if (payload.type === "taskCreation") {
+        if (
+          !("list" in payload) ||
+          typeof payload.list !== "string" ||
+          !payload.list.trim()
+        ) {
+          return null;
+        }
+        return {
+          title: t("taskAddedTitle", { listName: payload.list }),
+          options: {
+            ...options,
+            body: `${payload.title}\n${t("taskAddedBy", { name: payload.actor })}`,
+            tag: `task-creation-${payload.taskId}`,
+            data,
+          },
+        };
       }
       return {
         title: t("taskCompletedTitle"),

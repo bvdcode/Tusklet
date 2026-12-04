@@ -113,7 +113,9 @@
     "dueTodayReminders": "آج کی آخری تاریخ",
     "overdueReminders": "تاخیر شدہ",
     "appearance": "ظاہری شکل",
-    "reminders": "یاد دہانیاں",
+    "notifications": "اطلاعات",
+    "sharedTaskAddedNotifications": "مشترکہ فہرستوں میں نئے کام",
+    "taskCompletedNotifications": "کام مکمل ہونے پر",
     "security": "سیکیورٹی",
     "import": "درآمد",
     "deviceNotifications": "اس ڈیوائس پر نوٹیفکیشنز",
@@ -469,6 +471,8 @@
     "signInBody": "آپ کے Tusklet اکاؤنٹ میں {{date}} کو سائن ان ہوا۔",
     "taskReminderTitle": "کام کی یاد دہانی",
     "taskCompletedTitle": "کام مکمل ہوا",
-    "taskCompletedBy": "{{name}} کی جانب سے"
+    "taskCompletedBy": "{{name}} کی جانب سے",
+    "taskAddedTitle": "«{{listName}}» میں نیا کام",
+    "taskAddedBy": "{{name}} نے شامل کیا"
   }
 }
