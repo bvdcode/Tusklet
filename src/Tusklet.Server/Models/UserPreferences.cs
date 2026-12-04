@@ -7,6 +7,8 @@ namespace Tusklet.Server.Models
     {
         public const string DueTodayReminders = "dueTodayReminders";
         public const string OverdueReminders = "overdueReminders";
+        public const string SharedTaskAddedNotifications = "sharedTaskAddedNotifications";
+        public const string TaskCompletedNotifications = "taskCompletedNotifications";
 
         public static bool IsValid(string key, string value)
         {
@@ -22,7 +24,7 @@ namespace Tusklet.Server.Models
                     || TimeZoneInfo.TryFindSystemTimeZoneById(value, out TimeZoneInfo? zone) && zone.HasIanaId),
                 "language" => value is "auto" or "en" or "ru" or "es" or "fr" or "pt"
                     or "id" or "zh-Hans" or "hi" or "bn" or "ar" or "ur",
-                DueTodayReminders or OverdueReminders => value is "on" or "off",
+                DueTodayReminders or OverdueReminders or SharedTaskAddedNotifications or TaskCompletedNotifications => value is "on" or "off",
                 _ => false,
             };
         }

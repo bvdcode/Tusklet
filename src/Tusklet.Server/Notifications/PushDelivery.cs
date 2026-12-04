@@ -13,9 +13,24 @@ namespace Tusklet.Server.Notifications
         public Task<int> SendAsync(Guid userId, DateTime occurredAt, DateTime expiresAt, string topic, string payload,
             CancellationToken ct) => SendAsync(new Dictionary<Guid, string> { [userId] = payload }, occurredAt, expiresAt, topic, ct);
 
-        public async Task<int> SendAsync(IReadOnlyDictionary<Guid, string> payloads, DateTime occurredAt, DateTime expiresAt,
+        public async Task<int> SendToUsersAsync(IQueryable<Guid> audience, string preferenceKey,
+            Func<string, string> createPayload, DateTime occurredAt, DateTime expiresAt, string topic, CancellationToken ct,
+            (Guid UserId, Guid SubscriptionId)? source = null)
+        {
+            var recipients = await db.Users.Where(user => audience.Contains(user.Id))
+                .Select(user => new { user.Id, user.Preferences }).ToListAsync(ct);
+            Dictionary<Guid, string> payloads = recipients.Where(user => user.Preferences?.GetValueOrDefault(preferenceKey) != "off")
+                .ToDictionary(user => user.Id, user => createPayload(user.Preferences?.GetValueOrDefault("language") ?? "auto"));
+            return await SendAsync(payloads, occurredAt, expiresAt, topic, ct, source);
+        }
+
+        private async Task<int> SendAsync(IReadOnlyDictionary<Guid, string> payloads, DateTime occurredAt, DateTime expiresAt,
             string topic, CancellationToken ct, (Guid UserId, Guid SubscriptionId)? source = null)
         {
+            if (payloads.Count == 0)
+            {
+                return 0;
+            }
             Guid[] userIds = [.. payloads.Keys];
             IQueryable<PushSubscription> subscriptions = db.PushSubscriptions.AsNoTracking()
                 .Where(device => userIds.Contains(device.UserId) && device.CreatedAt <= occurredAt);

@@ -44,21 +44,20 @@ namespace Tusklet.Tests
             using HttpResponseMessage joined = await SendAsync(member, memberSession, HttpMethod.Post, $"/api/tasks/invitations/{token}");
             joined.EnsureSuccessStatusCode();
 
-            await SubscribeForCompletionAsync(owner, ownerSession, "list-owner");
-            await SubscribeForCompletionAsync(member, memberSession, "member-origin");
-            await SubscribeForCompletionAsync(memberOtherDevice, memberOtherSession, "member-other");
-            await SubscribeForCompletionAsync(outsider, outsiderSession, "unrelated");
-
             using HttpResponseMessage created = await SendAsync(owner, ownerSession, HttpMethod.Post, "/api/tasks", new { title = "Write the summary", listId });
             created.EnsureSuccessStatusCode();
             Guid taskId = (await owner.GetFromJsonAsync<TaskItemSummaryDto[]>($"/api/tasks?listId={listId}"))!.Single().Id;
+            await SubscribePushAsync(owner, ownerSession, "list-owner");
+            await SubscribePushAsync(member, memberSession, "member-origin");
+            await SubscribePushAsync(memberOtherDevice, memberOtherSession, "member-other");
+            await SubscribePushAsync(outsider, outsiderSession, "unrelated");
             string taskPath = $"/api/tasks/{taskId}";
             transport.ExpectedTopic = $"done-{taskId:N}"[..32];
             using CancellationTokenSource timeout = new(TimeSpan.FromSeconds(15));
 
             using HttpResponseMessage complete = await SendAsync(member, memberSession, HttpMethod.Put, taskPath + "/completion", new { isCompleted = true });
             Assert.That(complete.StatusCode, Is.EqualTo(HttpStatusCode.NoContent));
-            await AssertCompletionDestinationsAsync(transport, timeout.Token, ["/list-owner", "/member-other"]);
+            await AssertPushDestinationsAsync(transport, timeout.Token, ["/list-owner", "/member-other"]);
             TaskItemSummaryDto completed = (await owner.GetFromJsonAsync<TaskItemSummaryDto[]>($"/api/tasks?listId={listId}"))!.Single();
             Assert.That(completed.CompletedBy, Is.EqualTo("member"));
             Assert.That(completed.CompletedAt, Is.Not.Null);
@@ -75,7 +74,7 @@ namespace Tusklet.Tests
             Guid stepId = (await step.Content.ReadFromJsonAsync<JsonElement>()).GetProperty("id").GetGuid();
             using HttpResponseMessage lastStep = await SendAsync(owner, ownerSession, HttpMethod.Put, $"{taskPath}/steps/{stepId}/completion", new { isCompleted = true });
             Assert.That(lastStep.StatusCode, Is.EqualTo(HttpStatusCode.OK));
-            await AssertCompletionDestinationsAsync(transport, timeout.Token, ["/member-origin", "/member-other"]);
+            await AssertPushDestinationsAsync(transport, timeout.Token, ["/member-origin", "/member-other"]);
             TaskItemSummaryDto finished = (await member.GetFromJsonAsync<TaskItemSummaryDto[]>($"/api/tasks?listId={listId}"))!.Single();
             Assert.That(finished.CompletedBy, Is.EqualTo("owner"));
 
@@ -88,10 +87,10 @@ namespace Tusklet.Tests
             using HttpResponseMessage finishPersonal = await SendAsync(member, memberSession, HttpMethod.Put,
                 $"/api/tasks/{personalId}/completion", new { isCompleted = true });
             Assert.That(finishPersonal.StatusCode, Is.EqualTo(HttpStatusCode.NoContent));
-            await AssertCompletionDestinationsAsync(transport, timeout.Token, ["/member-other"]);
+            await AssertPushDestinationsAsync(transport, timeout.Token, ["/member-other"]);
         }
 
-        private static async Task SubscribeForCompletionAsync(HttpClient browser, JsonElement session, string device)
+        private static async Task SubscribePushAsync(HttpClient browser, JsonElement session, string device)
         {
             using ECDiffieHellman key = ECDiffieHellman.Create(ECCurve.NamedCurves.nistP256);
             ECPoint point = key.ExportParameters(false).Q;
@@ -102,7 +101,7 @@ namespace Tusklet.Tests
             Assert.That(subscribed.StatusCode, Is.EqualTo(HttpStatusCode.NoContent));
         }
 
-        private static async Task AssertCompletionDestinationsAsync(TestPushService transport, CancellationToken ct, string[] expected)
+        private static async Task AssertPushDestinationsAsync(TestPushService transport, CancellationToken ct, string[] expected)
         {
             List<string> actual = [];
             for (int i = 0; i < expected.Length; i++)
