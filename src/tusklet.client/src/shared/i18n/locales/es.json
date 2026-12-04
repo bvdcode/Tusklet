@@ -476,6 +476,8 @@
     "digestOverdue_other": "{{count}} tareas vencidas",
     "signInTitle": "Nuevo inicio de sesión",
     "signInBody": "Se inició sesión en tu cuenta de Tusklet el {{date}}.",
-    "taskReminderTitle": "Recordatorio de tarea"
+    "taskReminderTitle": "Recordatorio de tarea",
+    "taskCompletedTitle": "Tarea completada",
+    "taskCompletedBy": "Por {{name}}"
   }
 }

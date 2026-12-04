@@ -60,7 +60,8 @@ export default function TaskDetailsContent({
   const dueDatePickerId = useId();
   const [dueDateAnchor, setDueDateAnchor] = useState<HTMLElement | null>(null);
   const [listAnchor, setListAnchor] = useState<HTMLElement | null>(null);
-  const member = lists.some((list) => list.id === task.listId && list.isMember);
+  const list = lists.find((item) => item.id === task.listId);
+  const member = list?.isMember === true;
   const destinations = lists.filter((list) => !list.isMember && !list.isInbox);
   const move = useMutation({
     meta: { errorTitle: "tasks.updateError" },
@@ -128,6 +129,7 @@ export default function TaskDetailsContent({
         <List disablePadding dense>
           <TaskStatus
             task={task}
+            showCompletionAuthor={list?.isShared === true}
             pending={completionPending}
             onChange={onCompletionChange}
           />

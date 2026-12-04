@@ -24,7 +24,7 @@ void translator.init({
   interpolation: { escapeValue: false },
 });
 
-function reminderTaskId(value: string) {
+function isTaskId(value: string) {
   return /^[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i.test(value);
 }
 
@@ -43,7 +43,7 @@ export function pushNotificationPath(data: object | null) {
     typeof data === "object" &&
     "taskId" in data &&
     typeof data.taskId === "string" &&
-    reminderTaskId(data.taskId)
+    isTaskId(data.taskId)
   ) {
     return `/tasks/${data.taskId}`;
   }
@@ -91,23 +91,43 @@ export function pushNotification(payload: object) {
         },
       };
     }
-    case "taskReminder": {
+    case "taskReminder":
+    case "taskCompletion": {
       if (
         !("taskId" in payload) ||
         typeof payload.taskId !== "string" ||
-        !reminderTaskId(payload.taskId) ||
+        !isTaskId(payload.taskId) ||
         !("title" in payload) ||
         typeof payload.title !== "string"
       ) {
         return null;
       }
+      const data = { taskId: payload.taskId };
+      if (payload.type === "taskReminder") {
+        return {
+          title: t("taskReminderTitle"),
+          options: {
+            ...options,
+            body: payload.title,
+            tag: `task-reminder-${payload.taskId}`,
+            data,
+          },
+        };
+      }
+      if (
+        !("actor" in payload) ||
+        typeof payload.actor !== "string" ||
+        !payload.actor.trim()
+      ) {
+        return null;
+      }
       return {
-        title: t("taskReminderTitle"),
+        title: t("taskCompletedTitle"),
         options: {
           ...options,
-          body: payload.title,
-          tag: `task-reminder-${payload.taskId}`,
-          data: { taskId: payload.taskId },
+          body: `${payload.title}\n${t("taskCompletedBy", { name: payload.actor })}`,
+          tag: `task-completion-${payload.taskId}`,
+          data,
         },
       };
     }

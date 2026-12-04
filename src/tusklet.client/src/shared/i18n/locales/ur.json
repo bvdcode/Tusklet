@@ -467,6 +467,8 @@
     "digestOverdue_other": "{{count}} کاموں کی آخری تاریخ گزر چکی ہے",
     "signInTitle": "نیا سائن ان",
     "signInBody": "آپ کے Tusklet اکاؤنٹ میں {{date}} کو سائن ان ہوا۔",
-    "taskReminderTitle": "کام کی یاد دہانی"
+    "taskReminderTitle": "کام کی یاد دہانی",
+    "taskCompletedTitle": "کام مکمل ہوا",
+    "taskCompletedBy": "{{name}} کی جانب سے"
   }
 }

@@ -485,6 +485,8 @@
     "digestOverdue_other": "{{count}} просроченных задач",
     "signInTitle": "Новый вход",
     "signInBody": "Вход в ваш аккаунт Tusklet выполнен {{date}}.",
-    "taskReminderTitle": "Напоминание о задаче"
+    "taskReminderTitle": "Напоминание о задаче",
+    "taskCompletedTitle": "Задача выполнена",
+    "taskCompletedBy": "Отметка от {{name}}"
   }
 }

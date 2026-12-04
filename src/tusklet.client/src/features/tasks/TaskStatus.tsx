@@ -1,6 +1,12 @@
 import DoneRounded from "@mui/icons-material/DoneRounded";
 import UndoRounded from "@mui/icons-material/UndoRounded";
-import { ListItem, ListItemButton, ListItemText, Stack } from "@mui/material";
+import {
+  Box,
+  ListItem,
+  ListItemButton,
+  ListItemText,
+  Stack,
+} from "@mui/material";
 import { useId } from "react";
 import { useTranslation } from "react-i18next";
 import { useUserPreferences } from "../accounts/userPreferences";
@@ -9,17 +15,21 @@ import type { ChangeTaskCompletion } from "./useTaskCompletion";
 
 export default function TaskStatus({
   task,
+  showCompletionAuthor,
   pending,
   onChange,
 }: {
   task: TaskRow;
+  showCompletionAuthor: boolean;
   pending: boolean;
   onChange: ChangeTaskCompletion;
 }) {
   const { t, i18n } = useTranslation();
   const { preferences } = useUserPreferences();
   const completedAt = task.isCompleted ? task.completedAt : null;
-  const timeId = useId();
+  const completedBy =
+    showCompletionAuthor && completedAt ? task.completedBy : null;
+  const completionId = useId();
   const completionTime = completedAt
     ? new Intl.DateTimeFormat(i18n.resolvedLanguage, {
         dateStyle: "medium",
@@ -39,7 +49,7 @@ export default function TaskStatus({
     <ListItem disablePadding>
       <ListItemButton
         aria-label={action}
-        aria-describedby={completionTime ? timeId : undefined}
+        aria-describedby={completionTime ? completionId : undefined}
         title={action}
         disabled={pending}
         onClick={() => onChange(task, !task.isCompleted)}
@@ -52,15 +62,18 @@ export default function TaskStatus({
               direction="row"
               sx={{ alignItems: "center", gap: 0.5, minWidth: 0 }}
             >
-              <span>
+              <span id={completionId}>
                 {t(`tasks.progress.${status}`)}
                 {completionTime && completedAt && (
                   <>
                     {" · "}
-                    <time id={timeId} dateTime={completedAt}>
-                      {completionTime}
-                    </time>
+                    <time dateTime={completedAt}>{completionTime}</time>
                   </>
+                )}
+                {completedBy && (
+                  <Box component="span" sx={{ display: "block" }}>
+                    {t("notification.taskCompletedBy", { name: completedBy })}
+                  </Box>
                 )}
               </span>
               <Icon fontSize="small" color="action" sx={{ flexShrink: 0 }} />

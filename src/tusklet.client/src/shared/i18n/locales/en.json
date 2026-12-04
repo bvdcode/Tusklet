@@ -467,6 +467,8 @@
     "digestOverdue_other": "{{count}} overdue tasks",
     "signInTitle": "New sign-in",
     "signInBody": "Your Tusklet account was accessed on {{date}}.",
-    "taskReminderTitle": "Task reminder"
+    "taskReminderTitle": "Task reminder",
+    "taskCompletedTitle": "Task completed",
+    "taskCompletedBy": "By {{name}}"
   }
 }
