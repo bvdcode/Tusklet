@@ -3,6 +3,7 @@
 
 using Microsoft.AspNetCore.SignalR;
 using Microsoft.EntityFrameworkCore;
+using Tusklet.Server.Handlers.Tasks;
 
 namespace Tusklet.Server.Realtime
 {
@@ -11,9 +12,7 @@ namespace Tusklet.Server.Realtime
         private const string OriginHeader = "X-Tusklet-Connection-Id";
 
         public Task<Guid[]> AudienceAsync(Guid[] listIds, CancellationToken ct) =>
-            db.TaskLists.Where(list => listIds.Contains(list.Id)).Select(list => list.OwnerId)
-                .Union(db.TaskListMembers.Where(member => listIds.Contains(member.TaskListId)).Select(member => member.UserId))
-                .ToArrayAsync(ct);
+            db.ListAudience(listIds).ToArrayAsync(ct);
 
         public async Task PublishListsAsync(Guid[] listIds, bool listsChanged, CancellationToken ct)
         {

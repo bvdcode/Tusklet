@@ -57,7 +57,9 @@ namespace Tusklet.Tests
                 Assert.That(completed.StatusCode, Is.EqualTo(HttpStatusCode.NoContent));
                 Assert.That(checkStep.StatusCode, Is.EqualTo(HttpStatusCode.OK));
                 Assert.That(completedItems.Single(item => item.Id == task.Id).CompletedAt, Is.Not.Null);
+                Assert.That(completedItems.Single(item => item.Id == task.Id).CompletedBy, Is.EqualTo("recurrence-admin"));
                 Assert.That(next.IsCompleted, Is.False);
+                Assert.That(next.CompletedBy, Is.Null);
                 Assert.That(next.Progress, Is.Null);
                 Assert.That(next.DueDate, Is.EqualTo(new DateOnly(2027, 3, 14)));
                 Assert.That(next.ReminderAt, Is.EqualTo(new DateTime(2027, 3, 14, 16, 0, 0, DateTimeKind.Utc)));

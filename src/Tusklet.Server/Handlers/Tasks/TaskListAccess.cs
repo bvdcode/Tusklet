@@ -21,6 +21,10 @@ namespace Tusklet.Server.Handlers.Tasks
         public static IQueryable<TaskList> ListsFor(this TuskletDbContext db, Guid userId) =>
             db.TaskLists.Where(list => list.OwnerId == userId || list.Members.Any(member => member.UserId == userId));
 
+        public static IQueryable<Guid> ListAudience(this TuskletDbContext db, Guid[] listIds) =>
+            db.TaskLists.Where(list => listIds.Contains(list.Id)).Select(list => list.OwnerId)
+                .Union(db.TaskListMembers.Where(member => listIds.Contains(member.TaskListId)).Select(member => member.UserId));
+
         public static IQueryable<TaskItem> TasksFor(this TuskletDbContext db, Guid userId)
         {
             IQueryable<Guid> lists = db.ListsFor(userId).Select(list => list.Id);

@@ -51,6 +51,7 @@ namespace Tusklet.Server.Handlers.Tasks
                     Note = task.Note,
                     DueDate = task.DueDate,
                     CompletedAt = task.CompletedAt,
+                    CompletedBy = task.CompletedBy == null ? null : task.CompletedBy.Username,
                     ArchivedAt = task.ArchivedAt,
                     Progress = task.Progress,
                     StartsAt = task.StartsAt,
