@@ -297,6 +297,9 @@ test("offers only the provider when password sign-in is disabled", async () => {
   renderApp("/tasks");
 
   expect(
+    await screen.findByRole("heading", { name: "Sign in to Tusklet" }),
+  ).toBeTruthy();
+  expect(
     await screen.findByRole("button", { name: "Sign in with OpenID" }),
   ).toBeTruthy();
   expect(screen.queryByLabelText("Username")).toBeNull();

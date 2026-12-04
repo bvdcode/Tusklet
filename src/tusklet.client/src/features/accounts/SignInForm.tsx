@@ -11,10 +11,17 @@ import { useId, useState, type FormEvent } from "react";
 import { useTranslation } from "react-i18next";
 import { apiErrorMessage } from "../../shared/apiErrorMessage";
 import { ApiError } from "../../shared/apiRequest";
+import Brand from "../../shared/Brand";
 import OpenIdButton from "./OpenIdButton";
 import { changeAccount, type SessionStatus, sessionKey } from "./accountsApi";
 
-export default function SignInForm({ session }: { session: SessionStatus }) {
+export default function SignInForm({
+  session,
+  compact,
+}: {
+  session: SessionStatus;
+  compact: boolean;
+}) {
   const { t } = useTranslation();
   const queryClient = useQueryClient();
   const {
@@ -68,9 +75,15 @@ export default function SignInForm({ session }: { session: SessionStatus }) {
   return (
     <Stack spacing={3}>
       <Stack spacing={1}>
-        <Typography component="h1" variant="h4">
-          {t(setupRequired ? "auth.setupTitle" : "auth.loginTitle")}
-        </Typography>
+        {compact ? (
+          <Brand
+            heading={t("auth.brandedLoginTitle", { appName: t("appName") })}
+          />
+        ) : (
+          <Typography component="h1" variant="h4">
+            {t(setupRequired ? "auth.setupTitle" : "auth.loginTitle")}
+          </Typography>
+        )}
         {showDemoHint && (
           <Typography id={demoHintId} variant="body2" color="textSecondary">
             {t("auth.demoSignInHint")}

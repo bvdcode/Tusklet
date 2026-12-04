@@ -39,6 +39,7 @@
   },
   "auth": {
     "setupTitle": "Crea tu cuenta de administrador",
+    "brandedLoginTitle": "Iniciar sesión en {{appName}}",
     "loginTitle": "Iniciar sesión",
     "demoSignInHint": "Esta es la demo de Tusklet. Inicia sesión con un nombre de usuario libre para crear una cuenta con la contraseña que elijas y tareas de ejemplo.",
     "username": "Nombre de usuario",

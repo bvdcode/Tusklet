@@ -160,12 +160,17 @@ export default function App() {
     );
   }
 
+  const compactSignIn =
+    !session.data.setupRequired &&
+    session.data.openIdEnabled &&
+    session.data.disablePasswordSignIn;
   return (
-    <AccountLayout>
+    <AccountLayout compact={compactSignIn}>
       {notice}
       <SignInForm
         key={String(session.data.setupRequired)}
         session={session.data}
+        compact={compactSignIn}
       />
     </AccountLayout>
   );
