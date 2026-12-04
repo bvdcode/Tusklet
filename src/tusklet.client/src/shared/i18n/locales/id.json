@@ -113,7 +113,9 @@
     "dueTodayReminders": "Jatuh tempo hari ini",
     "overdueReminders": "Terlambat",
     "appearance": "Tampilan",
-    "reminders": "Pengingat",
+    "notifications": "Notifikasi",
+    "sharedTaskAddedNotifications": "Tugas baru dalam daftar bersama",
+    "taskCompletedNotifications": "Penyelesaian tugas",
     "security": "Keamanan",
     "import": "Impor",
     "deviceNotifications": "Notifikasi di perangkat ini",
@@ -469,6 +471,8 @@
     "signInBody": "Akun Tusklet Anda diakses pada {{date}}.",
     "taskReminderTitle": "Pengingat tugas",
     "taskCompletedTitle": "Tugas selesai",
-    "taskCompletedBy": "Oleh {{name}}"
+    "taskCompletedBy": "Oleh {{name}}",
+    "taskAddedTitle": "Tugas baru di {{listName}}",
+    "taskAddedBy": "Ditambahkan oleh {{name}}"
   }
 }

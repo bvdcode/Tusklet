@@ -11,9 +11,14 @@ const notificationStatus = {
   unsupported: "profile.pushUnsupported",
 } as const;
 
-const settings = ["dueTodayReminders", "overdueReminders"] as const;
+const settings = [
+  "sharedTaskAddedNotifications",
+  "taskCompletedNotifications",
+  "dueTodayReminders",
+  "overdueReminders",
+] as const;
 
-export default function ReminderSettings({
+export default function NotificationSettings({
   pushPermission,
 }: {
   pushPermission: PushPermission;

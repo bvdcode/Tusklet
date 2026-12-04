@@ -12,6 +12,7 @@ namespace Tusklet.Tests
         public Channel<bool> Requests { get; } = Channel.CreateUnbounded<bool>();
         public Channel<string> Destinations { get; } = Channel.CreateUnbounded<string>();
         public string ExpectedTopic { get; set; } = topic;
+        public Func<string, bool>? MatchTopic { get; init; }
 
         protected override async Task<HttpResponseMessage> SendAsync(HttpRequestMessage request, CancellationToken ct)
         {
@@ -20,7 +21,8 @@ namespace Tusklet.Tests
                 && request.Headers.TryGetValues("TTL", out IEnumerable<string>? values)
                 && int.TryParse(values.Single(), out int ttl) && ttl > lifetime - 100 && ttl <= lifetime
                 && request.Headers.TryGetValues("Topic", out IEnumerable<string>? topics)
-                && (taskReminder ? Guid.TryParseExact(topics.Single(), "N", out _) : topics.Single() == ExpectedTopic)
+                && (taskReminder ? Guid.TryParseExact(topics.Single(), "N", out _)
+                    : MatchTopic?.Invoke(topics.Single()) ?? topics.Single() == ExpectedTopic)
                 && request.Content.Headers.ContentEncoding.Contains("aes128gcm") && payload.Length > 80;
             await Destinations.Writer.WriteAsync(request.RequestUri!.AbsolutePath, ct);
             await Requests.Writer.WriteAsync(valid, ct);

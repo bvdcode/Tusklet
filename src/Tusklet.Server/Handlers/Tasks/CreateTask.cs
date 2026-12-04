@@ -5,14 +5,17 @@ using EasyExtensions.Mediator;
 using EasyExtensions.Mediator.Contracts;
 using Microsoft.EntityFrameworkCore;
 using Npgsql;
+using Tusklet.Server.Handlers.Notifications;
 using Tusklet.Server.Models.Requests;
+using Tusklet.Server.Notifications;
 using Tusklet.Server.Realtime;
 
 namespace Tusklet.Server.Handlers.Tasks
 {
     internal record CreateTask(Guid OwnerId, CreateTaskInput Input) : IRequest<TaskItem?>;
 
-    internal class CreateTaskHandler(TuskletDbContext db, ILogger<CreateTaskHandler> logger, TaskWorkspacePublisher publisher)
+    internal class CreateTaskHandler(TuskletDbContext db, ILogger<CreateTaskHandler> logger, TaskWorkspacePublisher publisher,
+        PushNotifications notifications)
         : IRequestHandler<CreateTask, TaskItem?>
     {
         public async Task<TaskItem?> Handle(CreateTask request, CancellationToken ct)
@@ -56,7 +59,12 @@ namespace Tusklet.Server.Handlers.Tasks
             };
             db.TaskItems.Add(task);
             await db.SaveChangesAsync(ct);
-            await publisher.PublishListsAsync([task.TaskListId], true, ct);
+            Guid[] audience = await publisher.AudienceAsync([task.TaskListId], ct);
+            if (audience.Length > 1)
+            {
+                await notifications.SendAsync(new SendTaskCreationPush(task.Id, task.TaskListId, request.OwnerId, task.CreatedAt, audience), ct);
+            }
+            await publisher.PublishAsync(audience, true);
             return task;
         }
     }

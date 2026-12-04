@@ -61,9 +61,26 @@ test("names the actor and links to the completed task", () => {
   };
   const message = pushNotification({ ...event, actor: "Alex" });
   expect(message?.title).toBe("Задача выполнена");
-  expect(message?.options.body).toBe(
-    "Купить бумагу\nОтметка от Alex",
-  );
+  expect(message?.options.body).toBe("Купить бумагу\nОтметка от Alex");
+  const options = message?.options;
+  expect(
+    pushNotificationPath(options && "data" in options ? options.data : null),
+  ).toBe(`/tasks/${taskId}`);
+  expect(pushNotification(event)).toBeNull();
+});
+
+test("names the shopping list, new item and author", () => {
+  const taskId = "4a73b865-36c1-4a78-92f5-fbb627a21b78";
+  const event = {
+    type: "taskCreation",
+    language: "ru",
+    taskId,
+    title: "Молоко",
+    actor: "Alex",
+  };
+  const message = pushNotification({ ...event, list: "Покупки" });
+  expect(message?.title).toBe("Новая задача в «Покупки»");
+  expect(message?.options.body).toBe("Молоко\nДобавлено пользователем Alex");
   const options = message?.options;
   expect(
     pushNotificationPath(options && "data" in options ? options.data : null),

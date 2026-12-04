@@ -113,7 +113,9 @@
     "dueTodayReminders": "আজকের সময়সীমা",
     "overdueReminders": "সময়সীমা পেরিয়েছে",
     "appearance": "চেহারা",
-    "reminders": "রিমাইন্ডার",
+    "notifications": "বিজ্ঞপ্তি",
+    "sharedTaskAddedNotifications": "শেয়ার করা তালিকায় নতুন কাজ",
+    "taskCompletedNotifications": "কাজ সম্পন্ন হলে",
     "security": "নিরাপত্তা",
     "import": "ইমপোর্ট",
     "deviceNotifications": "এই ডিভাইসে বিজ্ঞপ্তি",
@@ -469,6 +471,8 @@
     "signInBody": "আপনার Tusklet অ্যাকাউন্টে {{date}} তারিখে সাইন ইন করা হয়েছে।",
     "taskReminderTitle": "কাজের অনুস্মারক",
     "taskCompletedTitle": "কাজ সম্পন্ন হয়েছে",
-    "taskCompletedBy": "সম্পন্নকারী {{name}}"
+    "taskCompletedBy": "সম্পন্নকারী {{name}}",
+    "taskAddedTitle": "{{listName}}-এ নতুন কাজ",
+    "taskAddedBy": "যোগ করেছেন {{name}}"
   }
 }

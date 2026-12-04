@@ -113,7 +113,9 @@
     "dueTodayReminders": "Срок сегодня",
     "overdueReminders": "Просроченные",
     "appearance": "Оформление",
-    "reminders": "Напоминания",
+    "notifications": "Уведомления",
+    "sharedTaskAddedNotifications": "Новые задачи в общих списках",
+    "taskCompletedNotifications": "Завершение задач",
     "security": "Безопасность",
     "import": "Импорт",
     "deviceNotifications": "Уведомления на этом устройстве",
@@ -487,6 +489,8 @@
     "signInBody": "Вход в ваш аккаунт Tusklet выполнен {{date}}.",
     "taskReminderTitle": "Напоминание о задаче",
     "taskCompletedTitle": "Задача выполнена",
-    "taskCompletedBy": "Отметка от {{name}}"
+    "taskCompletedBy": "Отметка от {{name}}",
+    "taskAddedTitle": "Новая задача в «{{listName}}»",
+    "taskAddedBy": "Добавлено пользователем {{name}}"
   }
 }

@@ -113,7 +113,9 @@
     "dueTodayReminders": "今天到期",
     "overdueReminders": "已逾期",
     "appearance": "外观",
-    "reminders": "提醒",
+    "notifications": "通知",
+    "sharedTaskAddedNotifications": "共享列表中的新任务",
+    "taskCompletedNotifications": "任务完成",
     "security": "安全",
     "import": "导入",
     "deviceNotifications": "此设备上的通知",
@@ -469,6 +471,8 @@
     "signInBody": "你的 Tusklet 账户于 {{date}} 登录。",
     "taskReminderTitle": "任务提醒",
     "taskCompletedTitle": "任务已完成",
-    "taskCompletedBy": "完成者 {{name}}"
+    "taskCompletedBy": "完成者 {{name}}",
+    "taskAddedTitle": "「{{listName}}」中的新任务",
+    "taskAddedBy": "由 {{name}} 添加"
   }
 }

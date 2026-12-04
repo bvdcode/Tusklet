@@ -6,6 +6,7 @@ using EasyExtensions.Mediator.Contracts;
 using Microsoft.EntityFrameworkCore;
 using System.Text.Json;
 using Tusklet.Server.Handlers.Tasks;
+using Tusklet.Server.Models;
 using Tusklet.Server.Notifications;
 
 namespace Tusklet.Server.Handlers.Notifications
@@ -28,19 +29,16 @@ namespace Tusklet.Server.Handlers.Notifications
             }
 
             IQueryable<Guid> audience = db.ListAudience([request.ListId]);
-            var recipients = await db.Users.Where(user => audience.Contains(user.Id))
-                .Select(user => new { user.Id, user.Preferences }).ToListAsync(ct);
-            Dictionary<Guid, string> payloads = recipients.ToDictionary(user => user.Id, user => JsonSerializer.Serialize(new
+            string topic = $"done-{request.TaskId:N}"[..32];
+            (Guid, Guid)? source = request.DeviceId is Guid id ? (request.ActorId, id) : null;
+            return await delivery.SendToUsersAsync(audience, UserPreferences.TaskCompletedNotifications, language => JsonSerializer.Serialize(new
             {
                 type = "taskCompletion",
-                language = user.Preferences?.GetValueOrDefault("language") ?? "auto",
+                language,
                 taskId = request.TaskId,
                 title = task.Title,
                 actor = task.Actor,
-            }));
-            string topic = $"done-{request.TaskId:N}"[..32];
-            (Guid, Guid)? source = request.DeviceId is Guid id ? (request.ActorId, id) : null;
-            return await delivery.SendAsync(payloads, request.CompletedAt, request.CompletedAt + Lifetime, topic, ct, source);
+            }), request.CompletedAt, request.CompletedAt + Lifetime, topic, ct, source);
         }
     }
 }
