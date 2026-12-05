@@ -18,7 +18,7 @@
 
 Tusklet serves the web app and API from one Docker image and stores its data in PostgreSQL. Get the image from [Docker Hub](https://hub.docker.com/r/bvdcode/tusklet) or [GitHub Container Registry](https://github.com/bvdcode/Tusklet/pkgs/container/tusklet).
 
-Create a UTF-8 PostgreSQL database and a login with permission to manage its schema. Use a database hostname reachable from the container. Tusklet applies its migrations at startup.
+Tusklet applies database migrations at startup.
 
 ```sh
 export TUSKLET_PG_HOST='<postgres host>'
