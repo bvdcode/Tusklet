@@ -1,7 +1,10 @@
 import { useNavigate, useSearchParams } from "react-router-dom";
+import { useUserPreferences } from "../accounts/userPreferences";
 import { isTaskDueFilter, tasksPath } from "./taskRoutes";
 
-export default function useTaskFilters(timeZone: string) {
+export default function useTaskFilters() {
+  const { preferences, changePreference } = useUserPreferences();
+  const { taskListId, timeZone } = preferences;
   const [params, setParams] = useSearchParams();
   const navigate = useNavigate();
   const archived = params.get("archived") === "true";
@@ -20,7 +23,7 @@ export default function useTaskFilters(timeZone: string) {
   }
 
   return {
-    listId: params.get("list") ?? "",
+    listId: params.get("list") ?? (filter === null ? taskListId : ""),
     setListId: (listId: string) => {
       const next = new URLSearchParams(params);
       if (listId) {
@@ -29,6 +32,9 @@ export default function useTaskFilters(timeZone: string) {
         next.delete("list");
       }
       setParams(next, { replace: true });
+      if (listId !== taskListId) {
+        void changePreference({ key: "taskListId", value: listId });
+      }
     },
     archived,
     filter,

@@ -49,8 +49,8 @@ export default function Workspace(account: AccountPage) {
   const { t } = useTranslation();
   const queryClient = useQueryClient();
   const { preferences, changePreference } = useUserPreferences();
-  const { taskSorting, timeZone } = preferences;
-  const filters = useTaskFilters(timeZone);
+  const { taskSorting } = preferences;
+  const filters = useTaskFilters();
   const titleId = useId();
   const titleRef = useRef<HTMLHeadingElement>(null);
   const searchId = useId();

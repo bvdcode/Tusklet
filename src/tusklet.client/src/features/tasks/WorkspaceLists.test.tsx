@@ -116,6 +116,8 @@ test("keeps task details open while another list loads and revalidates the selec
           { id: "personal", name: "Personal", isInbox: false, taskCount: 1 },
           { id: "work", name: "Work", isInbox: false, taskCount: 1 },
         ]);
+      case "/api/auth/preferences/taskListId":
+        return new Response(null, { status: 204 });
       case "/api/tasks?listId=personal":
         return Response.json([kept]);
       case "/api/tasks?listId=work":
@@ -201,6 +203,8 @@ test("manages and selects lists in the workspace popover", async () => {
       case "/api/tasks?listId=personal":
       case "/api/tasks?listId=empty":
         return Promise.resolve(Response.json([]));
+      case "/api/auth/preferences/taskListId":
+        return new Response(null, { status: 204 });
       default:
         throw new Error(`Unexpected request: ${url}`);
     }
