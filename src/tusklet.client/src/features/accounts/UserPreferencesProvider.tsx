@@ -40,6 +40,7 @@ export default function UserPreferencesProvider({
     timeZone: Intl.DateTimeFormat().resolvedOptions().timeZone,
     taskGrouping: "none",
     taskSorting: "listOrder",
+    taskListId: "",
     taskDueDateShortcut: "none",
     lastTaskListColor: "",
     dueTodayReminders: "off",

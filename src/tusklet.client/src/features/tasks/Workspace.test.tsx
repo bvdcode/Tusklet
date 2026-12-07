@@ -60,6 +60,7 @@ test("shows tasks across lists and lets users sort, group and select a list", as
     isCompleted: true,
     isImportant: true,
   };
+  const groupingEndpoint = "/api/auth/preferences/taskGrouping";
   const responses = {
     "/api/auth/session": {
       setupRequired: false,
@@ -83,17 +84,14 @@ test("shows tasks across lists and lets users sort, group and select a list", as
       personalTask,
     ],
     "/api/tasks?listId=personal": [personalTask],
+    [groupingEndpoint]: null,
+    "/api/auth/preferences/taskSorting": null,
+    "/api/auth/preferences/taskListId": null,
   };
-  const groupingEndpoint = "/api/auth/preferences/taskGrouping";
-  const sortingEndpoint = "/api/auth/preferences/taskSorting";
   const completionEndpoint = "/api/tasks/first/completion";
   const fetchTasks = vi.fn(
     (
-      url:
-        | keyof typeof responses
-        | typeof groupingEndpoint
-        | typeof sortingEndpoint
-        | typeof completionEndpoint,
+      url: keyof typeof responses | typeof completionEndpoint,
       options?: RequestInit,
     ) => {
       if (url === completionEndpoint) {
@@ -102,7 +100,7 @@ test("shows tasks across lists and lets users sort, group and select a list", as
         return Promise.resolve(new Response(null, { status: 204 }));
       }
       return Promise.resolve(
-        url === groupingEndpoint || url === sortingEndpoint
+        responses[url] === null
           ? new Response(null, { status: 204 })
           : Response.json(responses[url]),
       );

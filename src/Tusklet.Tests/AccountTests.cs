@@ -275,6 +275,9 @@ namespace Tusklet.Tests
             using HttpResponseMessage invalidColor = await SendAsync(first, firstSession, HttpMethod.Put,
                 root + "lastTaskListColor", new { value = "#12345g" });
             Assert.That(invalidColor.StatusCode, Is.EqualTo(HttpStatusCode.BadRequest));
+            using HttpResponseMessage invalidList = await SendAsync(first, firstSession, HttpMethod.Put,
+                root + "taskListId", new { value = "all" });
+            Assert.That(invalidList.StatusCode, Is.EqualTo(HttpStatusCode.BadRequest));
 
             HttpResponseMessage[] writes = await Task.WhenAll(
                 SendAsync(first, firstSession, HttpMethod.Put, root + "taskGrouping", new { value = "list" }),
@@ -289,6 +292,11 @@ namespace Tusklet.Tests
             using HttpResponseMessage color = writes[4];
             Assert.That(writes.Select(reply => reply.StatusCode), Is.All.EqualTo(HttpStatusCode.NoContent));
 
+            string taskListId = Guid.NewGuid().ToString();
+            using HttpResponseMessage list = await SendAsync(first, firstSession, HttpMethod.Put,
+                root + "taskListId", new { value = taskListId });
+            Assert.That(list.StatusCode, Is.EqualTo(HttpStatusCode.NoContent));
+
             JsonElement values = (await SessionAsync(second)).GetProperty("user").GetProperty("preferences");
             Assert.Multiple(() =>
             {
@@ -297,6 +305,7 @@ namespace Tusklet.Tests
                 Assert.That(values.GetProperty("language").GetString(), Is.EqualTo("ru"));
                 Assert.That(values.GetProperty("taskDueDateShortcut").GetString(), Is.EqualTo("halfYear"));
                 Assert.That(values.GetProperty("lastTaskListColor").GetString(), Is.EqualTo("#123456"));
+                Assert.That(values.GetProperty("taskListId").GetString(), Is.EqualTo(taskListId));
             });
             using HttpResponseMessage reset = await SendAsync(second, secondSession, HttpMethod.Put,
                 root + "language", new { value = "auto" });
@@ -304,9 +313,13 @@ namespace Tusklet.Tests
             using HttpResponseMessage resetShortcut = await SendAsync(second, secondSession, HttpMethod.Put,
                 root + "taskDueDateShortcut", new { value = "none" });
             Assert.That(resetShortcut.StatusCode, Is.EqualTo(HttpStatusCode.NoContent));
+            using HttpResponseMessage resetList = await SendAsync(second, secondSession, HttpMethod.Put,
+                root + "taskListId", new { value = string.Empty });
+            Assert.That(resetList.StatusCode, Is.EqualTo(HttpStatusCode.NoContent));
             JsonElement refreshed = (await SessionAsync(first)).GetProperty("user").GetProperty("preferences");
             Assert.That(refreshed.GetProperty("language").GetString(), Is.EqualTo("auto"));
             Assert.That(refreshed.GetProperty("taskDueDateShortcut").GetString(), Is.EqualTo("none"));
+            Assert.That(refreshed.GetProperty("taskListId").GetString(), Is.Empty);
             Assert.That((await SessionAsync(guest)).GetProperty("user").ValueKind, Is.EqualTo(JsonValueKind.Null));
         }
 

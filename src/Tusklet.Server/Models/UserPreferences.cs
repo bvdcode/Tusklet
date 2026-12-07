@@ -16,6 +16,7 @@ namespace Tusklet.Server.Models
             {
                 "taskGrouping" => value is "none" or "list" or "status",
                 "taskSorting" => value is "listOrder" or "title" or "dueDate" or "importance",
+                "taskListId" => value.Length == 0 || Guid.TryParseExact(value, "D", out Guid listId) && listId != Guid.Empty,
                 "taskDueDateShortcut" => value is "none" or "today" or "tomorrow" or "week" or "month"
                     or "twoMonths" or "halfYear" or "year",
                 "lastTaskListColor" => value.Length == 7 && value[0] == '#'
