@@ -34,7 +34,7 @@ Open [localhost:8080](http://localhost:8080) and choose a username and password.
 
 For access from other devices, serve Tusklet over HTTPS and configure your reverse proxy to preserve the public `Host` header and pass WebSocket upgrades through to `/api/tasks/live`.
 
-## Public demo
+## Public demo | [Live](https://tasks.splidex.com/)
 
 Start a separate instance with its own empty PostgreSQL database and pass `-e TUSKLET_DEMO_MODE=true` to `docker run`. The first sign-in with an unused username and a password creates a regular account with editable sample lists and tasks. Each visitor gets their own workspace and can sign back in with the same credentials to keep their changes.
 
