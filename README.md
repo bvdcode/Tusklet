@@ -6,7 +6,7 @@
 
 <p align="center">A self-hosted task manager with Microsoft To Do import.</p>
 
-[![Live Demo](https://img.shields.io/badge/Live_Demo-2ea44f?logo=googlechrome&logoColor=white)](https://tasks.splidex.com/)
+[![Live Demo](https://img.shields.io/badge/Live_Demo-2ea44f?logo=googlechrome&logoColor=white)](https://tasks.splidex.com/?demo=true)
 [![MIT License](https://img.shields.io/github/license/bvdcode/Tusklet)](LICENSE)
 [![CI](https://github.com/bvdcode/Tusklet/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/bvdcode/Tusklet/actions/workflows/ci.yml)
 [![Release](https://img.shields.io/github/v/release/bvdcode/Tusklet)](https://github.com/bvdcode/Tusklet/releases/latest)
@@ -34,9 +34,11 @@ Open [localhost:8080](http://localhost:8080) and choose a username and password.
 
 For access from other devices, serve Tusklet over HTTPS and configure your reverse proxy to preserve the public `Host` header and pass WebSocket upgrades through to `/api/tasks/live`.
 
-## Public demo | [Live](https://tasks.splidex.com/)
+## Public demo | [Live](https://tasks.splidex.com/?demo=true)
 
-Start a separate instance with its own empty PostgreSQL database and pass `-e TUSKLET_DEMO_MODE=true` to `docker run`. The first sign-in with an unused username and a password creates a regular account with editable sample lists and tasks. Each visitor gets their own workspace and can sign back in with the same credentials to keep their changes.
+Start a separate instance with its own empty PostgreSQL database and pass `-e TUSKLET_DEMO_MODE=true` to `docker run`. Link to `/?demo=true` to sign visitors in automatically with their own sample lists and tasks.
+
+Visitors can also open `/` and choose a username and password to return to the same workspace across devices.
 
 Demo mode disables administrator setup and refuses to start with a database containing an administrator account.
 

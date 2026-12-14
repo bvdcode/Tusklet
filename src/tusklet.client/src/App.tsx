@@ -13,7 +13,6 @@ import {
 } from "react-router-dom";
 import { readSession, sessionKey } from "./features/accounts/accountsApi";
 import AccountPageLayout from "./features/accounts/AccountPageLayout";
-import AccountLayout from "./features/accounts/AccountLayout";
 import AdminPage from "./features/accounts/AdminPage";
 import McpConsentPage from "./features/accounts/McpConsentPage";
 import ProfilePage from "./features/accounts/ProfilePage";
@@ -95,7 +94,23 @@ export default function App() {
     );
   }
 
+  const params = new URLSearchParams(search);
+  const demoRequested =
+    session.data.demoEnabled && params.get("demo") === "true";
   if (session.data.user) {
+    if (demoRequested) {
+      params.delete("demo");
+      return (
+        <Navigate
+          to={{
+            pathname: pathname === "/" ? tasksPath : pathname,
+            search: params.toString(),
+            hash,
+          }}
+          replace
+        />
+      );
+    }
     const { user, requestToken } = session.data;
     const account = {
       session: session.data,
@@ -160,18 +175,12 @@ export default function App() {
     );
   }
 
-  const compactSignIn =
-    !session.data.setupRequired &&
-    session.data.openIdEnabled &&
-    session.data.disablePasswordSignIn;
   return (
-    <AccountLayout compact={compactSignIn}>
-      {notice}
-      <SignInForm
-        key={String(session.data.setupRequired)}
-        session={session.data}
-        compact={compactSignIn}
-      />
-    </AccountLayout>
+    <SignInForm
+      key={String(session.data.setupRequired)}
+      session={session.data}
+      demoRequested={demoRequested}
+      notice={notice}
+    />
   );
 }

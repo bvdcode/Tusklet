@@ -7,20 +7,32 @@ import {
   Typography,
 } from "@mui/material";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
-import { useId, useState, type FormEvent } from "react";
+import {
+  useEffect,
+  useId,
+  useRef,
+  useState,
+  type FormEvent,
+  type ReactNode,
+} from "react";
 import { useTranslation } from "react-i18next";
 import { apiErrorMessage } from "../../shared/apiErrorMessage";
 import { ApiError } from "../../shared/apiRequest";
 import Brand from "../../shared/Brand";
+import PageProgress from "../../shared/PageProgress";
+import AccountLayout from "./AccountLayout";
 import OpenIdButton from "./OpenIdButton";
 import { changeAccount, type SessionStatus, sessionKey } from "./accountsApi";
+import { getDemoCredentials } from "./demoCredentials";
 
 export default function SignInForm({
   session,
-  compact,
+  demoRequested,
+  notice,
 }: {
   session: SessionStatus;
-  compact: boolean;
+  demoRequested: boolean;
+  notice: ReactNode;
 }) {
   const { t } = useTranslation();
   const queryClient = useQueryClient();
@@ -32,15 +44,24 @@ export default function SignInForm({
     setupRequired,
   } = session;
   const showPasswordForm = setupRequired || !disablePasswordSignIn;
+  const compact = !showPasswordForm && openIdEnabled;
   const showDemoHint = demoEnabled && showPasswordForm;
   const demoHintId = useId();
   const [redirecting, setRedirecting] = useState(false);
+  const autoSignIn = demoRequested && !setupRequired && !disablePasswordSignIn;
+  const demoStarted = useRef(false);
 
   const signIn = useMutation({
-    mutationFn: (form: FormData) => {
+    mutationFn: (form: FormData | "demo") => {
+      const credentials =
+        form === "demo"
+          ? getDemoCredentials()
+          : {
+              username: String(form.get("username")).trim(),
+              password: String(form.get("password")),
+            };
       const input = {
-        username: String(form.get("username")).trim(),
-        password: String(form.get("password")),
+        ...credentials,
         timeZone: Intl.DateTimeFormat().resolvedOptions().timeZone,
       };
       const path = setupRequired ? "/api/auth/setup" : "/api/auth/login";
@@ -48,6 +69,20 @@ export default function SignInForm({
     },
     onSettled: () => queryClient.invalidateQueries({ queryKey: sessionKey }),
   });
+  const { mutate } = signIn;
+  useEffect(() => {
+    if (autoSignIn && !demoStarted.current) {
+      demoStarted.current = true;
+      mutate("demo");
+    }
+  }, [autoSignIn, mutate]);
+
+  if (
+    autoSignIn &&
+    (signIn.isIdle || (signIn.isPending && signIn.variables === "demo"))
+  ) {
+    return <PageProgress />;
+  }
   const busy = signIn.isPending || redirecting;
 
   function errorMessage(error: Error) {
@@ -72,7 +107,7 @@ export default function SignInForm({
     }
   }
 
-  return (
+  const form = (
     <Stack spacing={3}>
       <Stack spacing={1}>
         {compact ? (
@@ -150,5 +185,11 @@ export default function SignInForm({
         </Stack>
       )}
     </Stack>
+  );
+  return (
+    <AccountLayout compact={compact}>
+      {notice}
+      {form}
+    </AccountLayout>
   );
 }
