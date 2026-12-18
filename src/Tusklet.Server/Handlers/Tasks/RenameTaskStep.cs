@@ -26,7 +26,7 @@ namespace Tusklet.Server.Handlers.Tasks
             {
                 step.Title = title;
                 await db.SaveChangesAsync(ct);
-                await publisher.PublishListsAsync([step.TaskItem.TaskListId], false, ct);
+                await publisher.PublishListsAsync([step.TaskItem.TaskListId], false, ct, request.TaskId);
             }
             return true;
         }

@@ -59,7 +59,8 @@ export default function ProfilePage({ session, user, pushPermission }: Props) {
             <Typography
               component="h1"
               variant="h6"
-              sx={{ overflowWrap: "anywhere" }}
+              noWrap
+              title={user.username}
             >
               {user.username}
             </Typography>

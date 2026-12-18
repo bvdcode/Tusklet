@@ -6,7 +6,7 @@ import {
   within,
 } from "@testing-library/react";
 import { afterEach, expect, test, vi } from "vitest";
-import { renderApp } from "../../test/renderApp";
+import { createTaskItem, renderTaskWorkspace } from "../../test/taskWorkspace";
 import type { TaskItem } from "./tasksApi";
 
 afterEach(() => {
@@ -15,32 +15,10 @@ afterEach(() => {
   vi.unstubAllGlobals();
 });
 
-test("shows tasks across lists and lets users sort, group and select a list", async () => {
-  vi.stubGlobal(
-    "ResizeObserver",
-    class {
-      observe = vi.fn();
-      unobserve = vi.fn();
-      disconnect = vi.fn();
-    },
-  );
+async function openWorkspace(path: string) {
   const task: TaskItem = {
-    id: "first",
-    listId: "inbox",
-    title: "Zebra",
+    ...createTaskItem("first", "Zebra"),
     note: "Reserve the meeting room",
-    archivedAt: null,
-    dueDate: null,
-    isImportant: false,
-    isCompleted: false,
-    completedAt: null,
-    completedBy: null,
-    progress: null,
-    startsAt: null,
-    reminderAt: null,
-    reminderEnabled: null,
-    recurrence: null,
-    steps: [],
     links: [
       {
         id: "link",
@@ -84,6 +62,7 @@ test("shows tasks across lists and lets users sort, group and select a list", as
       personalTask,
     ],
     "/api/tasks?listId=personal": [personalTask],
+    "/api/tasks?taskId=first": [task],
     [groupingEndpoint]: null,
     "/api/auth/preferences/taskSorting": null,
     "/api/auth/preferences/taskListId": null,
@@ -106,20 +85,33 @@ test("shows tasks across lists and lets users sort, group and select a list", as
       );
     },
   );
+  const allTaskReads = () =>
+    fetchTasks.mock.calls.filter(([url]) => url === "/api/tasks").length;
   vi.stubGlobal("fetch", fetchTasks);
-  renderApp("/tasks/first");
+  const { scroller, scrollTo } = await renderTaskWorkspace(path, task.title);
+  const header = screen.getByRole("banner");
+  const filters = within(header).getByRole("button", { name: "Filters" });
+  return {
+    scroller,
+    scrollTo,
+    header,
+    filters,
+    task,
+    fetchTasks,
+    allTaskReads,
+    groupingEndpoint,
+  };
+}
 
+test("opens and searches tasks and undoes completion without reloading the list", async () => {
+  const { scroller, header, task, fetchTasks, allTaskReads } =
+    await openWorkspace("/tasks/first");
   const directDetails = await screen.findByRole(
     "complementary",
     { name: "Zebra" },
     { timeout: 3000 },
   );
-  expect(
-    fetchTasks.mock.calls.filter(([url]) => url === "/api/tasks"),
-  ).toHaveLength(1);
-  const scroller = screen.getByRole("region", { name: "Tasks" });
-  const scrollTo = vi.fn();
-  Object.defineProperty(scroller, "scrollTo", { value: scrollTo });
+  expect(allTaskReads()).toBe(1);
   scroller.scrollTop = 75;
   expect(within(directDetails).queryByLabelText("Close")).toBeNull();
   fireEvent.click(await screen.findByRole("button", { name: "Zebra" }));
@@ -128,11 +120,9 @@ test("shows tasks across lists and lets users sort, group and select a list", as
   expect(scroller.scrollTop).toBe(75);
   scroller.scrollTop = 0;
 
-  const header = screen.getByRole("banner");
   expect(
     within(header).getByRole("link", { name: "Tusklet" }).getAttribute("href"),
   ).toBe("/tasks");
-  const filters = within(header).getByRole("button", { name: "Filters" });
   expect(
     within(header).queryByRole("combobox", { name: "Task list" }),
   ).toBeNull();
@@ -191,9 +181,21 @@ test("shows tasks across lists and lets users sort, group and select a list", as
   fireEvent.click(await screen.findByRole("button", { name: "Undo" }));
   await within(card).findByRole("button", { name: "Complete Zebra" });
   expect(task.isCompleted).toBe(false);
+  expect(allTaskReads()).toBe(1);
   fireEvent.click(within(scroller).getByRole("button", { name: "Zebra" }));
   await waitFor(() => expect(screen.queryByRole("complementary")).toBeNull());
+});
 
+test("sorts, groups and filters tasks by list", async () => {
+  const {
+    scroller,
+    scrollTo,
+    header,
+    filters,
+    fetchTasks,
+    allTaskReads,
+    groupingEndpoint,
+  } = await openWorkspace("/tasks");
   fireEvent.click(filters);
   const taskList = screen.getByRole("combobox", { name: "Task list" });
   expect(taskList.textContent).toBe("All tasks");
@@ -288,9 +290,7 @@ test("shows tasks across lists and lets users sort, group and select a list", as
   ).toBeTruthy();
   await waitFor(() => expect(screen.queryByRole("menu")).toBeNull());
 
-  const taskReads = fetchTasks.mock.calls.filter(
-    ([url]) => url === "/api/tasks",
-  ).length;
+  const taskReads = allTaskReads();
   fireEvent.click(filters);
   const selector = screen.getByRole("combobox", { name: "Task list" });
   fireEvent.mouseDown(selector);
@@ -301,9 +301,7 @@ test("shows tasks across lists and lets users sort, group and select a list", as
   expect(screen.queryByText("Zebra")).toBeNull();
   expect(within(header).queryByText("To do (2)")).toBeNull();
   expect(await within(header).findByText("Completed (1)")).toBeTruthy();
-  expect(
-    fetchTasks.mock.calls.filter(([url]) => url === "/api/tasks"),
-  ).toHaveLength(taskReads);
+  expect(allTaskReads()).toBe(taskReads);
   expect(
     fetchTasks.mock.calls.filter(
       ([url]) => url === "/api/tasks?listId=personal",

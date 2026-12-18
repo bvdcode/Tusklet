@@ -6,6 +6,7 @@ using EasyExtensions.Mediator.Contracts;
 using Microsoft.EntityFrameworkCore;
 using Npgsql;
 using System.Text.Json;
+using Tusklet.Server.Handlers.Tasks;
 using Tusklet.Server.Models;
 using Tusklet.Server.Notifications;
 
@@ -54,8 +55,8 @@ namespace Tusklet.Server.Handlers.Notifications
                 }
                 bool todayEnabled = user.Preferences.GetValueOrDefault(UserPreferences.DueTodayReminders) == "on";
                 bool overdueEnabled = user.Preferences.GetValueOrDefault(UserPreferences.OverdueReminders) == "on";
-                var counts = await db.TaskItems.AsNoTracking()
-                    .Where(item => item.TaskList.OwnerId == user.Id && item.CompletedAt == null && item.ArchivedAt == null
+                var counts = await db.TasksFor(user.Id).AsNoTracking()
+                    .Where(item => item.CompletedAt == null && item.ArchivedAt == null
                         && (todayEnabled && item.DueDate == date || overdueEnabled && item.DueDate < date))
                     .GroupBy(item => item.DueDate == date)
                     .Select(group => new { Today = group.Key, Count = group.Count() }).ToListAsync(ct);

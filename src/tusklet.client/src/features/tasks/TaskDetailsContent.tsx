@@ -25,7 +25,9 @@ import TaskMetadata from "./TaskMetadata";
 import TaskReminder from "./TaskReminder";
 import TaskStatus from "./TaskStatus";
 import TaskTextEditor from "./TaskTextEditor";
-import { dueDateColor, getLocalToday } from "./taskDueDate";
+import { useUserPreferences } from "../accounts/userPreferences";
+import { getToday } from "./taskCalendar";
+import { dueDateColor } from "./taskDueDate";
 import type { TaskList, UpdateTaskInput } from "./tasksApi";
 import type { TaskRow } from "./taskView";
 import type { ChangeTaskCompletion } from "./useTaskCompletion";
@@ -54,7 +56,9 @@ export default function TaskDetailsContent({
   compact: boolean;
 }) {
   const { t, i18n } = useTranslation();
+  const { preferences } = useUserPreferences();
   const edge = useTheme().direction === "rtl" ? "left" : "right";
+  const draftId = `${ownerId}:${task.id}`;
   const menuId = useId();
   const listButtonId = useId();
   const dueDatePickerId = useId();
@@ -62,6 +66,11 @@ export default function TaskDetailsContent({
   const [listAnchor, setListAnchor] = useState<HTMLElement | null>(null);
   const list = lists.find((item) => item.id === task.listId);
   const destinations = lists.filter((list) => !list.isMember);
+  const listName = (
+    <Typography component="span" variant="inherit" noWrap title={task.listName}>
+      {task.listName}
+    </Typography>
+  );
   const move = useMutation({
     meta: { errorTitle: "tasks.updateError" },
     mutationFn: (listId: string) => onUpdate(task.id, { listId }),
@@ -87,6 +96,7 @@ export default function TaskDetailsContent({
   return (
     <>
       <TaskDetailsHeader
+        draftId={draftId}
         title={task.title}
         titleId={titleId}
         compact={compact}
@@ -134,10 +144,7 @@ export default function TaskDetailsContent({
           />
           {!task.canMove ? (
             <ListItem>
-              <ListItemText
-                primary={t("tasks.list")}
-                secondary={task.listName}
-              />
+              <ListItemText primary={t("tasks.list")} secondary={listName} />
             </ListItem>
           ) : (
             <ListItem disablePadding>
@@ -155,9 +162,9 @@ export default function TaskDetailsContent({
                     <Stack
                       component="span"
                       direction="row"
-                      sx={{ alignItems: "center", gap: 0.5 }}
+                      sx={{ alignItems: "center", gap: 0.5, minWidth: 0 }}
                     >
-                      <span>{task.listName}</span>
+                      {listName}
                       <KeyboardArrowDownRounded
                         fontSize="small"
                         color="action"
@@ -192,7 +199,7 @@ export default function TaskDetailsContent({
                         variant="body2"
                         color={dueDateColor(
                           task.dueDate,
-                          getLocalToday(),
+                          Date.parse(getToday(preferences.timeZone)),
                           task.isCompleted || task.archivedAt != null,
                         )}
                       >
@@ -227,10 +234,13 @@ export default function TaskDetailsContent({
               />
             </ListItemButton>
           </ListItem>
-          <TaskReminder task={task} onUpdate={onUpdate} />
+          {!task.isCompleted && !task.archivedAt && (
+            <TaskReminder task={task} onUpdate={onUpdate} />
+          )}
           <TaskMetadata task={task} />
         </List>
         <TaskTextEditor
+          draftId={draftId}
           field="note"
           value={task.note ?? ""}
           onSave={(note) => onUpdate(task.id, { note: note || null })}
@@ -256,7 +266,14 @@ export default function TaskDetailsContent({
             }}
           >
             <TaskListGlyph icon={list.icon} color={list.color} />
-            {list.name}
+            <Typography
+              component="span"
+              variant="inherit"
+              noWrap
+              title={list.name}
+            >
+              {list.name}
+            </Typography>
           </MenuItem>
         ))}
       </Menu>

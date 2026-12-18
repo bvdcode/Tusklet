@@ -24,6 +24,7 @@ namespace Tusklet.Server.Handlers.Tasks
             List<TaskStep> steps = await db.TaskSteps.Where(item => item.TaskItemId == task.Id).ToListAsync(ct);
             Guid[] attachmentIds = await db.TaskAttachments.Where(item => item.TaskItemId == task.Id)
                 .Select(item => item.Id).ToArrayAsync(ct);
+            db.TaskMemberReminders.RemoveRange(await db.TaskMemberReminders.Where(item => item.TaskItemId == task.Id).ToListAsync(ct));
             db.TaskSteps.RemoveRange(steps);
             db.TaskAttachments.RemoveRange(attachmentIds.Select(id => new TaskAttachment(id) { TaskItemId = task.Id }));
             db.TaskLinks.RemoveRange(task.Links);

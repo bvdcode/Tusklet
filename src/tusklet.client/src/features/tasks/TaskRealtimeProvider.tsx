@@ -6,6 +6,7 @@ import {
 } from "@microsoft/signalr";
 import { useQueryClient } from "@tanstack/react-query";
 import { useEffect, useRef, type ReactNode } from "react";
+import { refreshTask } from "./taskCache";
 import { taskItemsKey, taskListsKey } from "./tasksApi";
 import { TaskConnectionContext } from "./useTaskRequest";
 
@@ -77,10 +78,17 @@ export default function TaskRealtimeProvider({
 
     connection.on(
       "WorkspaceChanged",
-      (listsChanged: boolean, origin: string | null) => {
-        if (origin === null || origin !== connection.connectionId) {
-          refresh(listsChanged);
+      (listsChanged: boolean, origin: string | null, taskId: string | null) => {
+        if (
+          disposed ||
+          (origin !== null && origin === connection.connectionId)
+        ) {
+          return;
         }
+        if (taskId) {
+          return refreshTask(queryClient, ownerId, taskId);
+        }
+        refresh(listsChanged);
       },
     );
     connection.onreconnected(() => refresh(true));

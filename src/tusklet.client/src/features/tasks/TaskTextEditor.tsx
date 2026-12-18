@@ -1,16 +1,25 @@
 import { Box, IconButton, InputBase, Link, Typography } from "@mui/material";
 import EditOutlined from "@mui/icons-material/EditOutlined";
-import { useMutation } from "@tanstack/react-query";
+import {
+  skipToken,
+  useMutation,
+  useQuery,
+  useQueryClient,
+} from "@tanstack/react-query";
 import { useMemo, useRef, useState, type KeyboardEvent } from "react";
 import { useTranslation } from "react-i18next";
 import SaveStatusIndicator from "../../shared/SaveStatusIndicator";
+import { withoutDraft, type TaskDrafts } from "./taskCache";
+import { taskDraftsKey } from "./tasksApi";
 import { taskNoteParts } from "./taskNoteLinks";
 
 export default function TaskTextEditor({
+  draftId,
   field,
   value,
   onSave,
 }: {
+  draftId: string;
   field: "title" | "note";
   value: string;
   onSave: (value: string) => Promise<void>;
@@ -20,7 +29,20 @@ export default function TaskTextEditor({
   const inputRef = useRef<HTMLTextAreaElement>(null);
   const noteLabelRef = useRef<HTMLButtonElement>(null);
   const cancelling = useRef(false);
-  const [draft, setDraft] = useState<string | null>(null);
+  const client = useQueryClient();
+  const queryKey = [...taskDraftsKey, field];
+  const { data: unsaved } = useQuery({
+    queryKey,
+    queryFn: skipToken,
+    select: (drafts: TaskDrafts) => drafts[draftId],
+    gcTime: Infinity,
+  });
+  const [inputValue, setDraft] = useState<string | null>(null);
+  const draft = inputValue ?? unsaved ?? null;
+  function discard() {
+    setDraft(null);
+    client.setQueryData(queryKey, withoutDraft(draftId));
+  }
   const parts = useMemo(
     () => (isTitle ? [] : taskNoteParts(value)),
     [isTitle, value],
@@ -29,8 +51,13 @@ export default function TaskTextEditor({
   const showLinks = linkedNote && draft === null;
   const save = useMutation({
     meta: { errorTitle: "tasks.updateError" },
+    scope: { id: `${draftId}:${field}` },
     mutationFn: onSave,
-    onSuccess: () => setDraft(null),
+    onSuccess: (_, submitted) => {
+      if (client.getQueryData<TaskDrafts>(queryKey)?.[draftId] === submitted) {
+        discard();
+      }
+    },
   });
 
   function saveOnBlur() {
@@ -39,9 +66,13 @@ export default function TaskTextEditor({
     }
     const next = draft.trim();
     if (draft === value || next === value || (isTitle && next.length === 0)) {
-      setDraft(null);
+      discard();
       return;
     }
+    client.setQueryData<TaskDrafts>(queryKey, (drafts) => ({
+      ...drafts,
+      [draftId]: next,
+    }));
     save.mutate(next);
   }
 
@@ -53,7 +84,7 @@ export default function TaskTextEditor({
       event.preventDefault();
       event.stopPropagation();
       if (!save.isPending) {
-        setDraft(null);
+        discard();
         cancelling.current = true;
         blurEditor();
         cancelling.current = false;

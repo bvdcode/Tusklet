@@ -5,12 +5,14 @@ import TaskTextEditor from "./TaskTextEditor";
 import { taskWorkspaceHeading } from "./taskWorkspaceStyles";
 
 export default function TaskDetailsHeader({
+  draftId,
   title,
   titleId,
   compact,
   onClose,
   onSave,
 }: {
+  draftId: string;
   title: string;
   titleId: string;
   compact: boolean;
@@ -73,7 +75,12 @@ export default function TaskDetailsHeader({
         <Typography id={titleId} component="h2" sx={taskWorkspaceHeading}>
           {title}
         </Typography>
-        <TaskTextEditor field="title" value={title} onSave={onSave} />
+        <TaskTextEditor
+          draftId={draftId}
+          field="title"
+          value={title}
+          onSave={onSave}
+        />
       </Box>
     </Stack>
   );

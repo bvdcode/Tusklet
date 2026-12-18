@@ -1,5 +1,6 @@
 import { useNavigate, useSearchParams } from "react-router-dom";
 import { useUserPreferences } from "../accounts/userPreferences";
+import { getToday } from "./taskCalendar";
 import { isTaskDueFilter, tasksPath } from "./taskRoutes";
 
 export default function useTaskFilters() {
@@ -42,12 +43,7 @@ export default function useTaskFilters() {
     emptyLabel: archived
       ? ("tasks.emptyArchive" as const)
       : ("tasks.empty" as const),
-    today: new Intl.DateTimeFormat("sv-SE", {
-      year: "numeric",
-      month: "2-digit",
-      day: "2-digit",
-      timeZone,
-    }).format(new Date()),
+    today: getToday(timeZone),
     clearDueFilter: () => {
       setParams(
         (previous) => {

@@ -100,6 +100,21 @@ namespace Tusklet.Tests
             string taskUrl = $"/api/tasks/{taskId}";
             string taskQuery = $"/api/tasks?taskId={taskId}";
             Assert.That(await member.GetFromJsonAsync<TaskItemSummaryDto[]>(taskQuery), Has.Length.EqualTo(1));
+            DateTimeOffset at = new(2035, 4, 1, 9, 0, 0, TimeSpan.Zero);
+            using HttpResponseMessage schedule = await SendAsync(owner, ownerSession, HttpMethod.Patch, taskUrl,
+                new { reminder = new { at, timeZone = "UTC" } });
+            Assert.That(schedule.StatusCode, Is.EqualTo(HttpStatusCode.NoContent));
+            Assert.That((await member.GetFromJsonAsync<TaskItemSummaryDto[]>(taskQuery))!.Single().ReminderAt, Is.Null);
+            using HttpResponseMessage personal = await SendAsync(member, memberSession, HttpMethod.Patch, taskUrl,
+                new { reminder = new { at = at.AddHours(1), timeZone = "UTC" } });
+            Assert.That(personal.StatusCode, Is.EqualTo(HttpStatusCode.NoContent));
+            Assert.That((await member.GetFromJsonAsync<TaskItemSummaryDto[]>(taskQuery))!.Single().ReminderAt, Is.EqualTo(at.AddHours(1).UtcDateTime));
+            using HttpResponseMessage disable = await SendAsync(member, memberSession, HttpMethod.Patch, taskUrl,
+                new { reminder = new { at = (DateTimeOffset?)null } });
+            Assert.That(disable.StatusCode, Is.EqualTo(HttpStatusCode.NoContent));
+            TaskItemSummaryDto original = (await owner.GetFromJsonAsync<TaskItemSummaryDto[]>(taskQuery))!.Single();
+            Assert.That(original.ReminderEnabled, Is.True);
+            Assert.That(original.ReminderAt, Is.EqualTo(at.UtcDateTime));
             using HttpResponseMessage edit = await SendAsync(member, memberSession, HttpMethod.Patch, taskUrl, new { note = "Two bottles" });
             Assert.That(edit.StatusCode, Is.EqualTo(HttpStatusCode.NoContent));
             using HttpResponseMessage step = await SendAsync(member, memberSession, HttpMethod.Post, $"{taskUrl}/steps", new { title = "Check stock" });

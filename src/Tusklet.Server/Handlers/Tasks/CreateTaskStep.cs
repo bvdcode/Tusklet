@@ -35,7 +35,7 @@ namespace Tusklet.Server.Handlers.Tasks
             };
             db.TaskSteps.Add(step);
             await db.SaveChangesAsync(ct);
-            await publisher.PublishListsAsync([task.TaskListId], false, ct);
+            await publisher.PublishListsAsync([task.TaskListId], false, ct, request.TaskId);
             return new TaskStepDto { Id = step.Id, Title = step.Title, IsCompleted = false };
         }
     }

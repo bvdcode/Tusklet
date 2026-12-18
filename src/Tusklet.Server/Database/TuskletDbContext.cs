@@ -19,6 +19,7 @@ namespace Tusklet.Server.Database
         public DbSet<TaskListMember> TaskListMembers => Set<TaskListMember>();
         public DbSet<TaskListInvitation> TaskListInvitations => Set<TaskListInvitation>();
         public DbSet<TaskItem> TaskItems => Set<TaskItem>();
+        public DbSet<TaskMemberReminder> TaskMemberReminders => Set<TaskMemberReminder>();
         public DbSet<TaskStep> TaskSteps => Set<TaskStep>();
         public DbSet<TaskAttachment> TaskAttachments => Set<TaskAttachment>();
         public DbSet<TaskLink> TaskLinks => Set<TaskLink>();

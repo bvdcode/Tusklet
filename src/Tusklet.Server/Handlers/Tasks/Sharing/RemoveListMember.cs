@@ -21,6 +21,7 @@ namespace Tusklet.Server.Handlers.Tasks.Sharing
             {
                 return false;
             }
+            db.TaskMemberReminders.RemoveRange(await db.TaskMemberReminders.Where(reminder => reminder.MemberId == membership.Id).ToListAsync(ct));
             db.TaskListMembers.Remove(membership);
             await db.SaveListAccessChangesAsync(logger, ct);
             Guid[] remaining = await publisher.AudienceAsync([request.ListId], ct);

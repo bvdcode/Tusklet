@@ -22,7 +22,7 @@ namespace Tusklet.Server.Handlers.Tasks
             }
             db.TaskSteps.Remove(step);
             await db.SaveChangesAsync(ct);
-            await publisher.PublishListsAsync([step.TaskItem.TaskListId], false, ct);
+            await publisher.PublishListsAsync([step.TaskItem.TaskListId], false, ct, request.TaskId);
             return true;
         }
     }

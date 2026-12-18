@@ -43,7 +43,8 @@ namespace Tusklet.Server.Handlers.Tasks
                 tasks = tasks.Take(limit);
             }
 
-            return tasks.Select(task => new TaskItemSummaryDto
+            return tasks.SelectMany(task => task.MemberReminders.Where(reminder => reminder.Member.UserId == request.OwnerId)
+                .DefaultIfEmpty(), (task, reminder) => new TaskItemSummaryDto
                 {
                     Id = task.Id,
                     ListId = task.TaskListId,
@@ -56,9 +57,11 @@ namespace Tusklet.Server.Handlers.Tasks
                     Progress = task.Progress,
                     StartsAt = task.StartsAt,
                     StartTimeZone = task.StartTimeZone,
-                    ReminderAt = task.ReminderAt,
-                    ReminderTimeZone = task.ReminderTimeZone,
-                    ReminderEnabled = task.ReminderEnabled,
+                    ReminderAt = task.TaskList.OwnerId == request.OwnerId ? task.ReminderAt : reminder == null ? null : reminder.At,
+                    ReminderTimeZone = task.TaskList.OwnerId == request.OwnerId ? task.ReminderTimeZone : reminder == null ? null : reminder.TimeZone,
+                    ReminderEnabled = task.TaskList.OwnerId == request.OwnerId
+                        ? task.ReminderDeliveredAt == null ? task.ReminderEnabled : false
+                        : reminder == null ? null : reminder.Enabled && reminder.DeliveredAt == null,
                     Recurrence = task.Recurrence,
                     Links = task.Links.OrderBy(link => link.Id).Select(link => new TaskLinkDto
                     {

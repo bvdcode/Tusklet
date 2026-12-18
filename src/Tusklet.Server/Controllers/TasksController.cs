@@ -61,7 +61,7 @@ namespace Tusklet.Server.Controllers
             {
                 UpdateTaskResult.Updated => NoContent(),
                 UpdateTaskResult.NotFound => NotFound(),
-                UpdateTaskResult.ListChanged => Conflict(),
+                UpdateTaskResult.ListChanged or UpdateTaskResult.Inactive => Conflict(),
                 _ => throw new ArgumentOutOfRangeException(nameof(result), result, null),
             };
         }

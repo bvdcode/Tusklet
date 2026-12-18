@@ -376,11 +376,13 @@ namespace Tusklet.Tests
             await transport.Responses.Writer.WriteAsync(HttpStatusCode.Created, timeout.Token);
             await scheduler.TriggerJob(new JobKey(nameof(TaskReminderJob)), timeout.Token);
             Assert.That(await transport.Requests.Reader.ReadAsync(timeout.Token), Is.True);
-            while (await db.TaskItems.AnyAsync(item => item.Id == created.Id && item.ReminderEnabled == true, timeout.Token))
+            while (await db.TaskItems.AnyAsync(item => item.Id == created.Id && item.ReminderDeliveredAt == null, timeout.Token))
             {
                 await Task.Delay(TimeSpan.FromMilliseconds(100), timeout.Token);
             }
-            Assert.That(await db.TaskItems.CountAsync(item => item.ReminderEnabled == true), Is.EqualTo(2));
+            Assert.That(await db.TaskItems.CountAsync(item => item.ReminderEnabled == true && item.ReminderDeliveredAt == null), Is.EqualTo(2));
+            TaskItemSummaryDto sent = (await browser.GetFromJsonAsync<TaskItemSummaryDto[]>($"/api/tasks?taskId={created.Id}"))!.Single();
+            Assert.That(sent.ReminderEnabled, Is.False);
             Assert.That(transport.Requests.Reader.TryPeek(out _), Is.False);
         }
 

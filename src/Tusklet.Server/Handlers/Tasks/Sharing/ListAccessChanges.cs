@@ -18,7 +18,7 @@ namespace Tusklet.Server.Handlers.Tasks.Sharing
                     return;
                 }
                 catch (DbUpdateConcurrencyException ex) when (ex.Entries.Count > 0 && ex.Entries.All(entry =>
-                    entry.State == EntityState.Deleted && entry.Entity is TaskListInvitation or TaskListMember))
+                    entry.State == EntityState.Deleted && entry.Entity is TaskListInvitation or TaskListMember or TaskMemberReminder))
                 {
                     logger.LogDebug("A concurrent request already removed a list invitation or membership");
                     foreach (EntityEntry entry in ex.Entries)

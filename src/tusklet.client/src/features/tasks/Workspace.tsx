@@ -136,7 +136,7 @@ export default function Workspace(account: AccountPage) {
 
   useTaskWorkspaceShortcuts({
     entries,
-    rows,
+    currentTask,
     getSelectedTaskId,
     scroller,
     listRef,
@@ -253,7 +253,7 @@ export default function Workspace(account: AccountPage) {
                 listRef={listRef}
                 scroller={scroller}
                 showListName={!active && taskGrouping !== "list"}
-                changing={completion.isPending}
+                pendingIds={completion.pendingIds}
                 selectedTaskId={taskId}
                 onTaskSelect={toggleDetails}
                 onCompletionChange={completion.changeCompletion}
@@ -270,7 +270,9 @@ export default function Workspace(account: AccountPage) {
           lists={taskLists}
           onClose={() => closeDetails()}
           onUpdate={saveTask}
-          completionPending={completion.isPending}
+          completionPending={
+            !!currentTask && completion.pendingIds.includes(currentTask.id)
+          }
           onCompletionChange={completion.changeCompletion}
         />
       </Box>

@@ -9,6 +9,7 @@ import {
   taskListsKey,
   type TaskItem,
 } from "./tasksApi";
+import { refreshTask, updateCachedTask } from "./taskCache";
 import useTaskRequest from "./useTaskRequest";
 
 type StepChange =
@@ -73,10 +74,17 @@ export default function useTaskChecklist(
             change.isCompleted,
             request,
           );
-          if (taskCompleted && isRecurring) {
-            void queryClient.invalidateQueries({
-              queryKey: [...taskListsKey, ownerId],
-            });
+          if (taskCompleted) {
+            if (isRecurring) {
+              await Promise.all([
+                queryClient.invalidateQueries({
+                  queryKey: [...taskListsKey, ownerId],
+                }),
+                queryClient.invalidateQueries({ queryKey }),
+              ]);
+            } else {
+              await refreshTask(queryClient, ownerId, taskId);
+            }
           }
           return (task) => ({
             ...task,
@@ -106,12 +114,8 @@ export default function useTaskChecklist(
           });
       }
     },
-    onSuccess: async (update, { onApplied }) => {
-      await queryClient.cancelQueries({ queryKey });
-      queryClient.setQueriesData<TaskItem[]>({ queryKey }, (items) =>
-        items?.map((item) => (item.id === taskId ? update(item) : item)),
-      );
-      void queryClient.invalidateQueries({ queryKey });
+    onSuccess: (update, { onApplied }) => {
+      updateCachedTask(queryClient, ownerId, taskId, update);
       onApplied?.();
     },
     onSettled: (_update, _error, { change }, progressTimer) => {

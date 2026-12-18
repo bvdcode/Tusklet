@@ -65,6 +65,7 @@ test("edits a task checklist and updates progress in details and the list", asyn
         });
       case "/api/tasks/lists":
         return Response.json([{ id: "inbox", name: "Inbox" }]);
+      case "/api/tasks?taskId=print":
       case "/api/tasks":
         return Response.json([task]);
       case "/api/tasks/print/steps": {

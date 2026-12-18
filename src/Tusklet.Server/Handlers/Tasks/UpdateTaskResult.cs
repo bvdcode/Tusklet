@@ -8,5 +8,6 @@ namespace Tusklet.Server.Handlers.Tasks
         Updated,
         NotFound,
         ListChanged,
+        Inactive,
     }
 }

@@ -12,7 +12,8 @@ import {
 } from "react-virtuoso";
 import TaskActionsMenu from "./TaskActionsMenu";
 import TaskListRow from "./TaskListRow";
-import { getLocalToday } from "./taskDueDate";
+import { useUserPreferences } from "../accounts/userPreferences";
+import { getToday } from "./taskCalendar";
 import type { UpdateTaskInput } from "./tasksApi";
 import type { TaskListEntry, TaskRow } from "./taskView";
 import {
@@ -68,7 +69,7 @@ export default memo(function TaskVirtualList({
   listRef,
   scroller,
   showListName,
-  changing,
+  pendingIds,
   selectedTaskId,
   onTaskSelect,
   onCompletionChange,
@@ -80,7 +81,7 @@ export default memo(function TaskVirtualList({
   listRef: Ref<VirtuosoHandle>;
   scroller: HTMLElement;
   showListName: boolean;
-  changing: boolean;
+  pendingIds: string[];
   selectedTaskId: string | null;
   onTaskSelect: (id: string) => void;
   onCompletionChange: ChangeTaskCompletion;
@@ -97,7 +98,8 @@ export default memo(function TaskVirtualList({
       }),
     [language],
   );
-  const today = getLocalToday();
+  const { preferences } = useUserPreferences();
+  const today = Date.parse(getToday(preferences.timeZone));
   const sidebarVisible = useMediaQuery(taskSidebarMedia);
   const menu = useTaskActionsMenu(scroller);
   const menuEntry =
@@ -165,7 +167,7 @@ export default memo(function TaskVirtualList({
                 }
                 divider={!entry.last}
                 selected={selectedTaskId === entry.task.id}
-                changing={changing}
+                changing={pendingIds.includes(entry.task.id)}
                 showListName={showListName}
                 date={date}
                 today={today}
@@ -182,7 +184,7 @@ export default memo(function TaskVirtualList({
           menuEntry && menuEntry.kind === "task" ? menuEntry.task : undefined
         }
         position={menu.target?.position}
-        changing={changing}
+        changing={!!menu.target && pendingIds.includes(menu.target.taskId)}
         onClose={menu.close}
         onCompletionChange={onCompletionChange}
         onUpdate={onUpdate}

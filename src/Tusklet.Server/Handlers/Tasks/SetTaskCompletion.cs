@@ -27,7 +27,7 @@ namespace Tusklet.Server.Handlers.Tasks
                 {
                     await notifications.TaskCompletedAsync(request.TaskId, change.ListId, request.OwnerId, completedAt, ct);
                 }
-                await publisher.PublishListsAsync([change.ListId], change.ListsChanged, ct);
+                await publisher.PublishListsAsync([change.ListId], change.ListsChanged, ct, change.ListsChanged ? null : request.TaskId);
             }
             return result.HasValue;
         }

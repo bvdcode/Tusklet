@@ -44,6 +44,20 @@ namespace Tusklet.Server.Handlers.Tasks
             List<TaskLink> links = await db.TaskLinks.AsNoTracking().Where(link => link.TaskItemId == task.Id).ToListAsync(ct);
             List<TaskAttachment> attachments = await db.TaskAttachments.AsNoTracking().Where(file => file.TaskItemId == task.Id).ToListAsync(ct);
 
+            List<TaskMemberReminder> reminders = await db.TaskMemberReminders.AsNoTracking().Where(item => item.TaskItemId == task.Id).ToListAsync(ct);
+            foreach (TaskMemberReminder reminder in reminders)
+            {
+                if (ShiftTimestamp(reminder.At, reminder.TimeZone, days) is DateTime nextAt)
+                {
+                    occurrence.MemberReminders.Add(new TaskMemberReminder
+                    {
+                        MemberId = reminder.MemberId,
+                        At = nextAt,
+                        TimeZone = reminder.TimeZone,
+                        Enabled = reminder.Enabled,
+                    });
+                }
+            }
             db.TaskItems.Add(occurrence);
             db.TaskSteps.AddRange(steps.Select((step, position) => new TaskStep
             {
@@ -100,6 +114,12 @@ namespace Tusklet.Server.Handlers.Tasks
                 return false;
             }
 
+            List<TaskMemberReminder> reminders = await db.TaskMemberReminders.Where(item => item.TaskItemId == nextId).ToListAsync(ct);
+            if (reminders.Any(reminder => reminder.UpdatedAt != occurrence.CreatedAt))
+            {
+                return false;
+            }
+            db.TaskMemberReminders.RemoveRange(reminders);
             db.TaskSteps.RemoveRange(steps);
             db.TaskLinks.RemoveRange(occurrence.Links);
             db.TaskAttachments.RemoveRange(attachments.Select(file => new TaskAttachment(file.Id) { TaskItemId = nextId }));
