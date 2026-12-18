@@ -75,8 +75,8 @@ test("shows tasks across lists and lets users sort, group and select a list", as
       requestToken: "test-csrf",
     },
     "/api/tasks/lists": [
-      { id: "inbox", name: "Inbox", isInbox: true },
-      { id: "personal", name: "Personal", isInbox: false },
+      { id: "inbox", name: "Inbox" },
+      { id: "personal", name: "Personal" },
     ],
     "/api/tasks": [
       task,

@@ -97,7 +97,7 @@ export default function ProfilePage({ session, user, pushPermission }: Props) {
                 label={t("profile.defaultTaskList")}
                 value={selected?.id ?? ""}
                 options={[
-                  { value: "", label: t("tasks.noList") },
+                  { value: "", label: t("profile.auto") },
                   ...personalLists.map(({ id, name }) => ({
                     value: id,
                     label: name,

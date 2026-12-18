@@ -52,7 +52,7 @@ Demo mode disables administrator setup and refuses to start with a database cont
 
 ## Shared lists
 
-Choose **… → Share…** beside a list in the sidebar, then create and copy an invitation link. When the sidebar is hidden, open the lists from **Task lists** in the toolbar. Each link admits one recipient and expires after seven days. The recipient signs in and returns to the invitation to select **Join list**. If OpenID account creation is enabled, the recipient can sign in for the first time directly from the invitation. The personal Inbox stays private.
+Choose **… → Share…** beside a list in the sidebar, then create and copy an invitation link. When the sidebar is hidden, open the lists from **Task lists** in the toolbar. Each link admits one recipient and expires after seven days. The recipient signs in and returns to the invitation to select **Join list**. If OpenID account creation is enabled, the recipient can sign in for the first time directly from the invitation.
 
 Members can edit tasks and checklist steps. The owner manages invitations and participants, renames or deletes the list, and moves tasks between their own lists. Members can leave from the list menu. Revoking invite links leaves current members in place. Removing a member ends their access.
 
@@ -77,7 +77,7 @@ If Tusklet runs behind a reverse proxy, open **Administration → Trusted proxy*
 
 Enable **MCP → Allow MCP access** in **Profile settings**, copy the server URL, and add it to a client that supports Streamable HTTP with OAuth. Sign in to Tusklet and approve the connection when prompted. The client can read your task lists, find and inspect tasks, create or edit tasks, and complete or reopen them.
 
-Choose a private list under **Profile settings → Tasks → Default list** to preselect it in **All tasks** and use it for MCP requests that omit the list. Choose **No list** to clear the default. `create_task` returns the list name and a direct link to the new task.
+Choose a private list under **Profile settings → Tasks → Default list** to preselect it in **All tasks** and use it for MCP requests that omit the list. With **Auto**, new tasks go to the first private list in sidebar order. If there are no private lists, Tusklet creates an **Inbox**. You can rename it or move its tasks to another list when deleting it. `create_task` returns the list name and a direct link to the new task.
 
 To disconnect a client, go to **Profile settings → Security → Active sessions**. Turning off MCP disconnects all MCP clients from your account.
 

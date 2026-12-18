@@ -61,8 +61,7 @@ export default function TaskDetailsContent({
   const [dueDateAnchor, setDueDateAnchor] = useState<HTMLElement | null>(null);
   const [listAnchor, setListAnchor] = useState<HTMLElement | null>(null);
   const list = lists.find((item) => item.id === task.listId);
-  const member = list?.isMember === true;
-  const destinations = lists.filter((list) => !list.isMember && !list.isInbox);
+  const destinations = lists.filter((list) => !list.isMember);
   const move = useMutation({
     meta: { errorTitle: "tasks.updateError" },
     mutationFn: (listId: string) => onUpdate(task.id, { listId }),
@@ -133,7 +132,7 @@ export default function TaskDetailsContent({
             pending={completionPending}
             onChange={onCompletionChange}
           />
-          {member ? (
+          {!task.canMove ? (
             <ListItem>
               <ListItemText
                 primary={t("tasks.list")}
@@ -141,36 +140,34 @@ export default function TaskDetailsContent({
               />
             </ListItem>
           ) : (
-            destinations.length > 0 && (
-              <ListItem disablePadding>
-                <ListItemButton
-                  id={listButtonId}
-                  disabled={move.isPending}
-                  aria-haspopup="menu"
-                  aria-expanded={listAnchor !== null}
-                  aria-controls={listAnchor ? menuId : undefined}
-                  onClick={(event) => setListAnchor(event.currentTarget)}
-                >
-                  <ListItemText
-                    primary={t("tasks.list")}
-                    secondary={
-                      <Stack
-                        component="span"
-                        direction="row"
-                        sx={{ alignItems: "center", gap: 0.5 }}
-                      >
-                        <span>{task.listName || t("tasks.noList")}</span>
-                        <KeyboardArrowDownRounded
-                          fontSize="small"
-                          color="action"
-                          sx={{ flexShrink: 0 }}
-                        />
-                      </Stack>
-                    }
-                  />
-                </ListItemButton>
-              </ListItem>
-            )
+            <ListItem disablePadding>
+              <ListItemButton
+                id={listButtonId}
+                disabled={move.isPending}
+                aria-haspopup="menu"
+                aria-expanded={listAnchor !== null}
+                aria-controls={listAnchor ? menuId : undefined}
+                onClick={(event) => setListAnchor(event.currentTarget)}
+              >
+                <ListItemText
+                  primary={t("tasks.list")}
+                  secondary={
+                    <Stack
+                      component="span"
+                      direction="row"
+                      sx={{ alignItems: "center", gap: 0.5 }}
+                    >
+                      <span>{task.listName}</span>
+                      <KeyboardArrowDownRounded
+                        fontSize="small"
+                        color="action"
+                        sx={{ flexShrink: 0 }}
+                      />
+                    </Stack>
+                  }
+                />
+              </ListItemButton>
+            </ListItem>
           )}
           <ListItem disablePadding>
             <ListItemButton
@@ -247,17 +244,6 @@ export default function TaskDetailsContent({
         transformOrigin={{ vertical: "top", horizontal: edge }}
         slotProps={{ list: { id: menuId, "aria-labelledby": listButtonId } }}
       >
-        <MenuItem
-          selected={task.listId === ownerId}
-          onClick={() => {
-            setListAnchor(null);
-            if (task.listId !== ownerId) {
-              move.mutate(ownerId);
-            }
-          }}
-        >
-          {t("tasks.noList")}
-        </MenuItem>
         {destinations.map((list) => (
           <MenuItem
             key={list.id}

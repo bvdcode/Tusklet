@@ -20,7 +20,6 @@ export type TaskList = {
   name: string;
   icon: TaskListIcon | null;
   color: number | null;
-  isInbox: boolean;
   taskCount?: number;
   isMember?: boolean;
   isShared?: boolean;

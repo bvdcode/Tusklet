@@ -5,6 +5,7 @@ using EasyExtensions.Mediator;
 using EasyExtensions.Mediator.Contracts;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Storage;
+using Npgsql.EntityFrameworkCore.PostgreSQL;
 using System.Data;
 using Tusklet.Server.Models.Requests;
 using Tusklet.Server.Realtime;
@@ -18,7 +19,7 @@ namespace Tusklet.Server.Handlers.Tasks
         public async Task<UpdateTaskResult> Handle(UpdateTask request, CancellationToken ct)
         {
             (UpdateTaskResult Status, Guid PreviousListId, Guid ListId, bool Changed) result = request.Input.ListId.HasValue
-                ? await new DefaultListWriteStrategy(db).ExecuteAsync(token => MoveAsync(request, token), ct)
+                ? await new NpgsqlRetryingExecutionStrategy(db).ExecuteAsync(token => MoveAsync(request, token), ct)
                 : await SaveAsync(request, ct);
             if (result is { Changed: true })
             {
@@ -59,9 +60,7 @@ namespace Tusklet.Server.Handlers.Tasks
                 {
                     return (UpdateTaskResult.NotFound, default, default, false);
                 }
-                TaskList? destination = listId == request.OwnerId
-                    ? await db.GetOrCreateInboxAsync(request.OwnerId, ct)
-                    : await db.TaskLists.SingleOrDefaultAsync(list => list.Id == listId && list.OwnerId == request.OwnerId, ct);
+                TaskList? destination = await db.TaskLists.SingleOrDefaultAsync(list => list.Id == listId && list.OwnerId == request.OwnerId, ct);
                 if (destination is null)
                 {
                     return (UpdateTaskResult.NotFound, default, default, false);

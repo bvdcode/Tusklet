@@ -46,9 +46,7 @@ test("moves an unfinished task between the main list and the archive", async () 
           }),
         );
       case "/api/tasks/lists":
-        return Promise.resolve(
-          Response.json([{ id: "inbox", name: "Inbox", isInbox: true }]),
-        );
+        return Promise.resolve(Response.json([{ id: "inbox", name: "Inbox" }]));
       case "/api/tasks":
         return Promise.resolve(Response.json(task.archivedAt ? [] : [task]));
       case "/api/tasks?archived=true":

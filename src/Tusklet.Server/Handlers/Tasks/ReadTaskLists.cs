@@ -22,7 +22,6 @@ namespace Tusklet.Server.Handlers.Tasks
                     Name = list.Name,
                     Icon = list.Icon,
                     Color = list.Color,
-                    IsInbox = list.Id == list.OwnerId,
                     IsMember = list.OwnerId != request.OwnerId,
                     IsShared = list.Members.Any(),
                     TaskCount = db.TaskItems.Count(task => task.TaskListId == list.Id),

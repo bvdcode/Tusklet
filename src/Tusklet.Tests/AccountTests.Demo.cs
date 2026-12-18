@@ -102,8 +102,8 @@ namespace Tusklet.Tests
                 Assert.That(preferences.GetProperty("taskGrouping").GetString(), Is.EqualTo("status"));
                 Assert.That(preferences.GetProperty("timeZone").GetString(), Is.EqualTo(timeZone));
                 Assert.That(lists, Has.Length.EqualTo(13));
-                Assert.That(lists[0].IsInbox, Is.True);
-                Assert.That(lists.Skip(1).All(list => list.Icon.HasValue && list.Color.HasValue), Is.True);
+                Assert.That(lists[0].Name, Is.EqualTo("Inbox"));
+                Assert.That(lists.All(list => list.Icon.HasValue && list.Color.HasValue), Is.True);
                 Assert.That(tasks.Length + archived.Length, Is.EqualTo(72));
                 Assert.That(archived, Has.Length.EqualTo(5));
                 Assert.That(tasks.Any(task => !task.IsCompleted && task.DueDate < localToday), Is.True);

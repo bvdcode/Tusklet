@@ -291,7 +291,6 @@ export default function TaskListManagement({
         <DeleteTaskListDialog
           key={deleting.id}
           list={deleting}
-          ownerId={ownerId}
           destinations={lists.filter(
             (list) => list.id !== deleting.id && !list.isMember,
           )}

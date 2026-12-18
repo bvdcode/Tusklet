@@ -18,7 +18,6 @@ import { isPersonalTaskList } from "./taskLists";
 import type { CreateTaskInput, TaskList } from "./tasksApi";
 
 type Props = {
-  ownerId: string;
   listId: string | null;
   lists: TaskList[];
   saving: boolean;
@@ -27,7 +26,6 @@ type Props = {
 };
 
 export default function CreateTaskDialog({
-  ownerId,
   listId,
   lists,
   saving,
@@ -37,9 +35,9 @@ export default function CreateTaskDialog({
   const { t } = useTranslation();
   const { preferences, changePreference } = useUserPreferences();
   const { taskDueDateShortcut, defaultTaskListId } = preferences;
-  const preferred = lists.find(
-    (list) => list.id === defaultTaskListId && isPersonalTaskList(list),
-  );
+  const personal = lists.filter(isPersonalTaskList);
+  const preferred =
+    personal.find((list) => list.id === defaultTaskListId) ?? personal[0];
   const titleId = useId();
   const [dueDate, setDueDate] = useState(() => ({
     value: getShortcutDate(taskDueDateShortcut),
@@ -95,14 +93,14 @@ export default function CreateTaskDialog({
                 select
                 name="listId"
                 label={t("tasks.list")}
-                defaultValue={preferred?.id ?? ownerId}
+                defaultValue={preferred?.id ?? ""}
                 disabled={saving}
                 slotProps={{
                   select: { native: true },
                   inputLabel: { shrink: true },
                 }}
               >
-                <option value={ownerId}>{t("tasks.noList")}</option>
+                {!preferred && <option value="">{t("profile.auto")}</option>}
                 {lists.map((list) => (
                   <option key={list.id} value={list.id}>
                     {list.name}

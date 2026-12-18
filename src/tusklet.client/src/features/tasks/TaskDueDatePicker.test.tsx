@@ -59,7 +59,7 @@ test("reports a failed due-date save outside the picker and keeps the picker ope
           requestToken: "test-csrf",
         });
       case "/api/tasks/lists":
-        return Response.json([{ id: "inbox", name: "Inbox", isInbox: true }]);
+        return Response.json([{ id: "inbox", name: "Inbox" }]);
       case "/api/tasks":
         return Response.json([task]);
       case "/api/tasks/task": {

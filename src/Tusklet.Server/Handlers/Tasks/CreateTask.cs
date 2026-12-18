@@ -4,7 +4,9 @@
 using EasyExtensions.Mediator;
 using EasyExtensions.Mediator.Contracts;
 using Microsoft.EntityFrameworkCore;
-using Npgsql;
+using Microsoft.EntityFrameworkCore.Storage;
+using Npgsql.EntityFrameworkCore.PostgreSQL;
+using System.Data;
 using Tusklet.Server.Handlers.Notifications;
 using Tusklet.Server.Models.Requests;
 using Tusklet.Server.Notifications;
@@ -14,24 +16,36 @@ namespace Tusklet.Server.Handlers.Tasks
 {
     internal record CreateTask(Guid OwnerId, CreateTaskInput Input) : IRequest<TaskItem?>;
 
-    internal class CreateTaskHandler(TuskletDbContext db, ILogger<CreateTaskHandler> logger, TaskWorkspacePublisher publisher,
+    internal class CreateTaskHandler(TuskletDbContext db, TaskWorkspacePublisher publisher,
         PushNotifications notifications)
         : IRequestHandler<CreateTask, TaskItem?>
     {
         public async Task<TaskItem?> Handle(CreateTask request, CancellationToken ct)
         {
-            try
+            TaskItem? task = request.Input.ListId.HasValue
+                ? await CreateAsync(request, ct)
+                : await new NpgsqlRetryingExecutionStrategy(db).ExecuteAsync(token => CreateInDefaultListAsync(request, token), ct);
+            if (task is null)
             {
-                return await CreateAsync(request, ct);
+                return null;
             }
-            catch (DbUpdateException exception) when ((request.Input.ListId is null || request.Input.ListId == request.OwnerId)
-                && exception.InnerException is PostgresException
-                { SqlState: PostgresErrorCodes.UniqueViolation, ConstraintName: "PK_task_lists" })
+
+            Guid[] audience = await publisher.AudienceAsync([task.TaskListId], ct);
+            if (audience.Length > 1)
             {
-                logger.LogInformation("Reusing the task list created by a concurrent request");
-                db.ChangeTracker.Clear();
-                return await CreateAsync(request, ct);
+                await notifications.SendAsync(new SendTaskCreationPush(task.Id, task.TaskListId, request.OwnerId, task.CreatedAt, audience), ct);
             }
+            await publisher.PublishAsync(audience, true);
+            return task;
+        }
+
+        private async Task<TaskItem?> CreateInDefaultListAsync(CreateTask request, CancellationToken ct)
+        {
+            db.ChangeTracker.Clear();
+            await using IDbContextTransaction transaction = await db.Database.BeginTransactionAsync(IsolationLevel.Serializable, ct);
+            TaskItem? task = await CreateAsync(request, ct);
+            await transaction.CommitAsync(ct);
+            return task;
         }
 
         private async Task<TaskItem?> CreateAsync(CreateTask request, CancellationToken ct)
@@ -57,12 +71,6 @@ namespace Tusklet.Server.Handlers.Tasks
             };
             db.TaskItems.Add(task);
             await db.SaveChangesAsync(ct);
-            Guid[] audience = await publisher.AudienceAsync([task.TaskListId], ct);
-            if (audience.Length > 1)
-            {
-                await notifications.SendAsync(new SendTaskCreationPush(task.Id, task.TaskListId, request.OwnerId, task.CreatedAt, audience), ct);
-            }
-            await publisher.PublishAsync(audience, true);
             return task;
         }
     }

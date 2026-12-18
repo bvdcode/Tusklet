@@ -68,7 +68,7 @@ test("uses workspace shortcuts, skips group headings and requires confirmation f
           requestToken: "test-csrf",
         },
       ],
-      ["/api/tasks/lists", [{ id: "inbox", name: "Inbox", isInbox: true }]],
+      ["/api/tasks/lists", [{ id: "inbox", name: "Inbox" }]],
       ["/api/tasks", tasks],
     ]);
     return Promise.resolve(Response.json(responses.get(path)));

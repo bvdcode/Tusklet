@@ -21,10 +21,7 @@ export default function LanguageSettings() {
     <PreferenceSelect
       label={t("profile.language")}
       value={preferences.language}
-      options={[
-        { value: "auto", label: t("profile.autoLanguage") },
-        ...nativeOptions,
-      ]}
+      options={[{ value: "auto", label: t("profile.auto") }, ...nativeOptions]}
       onChange={(value) => {
         if (isLanguagePreference(value)) {
           changePreference({ key: "language", value });

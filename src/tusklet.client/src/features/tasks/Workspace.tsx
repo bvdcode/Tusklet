@@ -64,12 +64,11 @@ export default function Workspace(account: AccountPage) {
   const listQuery = taskListsQuery(ownerId);
   const lists = useQuery(listQuery);
   const taskLists = lists.data ?? [];
-  const namedLists = taskLists.filter((list) => !list.isInbox);
   const taskGrouping =
-    namedLists.length === 0 && preferences.taskGrouping === "list"
+    taskLists.length === 0 && preferences.taskGrouping === "list"
       ? "none"
       : preferences.taskGrouping;
-  const active = namedLists.find((list) => list.id === filters.listId);
+  const active = taskLists.find((list) => list.id === filters.listId);
   const taskRows = useTaskWorkspaceRows(
     ownerId,
     lists.data,
@@ -84,9 +83,9 @@ export default function Workspace(account: AccountPage) {
   const loadError = lists.isLoadingError ? lists.error : taskRows.loadError;
   const hasEntries = entries.length > 0;
   const currentTask = useSelectedTask(ownerId, taskId, taskRows);
-  const listPanel = useTaskListPanel(namedLists.length > 0);
+  const listPanel = useTaskListPanel(taskLists.length > 0);
   const listFilter = {
-    lists: namedLists,
+    lists: taskLists,
     activeId: active?.id ?? "",
     onListChange: filters.setListId,
     listPanel,
@@ -288,9 +287,8 @@ export default function Workspace(account: AccountPage) {
       )}
       {creating && (
         <CreateTaskDialog
-          ownerId={ownerId}
           listId={active?.id ?? null}
-          lists={active ? [] : namedLists}
+          lists={active ? [] : taskLists}
           saving={create.isPending}
           onSave={create.mutate}
           onClose={() => setCreating(false)}

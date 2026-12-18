@@ -64,7 +64,7 @@ test("edits a task checklist and updates progress in details and the list", asyn
           requestToken: "test-csrf",
         });
       case "/api/tasks/lists":
-        return Response.json([{ id: "inbox", name: "Inbox", isInbox: true }]);
+        return Response.json([{ id: "inbox", name: "Inbox" }]);
       case "/api/tasks":
         return Response.json([task]);
       case "/api/tasks/print/steps": {
