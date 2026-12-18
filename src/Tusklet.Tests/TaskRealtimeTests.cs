@@ -45,9 +45,9 @@ namespace Tusklet.Tests
             using HttpResponseMessage foreign = await owner.SendAsync(foreignRequest);
             Assert.That(foreign.StatusCode, Is.EqualTo(HttpStatusCode.Forbidden));
 
-            Channel<(bool ListsChanged, string? Origin)> ownerEvents = Channel.CreateUnbounded<(bool, string?)>();
-            Channel<(bool ListsChanged, string? Origin)> peerEvents = Channel.CreateUnbounded<(bool, string?)>();
-            Channel<(bool ListsChanged, string? Origin)> otherEvents = Channel.CreateUnbounded<(bool, string?)>();
+            Channel<(bool ListsChanged, string? Origin, Guid? TaskId)> ownerEvents = Channel.CreateUnbounded<(bool, string?, Guid?)>();
+            Channel<(bool ListsChanged, string? Origin, Guid? TaskId)> peerEvents = Channel.CreateUnbounded<(bool, string?, Guid?)>();
+            Channel<(bool ListsChanged, string? Origin, Guid? TaskId)> otherEvents = Channel.CreateUnbounded<(bool, string?, Guid?)>();
             await using HubConnection ownerHub = CreateHub(factory, owner.BaseAddress!, setup, ownerEvents.Writer);
             await using HubConnection peerHub = CreateHub(factory, owner.BaseAddress!, setup, peerEvents.Writer);
             await using HubConnection otherHub = CreateHub(factory, other.BaseAddress!, login, otherEvents.Writer);
@@ -59,37 +59,37 @@ namespace Tusklet.Tests
             using HttpResponseMessage created = await SendAsync(owner, HttpMethod.Post, "/api/tasks", ownerToken,
                 new { title = "First workspace task" }, "owner-origin");
             Assert.That(created.StatusCode, Is.EqualTo(HttpStatusCode.Created));
-            Assert.That(await ownerEvents.Reader.ReadAsync(timeout.Token), Is.EqualTo((true, "owner-origin")));
-            Assert.That(await peerEvents.Reader.ReadAsync(timeout.Token), Is.EqualTo((true, "owner-origin")));
+            Assert.That(await ownerEvents.Reader.ReadAsync(timeout.Token), Is.EqualTo((true, "owner-origin", (Guid?)null)));
+            Assert.That(await peerEvents.Reader.ReadAsync(timeout.Token), Is.EqualTo((true, "owner-origin", (Guid?)null)));
 
             TaskItemSummaryDto[]? tasks = await owner.GetFromJsonAsync<TaskItemSummaryDto[]>("/api/tasks", timeout.Token);
             Guid taskId = tasks!.Single().Id;
             using HttpResponseMessage changed = await SendAsync(owner, HttpMethod.Patch, $"/api/tasks/{taskId}", ownerToken,
                 new { title = "Updated workspace task" });
             Assert.That(changed.StatusCode, Is.EqualTo(HttpStatusCode.NoContent));
-            Assert.That(await ownerEvents.Reader.ReadAsync(timeout.Token), Is.EqualTo((false, (string?)null)));
-            Assert.That(await peerEvents.Reader.ReadAsync(timeout.Token), Is.EqualTo((false, (string?)null)));
+            Assert.That(await ownerEvents.Reader.ReadAsync(timeout.Token), Is.EqualTo((false, (string?)null, (Guid?)taskId)));
+            Assert.That(await peerEvents.Reader.ReadAsync(timeout.Token), Is.EqualTo((false, (string?)null, (Guid?)taskId)));
             TaskItemSummaryDto[]? updated = await owner.GetFromJsonAsync<TaskItemSummaryDto[]>("/api/tasks", timeout.Token);
             Assert.That(updated?.Single().Title, Is.EqualTo("Updated workspace task"));
 
             using HttpResponseMessage completed = await SendAsync(owner, HttpMethod.Put, $"/api/tasks/{taskId}/completion",
                 ownerToken, new { isCompleted = true }, "owner-origin");
             Assert.That(completed.StatusCode, Is.EqualTo(HttpStatusCode.NoContent));
-            Assert.That(await peerEvents.Reader.ReadAsync(timeout.Token), Is.EqualTo((false, "owner-origin")));
+            Assert.That(await peerEvents.Reader.ReadAsync(timeout.Token), Is.EqualTo((false, "owner-origin", (Guid?)taskId)));
 
             using HttpResponseMessage deleted = await SendAsync(owner, HttpMethod.Delete, $"/api/tasks/{taskId}",
                 ownerToken, origin: "owner-origin");
             Assert.That(deleted.StatusCode, Is.EqualTo(HttpStatusCode.NoContent));
-            Assert.That(await peerEvents.Reader.ReadAsync(timeout.Token), Is.EqualTo((true, "owner-origin")));
+            Assert.That(await peerEvents.Reader.ReadAsync(timeout.Token), Is.EqualTo((true, "owner-origin", (Guid?)null)));
 
             using HttpResponseMessage otherCreated = await SendAsync(other, HttpMethod.Post, "/api/tasks", otherToken,
                 new { title = "Another account's task" }, "other-origin");
             Assert.That(otherCreated.StatusCode, Is.EqualTo(HttpStatusCode.Created));
-            Assert.That(await otherEvents.Reader.ReadAsync(timeout.Token), Is.EqualTo((true, "other-origin")));
+            Assert.That(await otherEvents.Reader.ReadAsync(timeout.Token), Is.EqualTo((true, "other-origin", (Guid?)null)));
         }
 
         private static HubConnection CreateHub(TuskletFactory factory, Uri baseAddress, HttpResponseMessage login,
-            ChannelWriter<(bool, string?)> events)
+            ChannelWriter<(bool, string?, Guid?)> events)
         {
             string cookie = login.Headers.GetValues("Set-Cookie")
                 .Single(value => value.StartsWith("__Host-Tusklet.Session=", StringComparison.Ordinal)).Split(';', 2)[0];
@@ -108,7 +108,7 @@ namespace Tusklet.Tests
                     return await client.ConnectAsync(context.Uri, cancellationToken);
                 };
             }).Build();
-            hub.On<bool, string?>("WorkspaceChanged", (listsChanged, origin) => events.TryWrite((listsChanged, origin)));
+            hub.On<bool, string?, Guid?>("WorkspaceChanged", (listsChanged, origin, taskId) => events.TryWrite((listsChanged, origin, taskId)));
             return hub;
         }
 

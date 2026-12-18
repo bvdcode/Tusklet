@@ -7,6 +7,7 @@ import {
   type TaskList,
   type UpdateTaskInput,
 } from "./tasksApi";
+import { updateCachedTask } from "./taskCache";
 import type { TaskRow } from "./taskView";
 import useTaskRequest from "./useTaskRequest";
 import useTaskUndoNotice from "./useTaskUndoNotice";
@@ -74,9 +75,19 @@ export default function useWorkspaceTaskUpdates(
     }
 
     await updateTask(id, input, request());
-    if (input.isArchived !== undefined) {
+    const { isArchived, reminder, listId, expectedListId, ...fields } = input;
+    if (isArchived !== undefined || listId || expectedListId) {
       closeDetails(id);
+      await client.invalidateQueries({ queryKey: [...taskItemsKey, ownerId] });
+      return;
     }
-    await client.invalidateQueries({ queryKey: [...taskItemsKey, ownerId] });
+    updateCachedTask(client, ownerId, id, (item) => ({
+      ...item,
+      ...fields,
+      ...(reminder && {
+        reminderEnabled: reminder.at !== null,
+        reminderAt: reminder.at ?? item.reminderAt,
+      }),
+    }));
   };
 }

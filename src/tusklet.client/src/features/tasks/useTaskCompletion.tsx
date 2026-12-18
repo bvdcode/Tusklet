@@ -1,6 +1,7 @@
 import { useMutation, useQueryClient } from "@tanstack/react-query";
-import { useCallback, useEffect, useRef } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
+import { refreshTask } from "./taskCache";
 import TaskCompletionSound from "./TaskCompletionSound";
 import { setTaskCompletion, taskItemsKey, taskListsKey } from "./tasksApi";
 import type { TaskRow } from "./taskView";
@@ -32,9 +33,12 @@ export default function useTaskCompletion(
     };
   }, []);
 
-  const { mutate, isPending } = useMutation({
+  const [pendingIds, setPendingIds] = useState<string[]>([]);
+  const { mutate } = useMutation({
     meta: { errorTitle: "tasks.updateError" },
-    scope: { id: `task-completion:${ownerId}` },
+    onMutate: ({ task }) => setPendingIds((ids) => [...ids, task.id]),
+    onSettled: (_, _error, { task }) =>
+      setPendingIds((ids) => ids.filter((id) => id !== task.id)),
     mutationFn: ({
       task,
       isCompleted,
@@ -43,8 +47,7 @@ export default function useTaskCompletion(
       isCompleted: boolean;
       undo: boolean;
     }) => setTaskCompletion(task.id, isCompleted, taskRequest()),
-    onSuccess: (_, { task, isCompleted, undo }) => {
-      const itemsKey = [...taskItemsKey, ownerId];
+    onSuccess: async (_, { task, isCompleted, undo }) => {
       if (mounted.current && !undo) {
         if (isCompleted) {
           void sound.current.play();
@@ -57,12 +60,14 @@ export default function useTaskCompletion(
           () => mutate({ task, isCompleted: !isCompleted, undo: true }),
         );
       }
-      if (task.recurrence) {
-        void queryClient.invalidateQueries({
-          queryKey: [...taskListsKey, ownerId],
-        });
+      if (!task.recurrence) {
+        return refreshTask(queryClient, ownerId, task.id);
       }
-      return queryClient.invalidateQueries({ queryKey: itemsKey });
+      await Promise.all(
+        [taskItemsKey, taskListsKey].map((key) =>
+          queryClient.invalidateQueries({ queryKey: [...key, ownerId] }),
+        ),
+      );
     },
   });
 
@@ -77,5 +82,5 @@ export default function useTaskCompletion(
     [dismiss, mutate],
   );
 
-  return { changeCompletion, isPending };
+  return { changeCompletion, pendingIds };
 }

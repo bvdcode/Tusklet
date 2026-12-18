@@ -23,7 +23,9 @@ namespace Tusklet.Server.Handlers.Tasks
                 : await SaveAsync(request, ct);
             if (result is { Changed: true })
             {
-                await publisher.PublishListsAsync([result.PreviousListId, result.ListId], result.PreviousListId != result.ListId, ct);
+                bool moved = result.PreviousListId != result.ListId;
+                Guid? changedTaskId = moved || request.Input.IsArchived.HasValue ? null : request.TaskId;
+                await publisher.PublishListsAsync([result.PreviousListId, result.ListId], moved, ct, changedTaskId);
             }
             return result.Status;
         }

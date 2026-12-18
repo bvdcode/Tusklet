@@ -63,7 +63,7 @@ namespace Tusklet.Server.Handlers.Notifications
                 }
                 if (await RecordDeliveryAsync(reminder.TaskId, reminder.MemberReminderId, reminder.At, now, ct))
                 {
-                    await publisher.PublishAsync(reminder.UserId, false);
+                    await publisher.PublishAsync(reminder.UserId, false, reminder.TaskId);
                     sent++;
                 }
             }

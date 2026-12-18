@@ -5,6 +5,6 @@ namespace Tusklet.Server.Realtime
 {
     public interface ITaskWorkspaceClient
     {
-        Task WorkspaceChanged(bool listsChanged, string? originConnectionId);
+        Task WorkspaceChanged(bool listsChanged, string? originConnectionId, Guid? taskId);
     }
 }

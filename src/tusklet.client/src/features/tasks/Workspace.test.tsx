@@ -84,6 +84,7 @@ test("shows tasks across lists and lets users sort, group and select a list", as
       personalTask,
     ],
     "/api/tasks?listId=personal": [personalTask],
+    "/api/tasks?taskId=first": [task],
     [groupingEndpoint]: null,
     "/api/auth/preferences/taskSorting": null,
     "/api/auth/preferences/taskListId": null,
@@ -106,6 +107,8 @@ test("shows tasks across lists and lets users sort, group and select a list", as
       );
     },
   );
+  const allTaskReads = () =>
+    fetchTasks.mock.calls.filter(([url]) => url === "/api/tasks").length;
   vi.stubGlobal("fetch", fetchTasks);
   renderApp("/tasks/first");
 
@@ -114,9 +117,7 @@ test("shows tasks across lists and lets users sort, group and select a list", as
     { name: "Zebra" },
     { timeout: 3000 },
   );
-  expect(
-    fetchTasks.mock.calls.filter(([url]) => url === "/api/tasks"),
-  ).toHaveLength(1);
+  expect(allTaskReads()).toBe(1);
   const scroller = screen.getByRole("region", { name: "Tasks" });
   const scrollTo = vi.fn();
   Object.defineProperty(scroller, "scrollTo", { value: scrollTo });
@@ -191,6 +192,7 @@ test("shows tasks across lists and lets users sort, group and select a list", as
   fireEvent.click(await screen.findByRole("button", { name: "Undo" }));
   await within(card).findByRole("button", { name: "Complete Zebra" });
   expect(task.isCompleted).toBe(false);
+  expect(allTaskReads()).toBe(1);
   fireEvent.click(within(scroller).getByRole("button", { name: "Zebra" }));
   await waitFor(() => expect(screen.queryByRole("complementary")).toBeNull());
 
@@ -288,9 +290,7 @@ test("shows tasks across lists and lets users sort, group and select a list", as
   ).toBeTruthy();
   await waitFor(() => expect(screen.queryByRole("menu")).toBeNull());
 
-  const taskReads = fetchTasks.mock.calls.filter(
-    ([url]) => url === "/api/tasks",
-  ).length;
+  const taskReads = allTaskReads();
   fireEvent.click(filters);
   const selector = screen.getByRole("combobox", { name: "Task list" });
   fireEvent.mouseDown(selector);
@@ -301,9 +301,7 @@ test("shows tasks across lists and lets users sort, group and select a list", as
   expect(screen.queryByText("Zebra")).toBeNull();
   expect(within(header).queryByText("To do (2)")).toBeNull();
   expect(await within(header).findByText("Completed (1)")).toBeTruthy();
-  expect(
-    fetchTasks.mock.calls.filter(([url]) => url === "/api/tasks"),
-  ).toHaveLength(taskReads);
+  expect(allTaskReads()).toBe(taskReads);
   expect(
     fetchTasks.mock.calls.filter(
       ([url]) => url === "/api/tasks?listId=personal",

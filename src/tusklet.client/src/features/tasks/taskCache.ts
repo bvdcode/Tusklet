@@ -1,0 +1,48 @@
+import { isCancelledError, type QueryClient } from "@tanstack/react-query";
+import { readTaskItems, taskItemsKey, type TaskItem } from "./tasksApi";
+
+export function updateCachedTask(
+  client: QueryClient,
+  ownerId: string,
+  id: string,
+  update: (task: TaskItem) => TaskItem,
+) {
+  client.setQueriesData<TaskItem[]>(
+    { queryKey: [...taskItemsKey, ownerId] },
+    (items) => {
+      if (!items) {
+        return;
+      }
+      const index = items.findIndex((item) => item.id === id);
+      if (index < 0) {
+        return;
+      }
+      const result = items.slice();
+      result[index] = update(items[index]);
+      return result;
+    },
+  );
+}
+
+export async function refreshTask(
+  client: QueryClient,
+  ownerId: string,
+  id: string,
+) {
+  const queryKey = [...taskItemsKey, ownerId, "detail", id];
+  await client.cancelQueries({ queryKey });
+  try {
+    const [task] = await client.fetchQuery({
+      queryKey,
+      queryFn: ({ signal }) => readTaskItems(signal, undefined, false, id),
+      retry: false,
+    });
+    if (task) {
+      updateCachedTask(client, ownerId, id, () => task);
+    }
+  } catch (error) {
+    if (!isCancelledError(error)) {
+      throw error;
+    }
+  }
+}
