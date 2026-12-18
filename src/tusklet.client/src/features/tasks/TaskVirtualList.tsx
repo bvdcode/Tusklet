@@ -12,7 +12,8 @@ import {
 } from "react-virtuoso";
 import TaskActionsMenu from "./TaskActionsMenu";
 import TaskListRow from "./TaskListRow";
-import { getLocalToday } from "./taskDueDate";
+import { useUserPreferences } from "../accounts/userPreferences";
+import { getToday } from "./taskCalendar";
 import type { UpdateTaskInput } from "./tasksApi";
 import type { TaskListEntry, TaskRow } from "./taskView";
 import {
@@ -97,7 +98,8 @@ export default memo(function TaskVirtualList({
       }),
     [language],
   );
-  const today = getLocalToday();
+  const { preferences } = useUserPreferences();
+  const today = Date.parse(getToday(preferences.timeZone));
   const sidebarVisible = useMediaQuery(taskSidebarMedia);
   const menu = useTaskActionsMenu(scroller);
   const menuEntry =

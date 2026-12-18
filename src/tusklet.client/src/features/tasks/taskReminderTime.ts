@@ -1,9 +1,4 @@
-import dayjs from "dayjs";
-import timezone from "dayjs/plugin/timezone";
-import utc from "dayjs/plugin/utc";
-
-dayjs.extend(utc);
-dayjs.extend(timezone);
+import { dayjs } from "./taskCalendar";
 
 const morning = "09:00";
 export const reminderInputFormat = "YYYY-MM-DDTHH:mm";

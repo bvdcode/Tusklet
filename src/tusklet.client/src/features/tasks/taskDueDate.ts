@@ -1,3 +1,5 @@
+import { getToday } from "./taskCalendar";
+
 export const dueDateShortcuts = ["today", "tomorrow", "week", "month"] as const;
 export const longDueDateShortcuts = ["twoMonths", "halfYear", "year"] as const;
 export type TaskDueDateShortcut =
@@ -5,13 +7,11 @@ export type TaskDueDateShortcut =
   | (typeof longDueDateShortcuts)[number]
   | "none";
 
-export function getLocalToday() {
-  const now = new Date();
-  return Date.UTC(now.getFullYear(), now.getMonth(), now.getDate());
-}
-
-export function getShortcutDate(shortcut: TaskDueDateShortcut) {
-  const date = new Date(getLocalToday());
+export function getShortcutDate(
+  shortcut: TaskDueDateShortcut,
+  timeZone: string,
+) {
+  const date = new Date(getToday(timeZone));
   switch (shortcut) {
     case "none":
       return "";

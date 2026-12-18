@@ -25,7 +25,9 @@ import TaskMetadata from "./TaskMetadata";
 import TaskReminder from "./TaskReminder";
 import TaskStatus from "./TaskStatus";
 import TaskTextEditor from "./TaskTextEditor";
-import { dueDateColor, getLocalToday } from "./taskDueDate";
+import { useUserPreferences } from "../accounts/userPreferences";
+import { getToday } from "./taskCalendar";
+import { dueDateColor } from "./taskDueDate";
 import type { TaskList, UpdateTaskInput } from "./tasksApi";
 import type { TaskRow } from "./taskView";
 import type { ChangeTaskCompletion } from "./useTaskCompletion";
@@ -54,6 +56,7 @@ export default function TaskDetailsContent({
   compact: boolean;
 }) {
   const { t, i18n } = useTranslation();
+  const { preferences } = useUserPreferences();
   const edge = useTheme().direction === "rtl" ? "left" : "right";
   const draftId = `${ownerId}:${task.id}`;
   const menuId = useId();
@@ -194,7 +197,7 @@ export default function TaskDetailsContent({
                         variant="body2"
                         color={dueDateColor(
                           task.dueDate,
-                          getLocalToday(),
+                          Date.parse(getToday(preferences.timeZone)),
                           task.isCompleted || task.archivedAt != null,
                         )}
                       >

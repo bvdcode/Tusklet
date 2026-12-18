@@ -18,6 +18,7 @@ import {
 } from "@mui/material";
 import { useMutation } from "@tanstack/react-query";
 import { useTranslation } from "react-i18next";
+import { useUserPreferences } from "../accounts/userPreferences";
 import { getShortcutDate } from "./taskDueDate";
 import type { UpdateTaskInput } from "./tasksApi";
 import type { TaskRow } from "./taskView";
@@ -59,6 +60,7 @@ export default function TaskActionsMenu({
   onDelete: (task: TaskRow) => void;
 }) {
   const { t } = useTranslation();
+  const { preferences } = useUserPreferences();
   const update = useMutation({
     meta: { errorTitle: "tasks.updateError" },
     mutationFn: ({ id, input }: { id: string; input: UpdateTaskInput }) =>
@@ -123,7 +125,7 @@ export default function TaskActionsMenu({
       </MenuItem>
       <Divider component="li" />
       {dates.map(({ shortcut, label, Icon }) => {
-        const dueDate = getShortcutDate(shortcut);
+        const dueDate = getShortcutDate(shortcut, preferences.timeZone);
         return (
           <MenuItem
             key={shortcut}

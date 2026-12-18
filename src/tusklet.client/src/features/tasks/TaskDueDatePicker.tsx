@@ -12,7 +12,8 @@ import {
 import { AdapterDayjs } from "@mui/x-date-pickers/AdapterDayjs";
 import { DateCalendar } from "@mui/x-date-pickers/DateCalendar";
 import { LocalizationProvider } from "@mui/x-date-pickers/LocalizationProvider";
-import dayjs from "dayjs";
+import { useUserPreferences } from "../accounts/userPreferences";
+import { dayjs } from "./taskCalendar";
 import "dayjs/locale/ar";
 import "dayjs/locale/bn";
 import "dayjs/locale/es";
@@ -50,6 +51,9 @@ export default function TaskDueDatePicker({
 }) {
   const { t, i18n } = useTranslation();
   const theme = useTheme();
+  const {
+    preferences: { timeZone },
+  } = useUserPreferences();
   const phone = useMediaQuery(theme.breakpoints.down("sm"));
   const edge = theme.direction === "rtl" ? "left" : "right";
   const title = useId();
@@ -79,7 +83,8 @@ export default function TaskDueDatePicker({
             }}
           >
             <DateCalendar
-              value={value ? dayjs(value) : null}
+              timezone={timeZone}
+              value={value ? dayjs.tz(value, timeZone) : null}
               views={["year", "day"]}
               openTo="day"
               disabled={saving}
@@ -98,7 +103,7 @@ export default function TaskDueDatePicker({
           </LocalizationProvider>
           <DueDateShortcutButtons
             disabled={saving}
-            onSelect={(shortcut) => onSave(getShortcutDate(shortcut))}
+            onSelect={(shortcut) => onSave(getShortcutDate(shortcut, timeZone))}
           />
         </Stack>
       </DialogContent>

@@ -34,19 +34,19 @@ export default function CreateTaskDialog({
 }: Props) {
   const { t } = useTranslation();
   const { preferences, changePreference } = useUserPreferences();
-  const { taskDueDateShortcut, defaultTaskListId } = preferences;
+  const { taskDueDateShortcut, defaultTaskListId, timeZone } = preferences;
   const personal = lists.filter(isPersonalTaskList);
   const preferred =
     personal.find((list) => list.id === defaultTaskListId) ?? personal[0];
   const titleId = useId();
   const [dueDate, setDueDate] = useState(() => ({
-    value: getShortcutDate(taskDueDateShortcut),
+    value: getShortcutDate(taskDueDateShortcut, timeZone),
     shortcut: taskDueDateShortcut,
   }));
 
   function selectShortcut(shortcut: TaskDueDateShortcut) {
     const next = dueDate.shortcut === shortcut ? "none" : shortcut;
-    setDueDate({ value: getShortcutDate(next), shortcut: next });
+    setDueDate({ value: getShortcutDate(next, timeZone), shortcut: next });
     if (next !== taskDueDateShortcut) {
       changePreference({ key: "taskDueDateShortcut", value: next });
     }

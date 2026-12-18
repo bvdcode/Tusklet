@@ -94,5 +94,10 @@ test("reports a failed due-date save outside the picker and keeps the picker ope
   await waitFor(() =>
     expect(screen.queryByRole("dialog", { name: "Due date" })).toBeNull(),
   );
-  expect(task.dueDate).toBe(getShortcutDate("tomorrow"));
+  expect(task.dueDate).toBe(
+    getShortcutDate(
+      "tomorrow",
+      Intl.DateTimeFormat().resolvedOptions().timeZone,
+    ),
+  );
 });
