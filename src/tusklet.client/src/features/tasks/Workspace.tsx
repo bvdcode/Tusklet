@@ -136,7 +136,7 @@ export default function Workspace(account: AccountPage) {
 
   useTaskWorkspaceShortcuts({
     entries,
-    rows,
+    currentTask,
     getSelectedTaskId,
     scroller,
     listRef,

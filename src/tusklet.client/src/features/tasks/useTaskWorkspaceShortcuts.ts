@@ -23,7 +23,7 @@ function firstVisibleIndex(scroller: HTMLElement) {
 
 export default function useTaskWorkspaceShortcuts({
   entries,
-  rows,
+  currentTask,
   getSelectedTaskId,
   scroller,
   listRef,
@@ -34,7 +34,7 @@ export default function useTaskWorkspaceShortcuts({
   onDelete,
 }: {
   entries: TaskListEntry[];
-  rows: TaskRow[];
+  currentTask: TaskRow | undefined;
   getSelectedTaskId: () => string | undefined;
   scroller: HTMLElement | null;
   listRef: RefObject<VirtuosoHandle | null>;
@@ -136,10 +136,8 @@ export default function useTaskWorkspaceShortcuts({
   useHotkeys(
     "delete",
     () => {
-      const taskId = getSelectedTaskId();
-      const task = rows.find(({ id }) => id === taskId);
-      if (task) {
-        onDelete(task);
+      if (currentTask && currentTask.id === getSelectedTaskId()) {
+        onDelete(currentTask);
       }
     },
     {

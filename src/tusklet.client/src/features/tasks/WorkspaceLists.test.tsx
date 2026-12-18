@@ -165,6 +165,11 @@ test("keeps task details open while another list loads and revalidates the selec
     await screen.findByRole("complementary", { name: "Updated schedule" }),
   ).toBe(details);
   expect(screen.queryByRole("button", { name: kept.title })).toBeNull();
+  fireEvent.keyDown(document, { key: "Delete", code: "Delete" });
+  const confirm = await screen.findByRole("dialog", { name: "Delete task?" });
+  expect(confirm.textContent).toContain("Updated schedule");
+  fireEvent.click(within(confirm).getByRole("button", { name: "Cancel" }));
+  await waitFor(() => expect(confirm.isConnected).toBe(false));
   fireEvent.click(otherRow);
   await screen.findByRole("complementary", { name: "Check figures" });
   fireEvent.click(otherRow);

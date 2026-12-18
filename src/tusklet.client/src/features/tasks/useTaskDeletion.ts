@@ -1,6 +1,12 @@
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { useState } from "react";
-import { deleteTask, taskItemsKey, type TaskItem } from "./tasksApi";
+import {
+  deleteTask,
+  taskDraftsKey,
+  taskItemsKey,
+  taskListsKey,
+  type TaskItem,
+} from "./tasksApi";
 import type { TaskRow } from "./taskView";
 import useTaskRequest from "./useTaskRequest";
 
@@ -23,7 +29,12 @@ export default function useTaskDeletion(
       );
       setTask(null);
       onDeleted(target.id);
-      await queryClient.invalidateQueries({ queryKey });
+      queryClient.removeQueries({
+        queryKey: [...taskDraftsKey, `${ownerId}:${target.id}`],
+      });
+      await queryClient.invalidateQueries({
+        queryKey: [...taskListsKey, ownerId],
+      });
     },
   });
 
