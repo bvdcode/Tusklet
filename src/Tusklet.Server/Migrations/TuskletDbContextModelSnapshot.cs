@@ -19,7 +19,7 @@ namespace Tusklet.Server.Data.Migrations
         // If you encounter a merge conflict in the line below, it means you need to
         // discard one of the migration branches and recreate its migrations on top of
         // the other branch. See https://aka.ms/efcore-docs-migrations-conflicts for more info.
-        public override string LastMigrationId => "20261204063550_RecordTaskCompletionAuthor";
+        public override string LastMigrationId => "20261218190218_PersonalTaskReminders";
 
         protected override void BuildModel(ModelBuilder modelBuilder)
         {
@@ -408,6 +408,10 @@ namespace Tusklet.Server.Data.Migrations
                         .HasColumnType("timestamp with time zone")
                         .HasColumnName("reminder_at");
 
+                    b.Property<DateTime?>("ReminderDeliveredAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("reminder_delivered_at");
+
                     b.Property<bool?>("ReminderEnabled")
                         .HasColumnType("boolean")
                         .HasColumnName("reminder_enabled");
@@ -609,6 +613,59 @@ namespace Tusklet.Server.Data.Migrations
                         .IsUnique();
 
                     b.ToTable("task_list_members");
+                });
+
+            modelBuilder.Entity("Tusklet.Server.Database.TaskMemberReminder", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid")
+                        .HasColumnName("id");
+
+                    b.Property<DateTime>("At")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("at");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("created_at");
+
+                    b.Property<DateTime?>("DeliveredAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("delivered_at");
+
+                    b.Property<bool>("Enabled")
+                        .HasColumnType("boolean")
+                        .HasColumnName("enabled");
+
+                    b.Property<Guid>("MemberId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("member_id");
+
+                    b.Property<Guid>("TaskItemId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("task_item_id");
+
+                    b.Property<string>("TimeZone")
+                        .IsRequired()
+                        .HasMaxLength(255)
+                        .HasColumnType("character varying(255)")
+                        .HasColumnName("time_zone");
+
+                    b.Property<DateTime>("UpdatedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("updated_at");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("At");
+
+                    b.HasIndex("MemberId");
+
+                    b.HasIndex("TaskItemId", "MemberId")
+                        .IsUnique();
+
+                    b.ToTable("task_member_reminders");
                 });
 
             modelBuilder.Entity("Tusklet.Server.Database.TaskStep", b =>
@@ -851,6 +908,25 @@ namespace Tusklet.Server.Data.Migrations
                     b.Navigation("User");
                 });
 
+            modelBuilder.Entity("Tusklet.Server.Database.TaskMemberReminder", b =>
+                {
+                    b.HasOne("Tusklet.Server.Database.TaskListMember", "Member")
+                        .WithMany()
+                        .HasForeignKey("MemberId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("Tusklet.Server.Database.TaskItem", "TaskItem")
+                        .WithMany("MemberReminders")
+                        .HasForeignKey("TaskItemId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.Navigation("Member");
+
+                    b.Navigation("TaskItem");
+                });
+
             modelBuilder.Entity("Tusklet.Server.Database.TaskStep", b =>
                 {
                     b.HasOne("Tusklet.Server.Database.TaskItem", "TaskItem")
@@ -865,6 +941,8 @@ namespace Tusklet.Server.Data.Migrations
             modelBuilder.Entity("Tusklet.Server.Database.TaskItem", b =>
                 {
                     b.Navigation("Links");
+
+                    b.Navigation("MemberReminders");
                 });
 
             modelBuilder.Entity("Tusklet.Server.Database.TaskList", b =>

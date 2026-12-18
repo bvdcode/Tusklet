@@ -35,6 +35,7 @@ namespace Tusklet.Tests
                 ReminderAt = new DateTime(2027, 3, 13, 17, 0, 0, DateTimeKind.Utc),
                 ReminderTimeZone = "America/Los_Angeles",
                 ReminderEnabled = true,
+                ReminderDeliveredAt = new DateTime(2027, 3, 13, 17, 0, 1, DateTimeKind.Utc),
                 Recurrence = Recurrence("2027-03-13", """{"type":"daily","interval":1}""", occurrences: 2),
             };
             TaskStep step = new() { TaskItem = task, Title = "Print label" };
@@ -52,6 +53,9 @@ namespace Tusklet.Tests
             using HttpResponseMessage completed = await checkTask;
             TaskItemSummaryDto[] completedItems = (await browser.GetFromJsonAsync<TaskItemSummaryDto[]>(tasksPath))!;
             TaskItemSummaryDto next = completedItems.Single(item => item.Id != task.Id);
+            using HttpResponseMessage inactive = await SendAsync(browser, HttpMethod.Patch, $"/api/tasks/{task.Id}", token,
+                new { reminder = new { at = DateTimeOffset.UtcNow.AddHours(1), timeZone = "UTC" } });
+            Assert.That(inactive.StatusCode, Is.EqualTo(HttpStatusCode.Conflict));
             using (Assert.EnterMultipleScope())
             {
                 Assert.That(completed.StatusCode, Is.EqualTo(HttpStatusCode.NoContent));

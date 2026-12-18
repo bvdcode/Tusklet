@@ -66,6 +66,7 @@ namespace Tusklet.Server.Handlers.Tasks
             Guid[] affected = request.DestinationId is Guid target ? [list.Id, target] : [list.Id];
             Guid[] users = await publisher.AudienceAsync(affected, ct);
             db.TaskListInvitations.RemoveRange(await db.TaskListInvitations.Where(invite => invite.TaskListId == list.Id).ToListAsync(ct));
+            db.TaskMemberReminders.RemoveRange(await db.TaskMemberReminders.Where(reminder => reminder.Member.TaskListId == list.Id).ToListAsync(ct));
             db.TaskListMembers.RemoveRange(await db.TaskListMembers.Where(member => member.TaskListId == list.Id).ToListAsync(ct));
             db.TaskLists.Remove(list);
             await db.SaveListAccessChangesAsync(logger, ct);

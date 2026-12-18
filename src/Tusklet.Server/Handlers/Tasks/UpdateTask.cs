@@ -18,8 +18,8 @@ namespace Tusklet.Server.Handlers.Tasks
     {
         public async Task<UpdateTaskResult> Handle(UpdateTask request, CancellationToken ct)
         {
-            (UpdateTaskResult Status, Guid PreviousListId, Guid ListId, bool Changed) result = request.Input.ListId.HasValue
-                ? await new NpgsqlRetryingExecutionStrategy(db).ExecuteAsync(token => MoveAsync(request, token), ct)
+            (UpdateTaskResult Status, Guid PreviousListId, Guid ListId, bool Changed) result = request.Input.ListId.HasValue || request.Input.Reminder is not null
+                ? await new NpgsqlRetryingExecutionStrategy(db).ExecuteAsync(token => SaveInTransactionAsync(request, token), ct)
                 : await SaveAsync(request, ct);
             if (result is { Changed: true })
             {
@@ -28,7 +28,7 @@ namespace Tusklet.Server.Handlers.Tasks
             return result.Status;
         }
 
-        private async Task<(UpdateTaskResult Status, Guid PreviousListId, Guid ListId, bool Changed)> MoveAsync(UpdateTask request, CancellationToken ct)
+        private async Task<(UpdateTaskResult Status, Guid PreviousListId, Guid ListId, bool Changed)> SaveInTransactionAsync(UpdateTask request, CancellationToken ct)
         {
             db.ChangeTracker.Clear();
             await using IDbContextTransaction transaction = await db.Database.BeginTransactionAsync(IsolationLevel.Serializable, ct);
@@ -67,6 +67,7 @@ namespace Tusklet.Server.Handlers.Tasks
                 }
                 int? lastPosition = await db.TaskItems.Where(item => item.TaskListId == listId)
                     .Select(item => (int?)item.Position).MaxAsync(ct);
+                db.TaskMemberReminders.RemoveRange(await db.TaskMemberReminders.Where(item => item.TaskItemId == task.Id).ToListAsync(ct));
                 task.TaskList = destination;
                 task.Position = (lastPosition ?? -1) + 1;
             }
@@ -93,16 +94,51 @@ namespace Tusklet.Server.Handlers.Tasks
             }
             if (input.Reminder is TaskReminderInput reminder)
             {
-                task.ReminderEnabled = reminder.At.HasValue;
-                if (reminder.At is DateTimeOffset at)
+                if (reminder.At.HasValue && (task.CompletedAt.HasValue || task.ArchivedAt.HasValue))
                 {
-                    task.ReminderAt = at.UtcDateTime;
-                    task.ReminderTimeZone = reminder.TimeZone;
+                    return (UpdateTaskResult.Inactive, default, default, false);
                 }
+                await SetReminderAsync(task, request.OwnerId, reminder, ct);
             }
 
             bool changed = await db.SaveChangesAsync(ct) > 0;
             return (UpdateTaskResult.Updated, previousListId, task.TaskListId, changed);
+        }
+
+        private async Task SetReminderAsync(TaskItem task, Guid userId, TaskReminderInput input, CancellationToken ct)
+        {
+            Guid? memberId = await db.TaskListMembers.Where(member => member.TaskListId == task.TaskListId && member.UserId == userId)
+                .Select(member => (Guid?)member.Id).SingleOrDefaultAsync(ct);
+            if (memberId is null)
+            {
+                task.ReminderEnabled = input.At.HasValue;
+                task.ReminderDeliveredAt = null;
+                if (input.At is DateTimeOffset at)
+                {
+                    task.ReminderAt = at.UtcDateTime;
+                    task.ReminderTimeZone = input.TimeZone;
+                }
+                return;
+            }
+
+            TaskMemberReminder? reminder = await db.TaskMemberReminders
+                .SingleOrDefaultAsync(item => item.TaskItemId == task.Id && item.MemberId == memberId, ct);
+            if (reminder is null)
+            {
+                if (!input.At.HasValue)
+                {
+                    return;
+                }
+                reminder = new TaskMemberReminder { TaskItemId = task.Id, MemberId = memberId.Value };
+                db.TaskMemberReminders.Add(reminder);
+            }
+            reminder.Enabled = input.At.HasValue;
+            reminder.DeliveredAt = null;
+            if (input.At is DateTimeOffset scheduled)
+            {
+                reminder.At = scheduled.UtcDateTime;
+                reminder.TimeZone = input.TimeZone!;
+            }
         }
     }
 }

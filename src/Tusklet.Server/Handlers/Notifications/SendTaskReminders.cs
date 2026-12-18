@@ -24,43 +24,75 @@ namespace Tusklet.Server.Handlers.Notifications
         {
             DateTime now = DateTime.UtcNow;
             DateTime oldest = now - Lifetime;
-            var due = await db.TaskItems.AsNoTracking()
-                .Where(item => item.ReminderEnabled == true && item.CompletedAt == null
-                    && item.ArchivedAt == null && item.ReminderAt > oldest && item.ReminderAt <= now)
-                .OrderBy(item => item.ReminderAt).ThenBy(item => item.Id)
-                .Take(BatchSize)
-                .Select(item => new { item.Id, item.TaskListId, item.Title, At = item.ReminderAt!.Value,
-                    item.TaskList.OwnerId, item.TaskList.Owner.Preferences })
-                .ToListAsync(ct);
+            var owners = db.TaskItems
+                .Where(task => task.ReminderEnabled == true && task.ReminderDeliveredAt == null && task.CompletedAt == null
+                    && task.ArchivedAt == null && task.ReminderAt > oldest && task.ReminderAt <= now)
+                .Select(task => new
+                {
+                    TaskId = task.Id, task.Title, At = task.ReminderAt!.Value, MemberReminderId = (Guid?)null,
+                    UserId = task.TaskList.OwnerId, task.TaskList.Owner.Preferences,
+                });
+            var members = db.TaskMemberReminders
+                .Where(item => item.Enabled && item.DeliveredAt == null && item.TaskItem.CompletedAt == null
+                    && item.TaskItem.ArchivedAt == null && item.TaskItem.TaskListId == item.Member.TaskListId
+                    && item.At > oldest && item.At <= now)
+                .Select(item => new
+                {
+                    TaskId = item.TaskItemId, item.TaskItem.Title, item.At, MemberReminderId = (Guid?)item.Id,
+                    item.Member.UserId, item.Member.User.Preferences,
+                });
+            var due = await owners.Concat(members)
+                .Where(item => db.PushSubscriptions.Any(device => device.UserId == item.UserId))
+                .OrderBy(item => item.At).ThenBy(item => item.TaskId).ThenBy(item => item.UserId)
+                .Take(BatchSize).ToListAsync(ct);
 
+            int sent = 0;
             foreach (var reminder in due)
             {
                 string payload = JsonSerializer.Serialize(new
                 {
                     type = "taskReminder",
                     language = reminder.Preferences?.GetValueOrDefault("language") ?? "auto",
-                    taskId = reminder.Id,
+                    taskId = reminder.TaskId,
                     title = reminder.Title,
                 });
-                await delivery.SendAsync(reminder.OwnerId, now, reminder.At + Lifetime, reminder.Id.ToString("N"), payload, ct);
-                if (await DisableDeliveredAsync(reminder.Id, reminder.At, ct))
+                int accepted = await delivery.SendAsync(reminder.UserId, now, reminder.At + Lifetime, reminder.TaskId.ToString("N"), payload, ct);
+                if (accepted == 0)
                 {
-                    await publisher.PublishListsAsync([reminder.TaskListId], false, ct);
+                    continue;
+                }
+                if (await RecordDeliveryAsync(reminder.TaskId, reminder.MemberReminderId, reminder.At, now, ct))
+                {
+                    await publisher.PublishAsync(reminder.UserId, false);
+                    sent++;
                 }
             }
-            return due.Count;
+            return sent;
         }
 
-        private async Task<bool> DisableDeliveredAsync(Guid id, DateTime at, CancellationToken ct)
+        private async Task<bool> RecordDeliveryAsync(Guid taskId, Guid? memberReminderId, DateTime at, DateTime now, CancellationToken ct)
         {
             await using IDbContextTransaction transaction = await db.Database.BeginTransactionAsync(IsolationLevel.RepeatableRead, ct);
-            TaskItem? task = await db.TaskItems.SingleOrDefaultAsync(item =>
-                item.Id == id && item.ArchivedAt == null && item.ReminderAt == at && item.ReminderEnabled == true, ct);
-            if (task is null)
+            if (memberReminderId is Guid id)
             {
-                return false;
+                TaskMemberReminder? reminder = await db.TaskMemberReminders.SingleOrDefaultAsync(item =>
+                    item.Id == id && item.At == at && item.Enabled && item.DeliveredAt == null, ct);
+                if (reminder is null)
+                {
+                    return false;
+                }
+                reminder.DeliveredAt = now;
             }
-            task.ReminderEnabled = false;
+            else
+            {
+                TaskItem? task = await db.TaskItems.SingleOrDefaultAsync(item =>
+                    item.Id == taskId && item.ReminderAt == at && item.ReminderEnabled == true && item.ReminderDeliveredAt == null, ct);
+                if (task is null)
+                {
+                    return false;
+                }
+                task.ReminderDeliveredAt = now;
+            }
             await db.SaveChangesAsync(ct);
             await transaction.CommitAsync(ct);
             return true;

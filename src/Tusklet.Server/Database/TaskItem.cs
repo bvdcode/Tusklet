@@ -57,6 +57,9 @@ namespace Tusklet.Server.Database
         [Column("reminder_enabled")]
         public bool? ReminderEnabled { get; set; }
 
+        [Column("reminder_delivered_at")]
+        public DateTime? ReminderDeliveredAt { get; set; }
+
         [Column("recurrence", TypeName = "jsonb")]
         public JsonElement? Recurrence { get; set; }
 
@@ -75,6 +78,7 @@ namespace Tusklet.Server.Database
         [Column("position")]
         public int Position { get; set; }
 
+        public ICollection<TaskMemberReminder> MemberReminders { get; set; } = [];
         public ICollection<TaskLink> Links { get; set; } = [];
     }
 }

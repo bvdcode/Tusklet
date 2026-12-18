@@ -229,7 +229,9 @@ export default function TaskDetailsContent({
               />
             </ListItemButton>
           </ListItem>
-          <TaskReminder task={task} onUpdate={onUpdate} />
+          {!task.isCompleted && !task.archivedAt && (
+            <TaskReminder task={task} onUpdate={onUpdate} />
+          )}
           <TaskMetadata task={task} />
         </List>
         <TaskTextEditor
