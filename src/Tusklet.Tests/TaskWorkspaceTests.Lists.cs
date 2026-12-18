@@ -12,6 +12,49 @@ namespace Tusklet.Tests
     public partial class TaskWorkspaceTests
     {
         [Test]
+        public async Task DefaultTaskListAppliesOnlyWhenNoDestinationIsSpecified()
+        {
+            await using TuskletFactory factory = new();
+            using HttpClient browser = factory.CreateBrowser();
+            using HttpResponseMessage setup = await SendAsync(browser, HttpMethod.Post, "/api/auth/setup", await GetRequestTokenAsync(browser),
+                new { username = "lists-admin", password = "local-test-passphrase" });
+            setup.EnsureSuccessStatusCode();
+            string token = await GetRequestTokenAsync(browser);
+            Guid ownerId = (await browser.GetFromJsonAsync<JsonElement>("/api/auth/session")).GetProperty("user").GetProperty("id").GetGuid();
+            const string setting = "/api/auth/preferences/defaultTaskListId";
+            using HttpResponseMessage main = await SendAsync(browser, HttpMethod.Post, "/api/tasks/lists", token, new { name = "Main" });
+            using HttpResponseMessage work = await SendAsync(browser, HttpMethod.Post, "/api/tasks/lists", token, new { name = "Work" });
+            Guid mainId = (await main.Content.ReadFromJsonAsync<JsonElement>()).GetProperty("id").GetGuid();
+            Guid workId = (await work.Content.ReadFromJsonAsync<JsonElement>()).GetProperty("id").GetGuid();
+
+            async Task<Guid> CreateAsync(Guid? listId = null)
+            {
+                using HttpResponseMessage created = await SendAsync(browser, HttpMethod.Post, "/api/tasks", token, new { title = "Review notes", listId });
+                created.EnsureSuccessStatusCode();
+                return (await created.Content.ReadFromJsonAsync<JsonElement>()).GetProperty("listId").GetGuid();
+            }
+
+            using HttpResponseMessage invalid = await SendAsync(browser, HttpMethod.Put, setting, token, new { value = Guid.NewGuid().ToString() });
+            Assert.That(invalid.StatusCode, Is.EqualTo(HttpStatusCode.BadRequest));
+            using HttpResponseMessage saved = await SendAsync(browser, HttpMethod.Put, setting, token, new { value = mainId.ToString() });
+            saved.EnsureSuccessStatusCode();
+            using HttpResponseMessage filter = await SendAsync(browser, HttpMethod.Put, "/api/auth/preferences/taskListId", token, new { value = workId.ToString() });
+            filter.EnsureSuccessStatusCode();
+            Assert.That(await CreateAsync(), Is.EqualTo(mainId));
+            Assert.That(await CreateAsync(workId), Is.EqualTo(workId));
+            Assert.That(await CreateAsync(ownerId), Is.EqualTo(ownerId));
+            using HttpResponseMessage clear = await SendAsync(browser, HttpMethod.Put, setting, token, new { value = "" });
+            clear.EnsureSuccessStatusCode();
+            Assert.That(await CreateAsync(), Is.EqualTo(ownerId));
+
+            using HttpResponseMessage restore = await SendAsync(browser, HttpMethod.Put, setting, token, new { value = mainId.ToString() });
+            restore.EnsureSuccessStatusCode();
+            using HttpResponseMessage delete = await SendAsync(browser, HttpMethod.Delete, $"/api/tasks/lists/{mainId}?moveToListId={workId}", token);
+            delete.EnsureSuccessStatusCode();
+            Assert.That(await CreateAsync(), Is.EqualTo(ownerId));
+        }
+
+        [Test]
         public async Task TasksCanBeCreatedAndKeptWithoutAList()
         {
             await using TuskletFactory factory = new();

@@ -60,7 +60,7 @@ namespace Tusklet.Server.Handlers.Tasks
                     return (UpdateTaskResult.NotFound, default, default, false);
                 }
                 TaskList? destination = listId == request.OwnerId
-                    ? await db.GetOrCreateDefaultListAsync(request.OwnerId, ct)
+                    ? await db.GetOrCreateInboxAsync(request.OwnerId, ct)
                     : await db.TaskLists.SingleOrDefaultAsync(list => list.Id == listId && list.OwnerId == request.OwnerId, ct);
                 if (destination is null)
                 {

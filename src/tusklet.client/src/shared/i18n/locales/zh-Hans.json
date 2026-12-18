@@ -114,6 +114,7 @@
     "dueTodayReminders": "今天到期",
     "overdueReminders": "已逾期",
     "appearance": "外观",
+    "defaultTaskList": "默认列表",
     "notifications": "通知",
     "sharedTaskAddedNotifications": "共享列表中的新任务",
     "taskCompletedNotifications": "任务完成",

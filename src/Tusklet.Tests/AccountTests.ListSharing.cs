@@ -52,6 +52,11 @@ namespace Tusklet.Tests
             TaskListSummaryDto joined = lists!.Single(list => list.Id == listId);
             Assert.That(joined.IsMember, Is.True);
             Assert.That(joined.Icon, Is.Null);
+            const string setting = "/api/auth/preferences/defaultTaskListId";
+            using HttpResponseMessage memberDefault = await SendAsync(member, memberSession, HttpMethod.Put, setting, new { value = listId.ToString() });
+            using HttpResponseMessage ownerDefault = await SendAsync(owner, ownerSession, HttpMethod.Put, setting, new { value = listId.ToString() });
+            Assert.That(memberDefault.StatusCode, Is.EqualTo(HttpStatusCode.BadRequest));
+            Assert.That(ownerDefault.StatusCode, Is.EqualTo(HttpStatusCode.BadRequest));
 
             using HttpResponseMessage setIcon = await SendAsync(owner, ownerSession, HttpMethod.Put, $"{listUrl}/icon", new { icon = "Pig" });
             using HttpResponseMessage badIcon = await SendAsync(owner, ownerSession, HttpMethod.Put, $"{listUrl}/icon", new { icon = short.MaxValue });

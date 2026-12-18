@@ -42,7 +42,7 @@ namespace Tusklet.Server.Handlers.Tasks
             if (request.DestinationId is Guid destination && destination != list.Id)
             {
                 TaskList? targetList = destination == request.OwnerId
-                    ? await db.GetOrCreateDefaultListAsync(request.OwnerId, ct)
+                    ? await db.GetOrCreateInboxAsync(request.OwnerId, ct)
                     : await lists.SingleOrDefaultAsync(item => item.Id == destination, ct);
                 if (targetList is null)
                 {

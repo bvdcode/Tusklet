@@ -114,6 +114,7 @@
     "dueTodayReminders": "Due today",
     "overdueReminders": "Overdue",
     "appearance": "Appearance",
+    "defaultTaskList": "Default list",
     "notifications": "Notifications",
     "sharedTaskAddedNotifications": "New tasks in shared lists",
     "taskCompletedNotifications": "Task completion",

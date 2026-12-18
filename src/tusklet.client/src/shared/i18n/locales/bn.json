@@ -114,6 +114,7 @@
     "dueTodayReminders": "আজকের সময়সীমা",
     "overdueReminders": "সময়সীমা পেরিয়েছে",
     "appearance": "চেহারা",
+    "defaultTaskList": "ডিফল্ট তালিকা",
     "notifications": "বিজ্ঞপ্তি",
     "sharedTaskAddedNotifications": "শেয়ার করা তালিকায় নতুন কাজ",
     "taskCompletedNotifications": "কাজ সম্পন্ন হলে",

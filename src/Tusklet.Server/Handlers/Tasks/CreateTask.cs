@@ -37,9 +37,7 @@ namespace Tusklet.Server.Handlers.Tasks
         private async Task<TaskItem?> CreateAsync(CreateTask request, CancellationToken ct)
         {
             CreateTaskInput input = request.Input;
-            TaskList? list = input.ListId is Guid listId && listId != request.OwnerId
-                ? await db.ListsFor(request.OwnerId).SingleOrDefaultAsync(list => list.Id == listId, ct)
-                : await db.GetOrCreateDefaultListAsync(request.OwnerId, ct);
+            TaskList? list = await db.ResolveNewTaskListAsync(request.OwnerId, input.ListId, ct);
             if (list is null)
             {
                 return null;

@@ -19,6 +19,9 @@ test("enables task notifications by default and saves each preference independen
     user: { id: "member", username: "Alex", preferences: {} },
   };
   const fetch = vi.fn((url: string) => {
+    if (url === "/api/tasks/lists") {
+      return Promise.resolve(Response.json([]));
+    }
     if (url.startsWith("/api/auth/preferences/")) {
       return Promise.resolve(new Response(null, { status: 204 }));
     }

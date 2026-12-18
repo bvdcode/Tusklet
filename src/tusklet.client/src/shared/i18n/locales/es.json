@@ -114,6 +114,7 @@
     "dueTodayReminders": "Vencen hoy",
     "overdueReminders": "Vencidas",
     "appearance": "Apariencia",
+    "defaultTaskList": "Lista predeterminada",
     "notifications": "Notificaciones",
     "sharedTaskAddedNotifications": "Nuevas tareas en listas compartidas",
     "taskCompletedNotifications": "Finalización de tareas",

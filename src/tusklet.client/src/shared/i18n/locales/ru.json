@@ -114,6 +114,7 @@
     "dueTodayReminders": "Срок сегодня",
     "overdueReminders": "Просроченные",
     "appearance": "Оформление",
+    "defaultTaskList": "Основной список",
     "notifications": "Уведомления",
     "sharedTaskAddedNotifications": "Новые задачи в общих списках",
     "taskCompletedNotifications": "Завершение задач",

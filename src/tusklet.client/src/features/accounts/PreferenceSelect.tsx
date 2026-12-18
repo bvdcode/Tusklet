@@ -39,6 +39,7 @@ export default function PreferenceSelect({
       >
         <Select
           labelId={labelId}
+          displayEmpty
           disableUnderline
           sx={{
             "& .MuiSelect-select": {

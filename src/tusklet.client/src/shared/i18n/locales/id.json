@@ -114,6 +114,7 @@
     "dueTodayReminders": "Jatuh tempo hari ini",
     "overdueReminders": "Terlambat",
     "appearance": "Tampilan",
+    "defaultTaskList": "Daftar default",
     "notifications": "Notifikasi",
     "sharedTaskAddedNotifications": "Tugas baru dalam daftar bersama",
     "taskCompletedNotifications": "Penyelesaian tugas",

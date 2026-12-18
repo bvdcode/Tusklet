@@ -4,6 +4,7 @@
 using EasyExtensions.Mediator;
 using EasyExtensions.Mediator.Contracts;
 using Microsoft.EntityFrameworkCore;
+using Tusklet.Server.Handlers.Tasks;
 using Tusklet.Server.Models;
 
 namespace Tusklet.Server.Handlers.Auth
@@ -28,13 +29,24 @@ namespace Tusklet.Server.Handlers.Auth
                     return PreferenceUpdateResult.MissingUser;
                 }
 
+                string value = request.Value;
+                if (request.Key == UserPreferences.DefaultTaskListId && value.Length > 0)
+                {
+                    Guid listId = Guid.Parse(value);
+                    if (!await db.PersonalListsFor(request.UserId).AnyAsync(list => list.Id == listId, cancellationToken))
+                    {
+                        return PreferenceUpdateResult.Invalid;
+                    }
+                    value = listId.ToString();
+                }
+
                 Dictionary<string, string> preferences = user.Preferences ?? [];
-                if (preferences.TryGetValue(request.Key, out string? savedValue) && (request.OnlyIfMissing || savedValue == request.Value))
+                if (preferences.TryGetValue(request.Key, out string? savedValue) && (request.OnlyIfMissing || savedValue == value))
                 {
                     return PreferenceUpdateResult.Updated;
                 }
 
-                user.Preferences = new(preferences) { [request.Key] = request.Value };
+                user.Preferences = new(preferences) { [request.Key] = value };
                 await db.SaveChangesAsync(cancellationToken);
                 return PreferenceUpdateResult.Updated;
             }, ct);
