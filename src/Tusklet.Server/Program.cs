@@ -4,7 +4,6 @@
 using EasyExtensions.Quartz.Extensions;
 using Tusklet.Server.Extensions;
 using Tusklet.Server.Mcp;
-using Tusklet.Server.Services;
 
 namespace Tusklet.Server
 {
@@ -25,7 +24,6 @@ namespace Tusklet.Server
                 options.StartDelay = null;
             });
             builder.Services.AddTaskRealtime();
-            builder.Services.AddSingleton<CounterState>();
 
             WebApplication app = builder.Build();
             app.UseClientAddressForwarding();

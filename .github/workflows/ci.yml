@@ -96,13 +96,15 @@ jobs:
           session="$(curl -fsS -c "$cookie_jar" "$base_url/api/auth/session")"
           jq -e '.setupRequired and (.user == null)' <<< "$session"
           csrf="$(jq -er '.requestToken' <<< "$session")"
-          curl -fsS -o /dev/null -b "$cookie_jar" \
+          curl -fsS -o /dev/null -b "$cookie_jar" -c "$cookie_jar" \
             -H "X-CSRF-Token: $csrf" -H 'Content-Type: application/json' \
             --data '{"username":"smoke-admin","password":"test-passphrase"}' "$base_url/api/auth/setup"
-          curl -fsS "$base_url/api/auth/session" | jq -e '.setupRequired | not'
-          curl -fsS "$base_url/api/counter" | jq -e '.count == 0'
-          curl -fsS -X POST "$base_url/api/counter" | jq -e '.count == 1'
-          curl -fsS "$base_url/api/counter" | jq -e '.count == 1'
+          session="$(curl -fsS -b "$cookie_jar" -c "$cookie_jar" "$base_url/api/auth/session")"
+          jq -e '(.setupRequired | not) and .user.username == "smoke-admin"' <<< "$session"
+          csrf="$(jq -er '.requestToken' <<< "$session")"
+          curl -fsS -b "$cookie_jar" -H "X-CSRF-Token: $csrf" -H 'Content-Type: application/json' \
+            --data '{"title":"Review the release"}' "$base_url/api/tasks" | jq -e '.listId != null'
+          curl -fsS -b "$cookie_jar" "$base_url/api/tasks" | jq -e 'length == 1 and .[0].title == "Review the release"'
           test "$(curl -sS -o /dev/null -w '%{http_code}' "$base_url/api/missing")" = 404
           container_logs="$(docker logs tusklet-smoke 2>&1)"
           if grep -Eq 'Request (starting|finished)|Executed DbCommand' <<< "$container_logs"; then
