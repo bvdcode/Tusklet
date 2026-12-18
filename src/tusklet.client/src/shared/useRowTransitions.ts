@@ -1,9 +1,8 @@
-import { useMediaQuery, useTheme } from "@mui/material";
 import { useEffect, useState } from "react";
 
 export type RowTransition = "enter" | "exit";
 
-type Row = { id: string };
+type Row = { id: string; itemId?: string };
 type RowState<T extends Row> = {
   source: T[] | undefined;
   rows: T[];
@@ -33,17 +32,29 @@ function keepExitingRows<T extends Row>(
   next: T[],
   transitions: ReadonlyMap<string, RowTransition>,
 ) {
-  const rows: T[] = [];
-  let nextIndex = 0;
-  previous.forEach((row, index) => {
+  const before = new Map<string, T[]>();
+  let pending: T[] = [];
+  for (const row of previous) {
     if (transitions.get(row.id) === "exit") {
-      while (rows.length < index && nextIndex < next.length) {
-        rows.push(next[nextIndex++]);
-      }
-      rows.push(row);
+      pending.push(row);
+    } else if (pending.length) {
+      before.set(row.id, pending);
+      pending = [];
     }
-  });
-  return rows.length ? rows.concat(next.slice(nextIndex)) : next;
+  }
+  if (!before.size && !pending.length) {
+    return next;
+  }
+  return next
+    .flatMap((row) => {
+      const exiting = before.get(row.id);
+      return exiting ? [...exiting, row] : row;
+    })
+    .concat(pending);
+}
+
+function sameItem(row: Row, other: Row | undefined) {
+  return row.itemId !== undefined && row.itemId === other?.itemId;
 }
 
 function reconcile<T extends Row>(
@@ -60,15 +71,15 @@ function reconcile<T extends Row>(
   const nextIds = new Set(source.map(({ id }) => id));
   const transitions = new Map(previous.transitions);
   let changed = false;
-  for (const id of nextIds) {
-    if (!priorIds.has(id)) {
-      transitions.set(id, "enter");
+  for (const [index, row] of source.entries()) {
+    if (!priorIds.has(row.id) && !sameItem(row, previous.source[index])) {
+      transitions.set(row.id, "enter");
       changed = true;
     }
   }
-  for (const id of priorIds) {
-    if (!nextIds.has(id)) {
-      transitions.set(id, "exit");
+  for (const [index, row] of previous.source.entries()) {
+    if (!nextIds.has(row.id) && !sameItem(row, source[index])) {
+      transitions.set(row.id, "exit");
       changed = true;
     }
   }
@@ -87,10 +98,8 @@ function reconcile<T extends Row>(
 export default function useRowTransitions<T extends Row>(
   source: T[] | undefined,
   scope: string,
+  duration: number,
 ) {
-  const reducedMotion = useMediaQuery("(prefers-reduced-motion: reduce)");
-  const theme = useTheme();
-  const duration = reducedMotion ? 0 : theme.transitions.duration.shorter;
   const [state, setState] = useState(() => settled(source, scope, duration));
 
   if (

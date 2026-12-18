@@ -14,15 +14,20 @@ export type TaskSorting = (typeof sortingOptions)[number];
 
 export type TaskRow = TaskItem & { listName: string; canMove: boolean };
 
-export type TaskListEntry =
-  | { kind: "heading"; groupId: string; title: string }
+export type TaskListEntry = {
+  id: string;
+  groupId: string;
+  transition?: RowTransition;
+} & (
+  | { kind: "heading"; title: string }
   | {
       kind: "task";
-      groupId: string;
       task: TaskRow;
+      itemId: string;
       last: boolean;
-      transition?: RowTransition;
-    };
+      groupTitle?: string;
+    }
+);
 
 export type TaskGroupHeading = { id: string; title: string; index: number };
 
@@ -44,28 +49,59 @@ export function searchTasks(
   );
 }
 
+function taskOrderKey(task: TaskRow, sorting: TaskSorting) {
+  switch (sorting) {
+    case "listOrder":
+      return "";
+    case "title":
+      return task.title;
+    case "dueDate":
+      return task.dueDate;
+    case "importance":
+      return task.isImportant;
+  }
+}
+
 export function flattenTaskGroups(
   groups: { id: string; title?: string; tasks: TaskRow[] }[],
-  transitions: ReadonlyMap<string, RowTransition>,
+  sorting: TaskSorting,
 ) {
   const entries: TaskListEntry[] = [];
-  const headings: TaskGroupHeading[] = [];
-  groups.forEach(({ id, title, tasks }, groupIndex) => {
-    if (title) {
-      if (groupIndex > 0) {
-        entries.push({ kind: "heading", groupId: id, title });
-      }
-      headings.push({ id, title, index: entries.length });
+  groups.forEach(({ id: groupId, title, tasks }, groupIndex) => {
+    if (title && groupIndex > 0) {
+      entries.push({
+        id: `heading:${groupId}`,
+        kind: "heading",
+        groupId,
+        title,
+      });
     }
     tasks.forEach((task, index) => {
       entries.push({
+        id: `${task.id}:${groupId}:${task.listId}:${taskOrderKey(task, sorting)}`,
         kind: "task",
-        groupId: id,
+        itemId: task.id,
+        groupId,
+        groupTitle: index === 0 ? title : undefined,
         task,
         last: index === tasks.length - 1,
-        transition: transitions.get(task.id),
       });
     });
+  });
+  return entries;
+}
+
+export function presentTaskRows(
+  rows: TaskListEntry[],
+  transitions: ReadonlyMap<string, RowTransition>,
+) {
+  const headings: TaskGroupHeading[] = [];
+  const entries = rows.map((row, index) => {
+    const transition = transitions.get(row.id);
+    if (transition !== "exit" && row.kind === "task" && row.groupTitle) {
+      headings.push({ id: row.groupId, title: row.groupTitle, index });
+    }
+    return transition ? { ...row, transition } : row;
   });
   return { entries, headings };
 }

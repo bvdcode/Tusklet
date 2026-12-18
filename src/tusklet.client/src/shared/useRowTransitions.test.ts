@@ -16,7 +16,7 @@ afterEach(() => {
 test("animates real additions and retains deleted rows in place until they exit", () => {
   vi.useFakeTimers();
   const { result, rerender } = renderHook(
-    ({ rows, scope }: Input) => useRowTransitions(rows, scope),
+    ({ rows, scope }: Input) => useRowTransitions(rows, scope, 200),
     { initialProps: { rows: undefined, scope: "active" } as Input },
   );
 
@@ -35,7 +35,7 @@ test("animates real additions and retains deleted rows in place until they exit"
 
 test("switching the list scope settles the rows immediately", () => {
   const { result, rerender } = renderHook(
-    ({ rows, scope }: Input) => useRowTransitions(rows, scope),
+    ({ rows, scope }: Input) => useRowTransitions(rows, scope, 200),
     { initialProps: { rows: [first, second], scope: "active" } as Input },
   );
 
@@ -44,5 +44,39 @@ test("switching the list scope settles the rows immediately", () => {
 
   rerender({ rows: [third], scope: "archived" });
   expect(result.current.rows).toEqual([third]);
+  expect(result.current.transitions.size).toBe(0);
+});
+
+test("moves a task above its neighbors without displacing the old row before it exits", () => {
+  vi.useFakeTimers();
+  const completed = { id: "completed:third", itemId: third.id };
+  const open = { id: "open:third", itemId: third.id };
+  const { result, rerender } = renderHook(
+    (rows: Row[]) => useRowTransitions(rows, "tasks", 300),
+    { initialProps: [first, second, completed] },
+  );
+
+  rerender([open, first, second]);
+  expect(result.current.rows).toEqual([open, first, second, completed]);
+  expect(result.current.transitions.get(completed.id)).toBe("exit");
+  expect(result.current.transitions.get(open.id)).toBe("enter");
+
+  rerender([first, second, completed]);
+  expect(result.current.rows).toEqual([open, first, second, completed]);
+  expect(result.current.transitions.get(open.id)).toBe("exit");
+  expect(result.current.transitions.get(completed.id)).toBe("enter");
+  act(() => vi.advanceTimersByTime(result.current.duration));
+  expect(result.current.rows).toEqual([first, second, completed]);
+});
+
+test("an edited sort field does not animate a task that stayed in place", () => {
+  const original = { id: "third:today", itemId: third.id };
+  const updated = { id: "third:tomorrow", itemId: third.id };
+  const { result, rerender } = renderHook(
+    (rows: Row[]) => useRowTransitions(rows, "tasks", 300),
+    { initialProps: [first, original, second] },
+  );
+  rerender([first, updated, second]);
+  expect(result.current.rows).toEqual([first, updated, second]);
   expect(result.current.transitions.size).toBe(0);
 });

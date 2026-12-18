@@ -1,3 +1,4 @@
+import { useMediaQuery, useTheme } from "@mui/material";
 import { useQuery } from "@tanstack/react-query";
 import { useCallback, useMemo } from "react";
 import { useTranslation } from "react-i18next";
@@ -12,6 +13,7 @@ import type { TaskDueFilter } from "./taskRoutes";
 import {
   arrangeTasks,
   flattenTaskGroups,
+  presentTaskRows,
   searchTasks,
   type TaskGrouping,
   type TaskRow,
@@ -80,20 +82,14 @@ export default function useTaskWorkspaceRows(
         : (items.data ?? []).map(toRow).filter((row) => row !== undefined),
     [items.data, loading, toRow],
   );
-  const presentation = useRowTransitions(
-    loading || !items.data ? undefined : rows,
-    `${ownerId}:${listId ?? ""}:${archived}`,
-  );
   const language = i18n.resolvedLanguage;
   const groups = useMemo(
     () =>
       arrangeTasks(
         searchTasks(
           dueFilter
-            ? presentation.rows.filter((task) =>
-                matchesDueFilter(task, dueFilter, today),
-              )
-            : presentation.rows,
+            ? rows.filter((task) => matchesDueFilter(task, dueFilter, today))
+            : rows,
           search,
           language,
         ),
@@ -117,20 +113,31 @@ export default function useTaskWorkspaceRows(
                 })
               : group.title,
         })),
+    [dueFilter, grouping, language, rows, search, sorting, t, today],
+  );
+  const visible = useMemo(
+    () => flattenTaskGroups(groups, sorting),
+    [groups, sorting],
+  );
+  const reducedMotion = useMediaQuery("(prefers-reduced-motion: reduce)");
+  const { duration } = useTheme().transitions;
+  const presentation = useRowTransitions(
+    loading || !items.data ? undefined : visible,
     [
+      ownerId,
+      listId,
+      archived,
       dueFilter,
       grouping,
-      language,
-      presentation.rows,
-      search,
       sorting,
-      t,
-      today,
-    ],
+      language,
+      search,
+    ].join(":"),
+    reducedMotion ? duration.shortest : duration.standard,
   );
   const { entries, headings } = useMemo(
-    () => flattenTaskGroups(groups, presentation.transitions),
-    [groups, presentation.transitions],
+    () => presentTaskRows(presentation.rows, presentation.transitions),
+    [presentation.rows, presentation.transitions],
   );
 
   return {

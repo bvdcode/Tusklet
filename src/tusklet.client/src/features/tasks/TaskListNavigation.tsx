@@ -60,7 +60,12 @@ export default function TaskListNavigation({
       : header;
   const edge = theme.direction === "rtl" ? "left" : "right";
   const alignment = compact ? "center" : edge;
-  const displayLists = useRowTransitions(lists, user.id);
+  const reducedMotion = useMediaQuery("(prefers-reduced-motion: reduce)");
+  const displayLists = useRowTransitions(
+    lists,
+    user.id,
+    reducedMotion ? 0 : theme.transitions.duration.shorter,
+  );
   const drag = useTaskListDrag(
     user.id,
     session.requestToken,
