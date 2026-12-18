@@ -112,7 +112,8 @@ namespace Tusklet.Tests
             using HttpResponseMessage delegateInvite = await SendAsync(member, memberSession, HttpMethod.Post, $"{listUrl}/invitations");
             using HttpResponseMessage memberReorder = await SendAsync(member, memberSession, HttpMethod.Put, $"{listUrl}/position",
                 new { targetId = inbox, before = true });
-            Assert.That(new[] { move.StatusCode, shareInbox.StatusCode, delegateInvite.StatusCode, memberReorder.StatusCode },
+            Assert.That(shareInbox.StatusCode, Is.EqualTo(HttpStatusCode.OK));
+            Assert.That(new[] { move.StatusCode, delegateInvite.StatusCode, memberReorder.StatusCode },
                 Is.All.EqualTo(HttpStatusCode.NotFound));
             using HttpResponseMessage remove = await SendAsync(owner, ownerSession, HttpMethod.Delete, $"{listUrl}/members/{memberId}");
             Assert.That(remove.StatusCode, Is.EqualTo(HttpStatusCode.NoContent));

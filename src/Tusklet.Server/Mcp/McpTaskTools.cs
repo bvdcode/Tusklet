@@ -51,22 +51,20 @@ namespace Tusklet.Server.Mcp
 
         [McpServerTool(Name = "create_task", UseStructuredContent = true, ReadOnly = false, Destructive = false, OpenWorld = false)]
         [McpMeta("securitySchemes", JsonValue = OAuthSecurity)]
-        [Description("Create a task and return its direct URL and list name. Omit listId unless the user specifies a list. The user's default list applies when omitted. A null list name means no list.")]
+        [Description("Create a task and return its direct URL and list name. Omit listId unless the user specifies a list. The user's default list applies when omitted.")]
         public async Task<CreatedTaskDto> CreateTaskAsync(string title, CancellationToken ct, Guid? listId = null, string? note = null,
             DateOnly? dueDate = null, bool isImportant = false)
         {
             CreateTaskInput input = new(listId, title, note, dueDate, isImportant);
             Validate(input);
-            Guid ownerId = OwnerId;
-            TaskItem task = await mediator.Send(new CreateTask(ownerId, input), ct)
+            TaskItem task = await mediator.Send(new CreateTask(OwnerId, input), ct)
                 ?? throw new McpException("Task list not found.");
-            bool unlisted = task.TaskListId == ownerId;
             return new CreatedTaskDto
             {
                 Id = task.Id,
                 Title = task.Title,
-                ListId = unlisted ? null : task.TaskListId,
-                ListName = unlisted ? null : task.TaskList.Name,
+                ListId = task.TaskListId,
+                ListName = task.TaskList.Name,
                 Url = $"{McpProtocol.Origin(Context.Request)}/tasks/{task.Id}",
             };
         }

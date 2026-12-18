@@ -5,6 +5,7 @@ using EasyExtensions.Mediator;
 using EasyExtensions.Mediator.Contracts;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Storage;
+using Npgsql.EntityFrameworkCore.PostgreSQL;
 using Tusklet.Server.Realtime;
 using Tusklet.Server.Handlers.Tasks.Sharing;
 
@@ -18,7 +19,7 @@ namespace Tusklet.Server.Handlers.Tasks
     {
         public async Task<DeleteTaskListResult> Handle(DeleteTaskList request, CancellationToken ct)
         {
-            (DeleteTaskListResult result, Guid[] users) = await new DefaultListWriteStrategy(db)
+            (DeleteTaskListResult result, Guid[] users) = await new NpgsqlRetryingExecutionStrategy(db)
                 .ExecuteAsync(token => DeleteAsync(request, token), ct);
             if (result == DeleteTaskListResult.Deleted)
             {
@@ -32,7 +33,7 @@ namespace Tusklet.Server.Handlers.Tasks
             db.ChangeTracker.Clear();
             IQueryable<TaskList> lists = db.TaskLists.Where(item => item.OwnerId == request.OwnerId);
             await using IDbContextTransaction transaction = await db.Database.BeginTransactionAsync(ct);
-            TaskList? list = await lists.SingleOrDefaultAsync(item => item.Id == request.ListId && item.Id != item.OwnerId, ct);
+            TaskList? list = await lists.SingleOrDefaultAsync(item => item.Id == request.ListId, ct);
             if (list is null)
             {
                 return (DeleteTaskListResult.NotFound, []);
@@ -41,9 +42,7 @@ namespace Tusklet.Server.Handlers.Tasks
             IQueryable<TaskItem> tasks = db.TaskItems.Where(item => item.TaskListId == list.Id);
             if (request.DestinationId is Guid destination && destination != list.Id)
             {
-                TaskList? targetList = destination == request.OwnerId
-                    ? await db.GetOrCreateInboxAsync(request.OwnerId, ct)
-                    : await lists.SingleOrDefaultAsync(item => item.Id == destination, ct);
+                TaskList? targetList = await lists.SingleOrDefaultAsync(item => item.Id == destination, ct);
                 if (targetList is null)
                 {
                     return (DeleteTaskListResult.NotFound, []);

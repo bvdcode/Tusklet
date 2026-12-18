@@ -16,7 +16,7 @@ namespace Tusklet.Server.Handlers.Tasks
         public async Task<bool> Handle(SetTaskListIcon request, CancellationToken ct)
         {
             TaskList? list = await db.TaskLists.SingleOrDefaultAsync(item => item.Id == request.ListId
-                && item.OwnerId == request.OwnerId && item.Id != item.OwnerId, ct);
+                && item.OwnerId == request.OwnerId, ct);
             if (list is null)
             {
                 return false;

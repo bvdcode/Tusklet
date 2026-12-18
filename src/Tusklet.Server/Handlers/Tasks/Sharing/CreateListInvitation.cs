@@ -18,8 +18,7 @@ namespace Tusklet.Server.Handlers.Tasks.Sharing
 
         public async Task<CreatedInvitationDto?> Handle(CreateListInvitation request, CancellationToken ct)
         {
-            if (!await db.TaskLists.AnyAsync(list => list.Id == request.ListId && list.OwnerId == request.UserId
-                && list.Id != list.OwnerId, ct))
+            if (!await db.TaskLists.AnyAsync(list => list.Id == request.ListId && list.OwnerId == request.UserId, ct))
             {
                 return null;
             }

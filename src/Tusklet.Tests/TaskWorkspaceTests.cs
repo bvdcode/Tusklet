@@ -46,7 +46,7 @@ namespace Tusklet.Tests
 
             TaskListSummaryDto[]? lists = await browser.GetFromJsonAsync<TaskListSummaryDto[]>("/api/tasks/lists");
             Assert.That(lists?.Single().Name, Is.EqualTo("Inbox"));
-            Assert.That(lists?.Single().IsInbox, Is.True);
+            Assert.That(lists?.Single().Id, Is.EqualTo(listId));
             TaskItemSummaryDto[]? items = await browser.GetFromJsonAsync<TaskItemSummaryDto[]>($"/api/tasks?listId={listId}");
             TaskItemSummaryDto task = items!.Single(item => item.Title == "Read the draft");
             using (Assert.EnterMultipleScope())

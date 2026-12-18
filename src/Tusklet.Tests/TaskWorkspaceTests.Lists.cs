@@ -1,10 +1,13 @@
 // SPDX-License-Identifier: MIT
 // Copyright (c) 2026 Vadim Belov <https://belov.us>
 
+using Microsoft.Extensions.DependencyInjection;
 using NUnit.Framework;
 using System.Net;
 using System.Net.Http.Json;
 using System.Text.Json;
+using Tusklet.Server;
+using Tusklet.Server.Database;
 using Tusklet.Server.Models.Dto;
 
 namespace Tusklet.Tests
@@ -20,10 +23,9 @@ namespace Tusklet.Tests
                 new { username = "lists-admin", password = "local-test-passphrase" });
             setup.EnsureSuccessStatusCode();
             string token = await GetRequestTokenAsync(browser);
-            Guid ownerId = (await browser.GetFromJsonAsync<JsonElement>("/api/auth/session")).GetProperty("user").GetProperty("id").GetGuid();
             const string setting = "/api/auth/preferences/defaultTaskListId";
-            using HttpResponseMessage main = await SendAsync(browser, HttpMethod.Post, "/api/tasks/lists", token, new { name = "Main" });
             using HttpResponseMessage work = await SendAsync(browser, HttpMethod.Post, "/api/tasks/lists", token, new { name = "Work" });
+            using HttpResponseMessage main = await SendAsync(browser, HttpMethod.Post, "/api/tasks/lists", token, new { name = "Main" });
             Guid mainId = (await main.Content.ReadFromJsonAsync<JsonElement>()).GetProperty("id").GetGuid();
             Guid workId = (await work.Content.ReadFromJsonAsync<JsonElement>()).GetProperty("id").GetGuid();
 
@@ -42,51 +44,62 @@ namespace Tusklet.Tests
             filter.EnsureSuccessStatusCode();
             Assert.That(await CreateAsync(), Is.EqualTo(mainId));
             Assert.That(await CreateAsync(workId), Is.EqualTo(workId));
-            Assert.That(await CreateAsync(ownerId), Is.EqualTo(ownerId));
             using HttpResponseMessage clear = await SendAsync(browser, HttpMethod.Put, setting, token, new { value = "" });
             clear.EnsureSuccessStatusCode();
-            Assert.That(await CreateAsync(), Is.EqualTo(ownerId));
+            Assert.That(await CreateAsync(), Is.EqualTo(workId));
 
             using HttpResponseMessage restore = await SendAsync(browser, HttpMethod.Put, setting, token, new { value = mainId.ToString() });
             restore.EnsureSuccessStatusCode();
             using HttpResponseMessage delete = await SendAsync(browser, HttpMethod.Delete, $"/api/tasks/lists/{mainId}?moveToListId={workId}", token);
             delete.EnsureSuccessStatusCode();
-            Assert.That(await CreateAsync(), Is.EqualTo(ownerId));
+            Assert.That(await CreateAsync(), Is.EqualTo(workId));
         }
 
         [Test]
-        public async Task TasksCanBeCreatedAndKeptWithoutAList()
+        public async Task ExistingInboxCanBeSelectedRenamedAndDeletedWithoutRecreatingIt()
         {
             await using TuskletFactory factory = new();
             using HttpClient browser = factory.CreateBrowser();
-            string initialToken = await GetRequestTokenAsync(browser);
-            using HttpResponseMessage setup = await SendAsync(browser, HttpMethod.Post, "/api/auth/setup", initialToken,
-                new { username = "unlisted-admin", password = "local-test-passphrase" });
+            using HttpResponseMessage setup = await SendAsync(browser, HttpMethod.Post, "/api/auth/setup", await GetRequestTokenAsync(browser),
+                new { username = "inbox-admin", password = "local-test-passphrase" });
             setup.EnsureSuccessStatusCode();
             string token = await GetRequestTokenAsync(browser);
-            using HttpResponseMessage creation = await SendAsync(browser, HttpMethod.Post, "/api/tasks/lists", token, new { name = "Projects" });
-            TaskListSummaryDto list = (await creation.Content.ReadFromJsonAsync<TaskListSummaryDto>())!;
-            await SendAsync(browser, HttpMethod.Post, "/api/tasks", token, new { title = "Project work", listId = list.Id });
             Guid ownerId = (await browser.GetFromJsonAsync<JsonElement>("/api/auth/session")).GetProperty("user").GetProperty("id").GetGuid();
-            TaskItemSummaryDto[]? listed = await browser.GetFromJsonAsync<TaskItemSummaryDto[]>($"/api/tasks?listId={list.Id}");
-            using HttpResponseMessage unlist = await SendAsync(browser, HttpMethod.Patch, $"/api/tasks/{listed!.Single().Id}", token,
-                new { listId = ownerId, expectedListId = list.Id });
-            using HttpResponseMessage unlisted = await SendAsync(browser, HttpMethod.Post, "/api/tasks", token, new { title = "Personal errand" });
+            await using AsyncServiceScope scope = factory.Services.CreateAsyncScope();
+            TuskletDbContext db = scope.ServiceProvider.GetRequiredService<TuskletDbContext>();
+            TaskList inbox = new() { OwnerId = ownerId, Name = "Inbox" };
+            db.TaskLists.Add(inbox).Property(item => item.Id).CurrentValue = ownerId;
+            TaskItem archived = new() { Title = "Reference", TaskList = inbox, ArchivedAt = DateTime.UtcNow };
+            db.TaskItems.Add(archived);
+            await db.SaveChangesAsync();
 
-            using HttpResponseMessage secondList = await SendAsync(browser, HttpMethod.Post, "/api/tasks/lists", token, new { name = "Temporary" });
-            TaskListSummaryDto temporary = (await secondList.Content.ReadFromJsonAsync<TaskListSummaryDto>())!;
-            using HttpResponseMessage secondTask = await SendAsync(browser, HttpMethod.Post, "/api/tasks", token, new { title = "Keep after removal", listId = temporary.Id });
-            using HttpResponseMessage delete = await SendAsync(browser, HttpMethod.Delete, $"/api/tasks/lists/{temporary.Id}?moveToListId={ownerId}", token);
-            TaskItemSummaryDto[]? items = await browser.GetFromJsonAsync<TaskItemSummaryDto[]>("/api/tasks");
-            using (Assert.EnterMultipleScope())
-            {
-                Assert.That(unlist.StatusCode, Is.EqualTo(HttpStatusCode.NoContent));
-                Assert.That(unlisted.StatusCode, Is.EqualTo(HttpStatusCode.Created));
-                Assert.That(secondTask.StatusCode, Is.EqualTo(HttpStatusCode.Created));
-                Assert.That(delete.StatusCode, Is.EqualTo(HttpStatusCode.NoContent));
-                Assert.That(items, Has.Length.EqualTo(3));
-                Assert.That(items!.Select(item => item.ListId), Is.All.EqualTo(ownerId));
-            }
+            string path = $"/api/tasks/lists/{ownerId}";
+            using HttpResponseMessage rename = await SendAsync(browser, HttpMethod.Put, path, token, new { name = "Errands" });
+            rename.EnsureSuccessStatusCode();
+            using HttpResponseMessage icon = await SendAsync(browser, HttpMethod.Put, $"{path}/icon", token, new { icon = "Home" });
+            icon.EnsureSuccessStatusCode();
+            using HttpResponseMessage preference = await SendAsync(browser, HttpMethod.Put, "/api/auth/preferences/defaultTaskListId", token,
+                new { value = ownerId.ToString() });
+            preference.EnsureSuccessStatusCode();
+            using HttpResponseMessage creation = await SendAsync(browser, HttpMethod.Post, "/api/tasks/lists", token, new { name = "Main" });
+            Guid mainId = (await creation.Content.ReadFromJsonAsync<TaskListSummaryDto>())!.Id;
+            using HttpResponseMessage task = await SendAsync(browser, HttpMethod.Post, "/api/tasks", token, new { title = "Keep this" });
+            Assert.That((await task.Content.ReadFromJsonAsync<JsonElement>()).GetProperty("listId").GetGuid(), Is.EqualTo(ownerId));
+            TaskListSummaryDto[]? before = await browser.GetFromJsonAsync<TaskListSummaryDto[]>("/api/tasks/lists");
+            Assert.That(before!.Single(item => item.Id == ownerId).Name, Is.EqualTo("Errands"));
+            using HttpResponseMessage delete = await SendAsync(browser, HttpMethod.Delete, $"{path}?moveToListId={mainId}", token);
+            delete.EnsureSuccessStatusCode();
+
+            using HttpResponseMessage next = await SendAsync(browser, HttpMethod.Post, "/api/tasks", token, new { title = "Next task" });
+            next.EnsureSuccessStatusCode();
+            using HttpResponseMessage stale = await SendAsync(browser, HttpMethod.Post, "/api/tasks", token, new { title = "Stale", listId = ownerId });
+            Assert.That(stale.StatusCode, Is.EqualTo(HttpStatusCode.NotFound));
+            TaskListSummaryDto[]? after = await browser.GetFromJsonAsync<TaskListSummaryDto[]>("/api/tasks/lists");
+            TaskListSummaryDto remaining = after!.Single();
+            Assert.That(remaining.Id, Is.EqualTo(mainId));
+            Assert.That(remaining.TaskCount, Is.EqualTo(3));
+            TaskItemSummaryDto[]? moved = await browser.GetFromJsonAsync<TaskItemSummaryDto[]>($"/api/tasks?listId={mainId}&archived=true");
+            Assert.That(moved!.Single().Id, Is.EqualTo(archived.Id));
         }
 
         [Test]
@@ -118,7 +131,7 @@ namespace Tusklet.Tests
             using HttpResponseMessage rejectedRename = await SendAsync(browser, HttpMethod.Put, listPath, token, new { name = tooLong });
             Assert.That(rejectedRename.StatusCode, Is.EqualTo(HttpStatusCode.BadRequest));
             using HttpResponseMessage renamed = await SendAsync(browser, HttpMethod.Put, listPath, token, new { name = "  Work  " });
-            using HttpResponseMessage protectedInbox = await SendAsync(browser, HttpMethod.Delete, $"/api/tasks/lists/{inboxId}", token);
+            using HttpResponseMessage missingDestination = await SendAsync(browser, HttpMethod.Delete, $"/api/tasks/lists/{inboxId}", token);
             using HttpResponseMessage createdTask = await SendAsync(browser, HttpMethod.Post, "/api/tasks", token,
                 new { title = "Keep this task", listId = created.Id });
             Assert.That(createdTask.StatusCode, Is.EqualTo(HttpStatusCode.Created));
@@ -156,7 +169,7 @@ namespace Tusklet.Tests
             using (Assert.EnterMultipleScope())
             {
                 Assert.That(renamed.StatusCode, Is.EqualTo(HttpStatusCode.NoContent));
-                Assert.That(protectedInbox.StatusCode, Is.EqualTo(HttpStatusCode.NotFound));
+                Assert.That(missingDestination.StatusCode, Is.EqualTo(HttpStatusCode.Conflict));
                 Assert.That(archived.StatusCode, Is.EqualTo(HttpStatusCode.NoContent));
                 Assert.That(noDestination.StatusCode, Is.EqualTo(HttpStatusCode.Conflict));
                 Assert.That(deleted.StatusCode, Is.EqualTo(HttpStatusCode.NoContent));

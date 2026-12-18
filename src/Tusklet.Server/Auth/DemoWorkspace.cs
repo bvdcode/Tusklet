@@ -30,7 +30,7 @@ namespace Tusklet.Server.Auth
 
         public void Add()
         {
-            AddUnlistedTasks();
+            AddInbox();
             AddProductLaunch();
             AddWork();
             AddHome();
@@ -45,9 +45,9 @@ namespace Tusklet.Server.Auth
             AddWeeklyPlanning();
         }
 
-        private void AddUnlistedTasks()
+        private void AddInbox()
         {
-            AddList(new TaskList(_owner.Id) { Name = "Inbox" },
+            AddList("Inbox", TaskListIcon.Inbox, 0xA7C4F8,
                 WithSteps(Open("Pick three priorities for today", dueInDays: 0, progress: InProgress, important: true,
                     note: "Choose one thing to finish, one person to follow up with, and one small task for later."),
                     1, "Review what is due today", "Choose a main priority", "Block time on the calendar"),
@@ -207,13 +207,7 @@ namespace Tusklet.Server.Auth
 
         private void AddList(string name, TaskListIcon icon, int color, params TaskItem[] tasks)
         {
-            AddList(new TaskList { Name = name, Icon = icon, Color = color }, tasks);
-        }
-
-        private void AddList(TaskList list, params TaskItem[] tasks)
-        {
-            list.Owner = _owner;
-            list.Position = _nextListPosition++;
+            TaskList list = new() { Owner = _owner, Name = name, Icon = icon, Color = color, Position = _nextListPosition++ };
             _db.TaskLists.Add(list).Property(item => item.CreatedAt).CurrentValue = _createdAt;
             for (int i = 0; i < tasks.Length; i++)
             {
