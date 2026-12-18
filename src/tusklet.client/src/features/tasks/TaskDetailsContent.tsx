@@ -66,6 +66,11 @@ export default function TaskDetailsContent({
   const [listAnchor, setListAnchor] = useState<HTMLElement | null>(null);
   const list = lists.find((item) => item.id === task.listId);
   const destinations = lists.filter((list) => !list.isMember);
+  const listName = (
+    <Typography component="span" variant="inherit" noWrap title={task.listName}>
+      {task.listName}
+    </Typography>
+  );
   const move = useMutation({
     meta: { errorTitle: "tasks.updateError" },
     mutationFn: (listId: string) => onUpdate(task.id, { listId }),
@@ -139,10 +144,7 @@ export default function TaskDetailsContent({
           />
           {!task.canMove ? (
             <ListItem>
-              <ListItemText
-                primary={t("tasks.list")}
-                secondary={task.listName}
-              />
+              <ListItemText primary={t("tasks.list")} secondary={listName} />
             </ListItem>
           ) : (
             <ListItem disablePadding>
@@ -160,9 +162,9 @@ export default function TaskDetailsContent({
                     <Stack
                       component="span"
                       direction="row"
-                      sx={{ alignItems: "center", gap: 0.5 }}
+                      sx={{ alignItems: "center", gap: 0.5, minWidth: 0 }}
                     >
-                      <span>{task.listName}</span>
+                      {listName}
                       <KeyboardArrowDownRounded
                         fontSize="small"
                         color="action"
@@ -264,7 +266,14 @@ export default function TaskDetailsContent({
             }}
           >
             <TaskListGlyph icon={list.icon} color={list.color} />
-            {list.name}
+            <Typography
+              component="span"
+              variant="inherit"
+              noWrap
+              title={list.name}
+            >
+              {list.name}
+            </Typography>
           </MenuItem>
         ))}
       </Menu>

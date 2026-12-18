@@ -97,6 +97,11 @@ export default function TaskDueDatePicker({
               sx={{
                 width: "100%",
                 height: "auto",
+                "& .MuiDayCalendar-slideTransition": {
+                  minHeight: 0,
+                  display: "grid",
+                  "& > *": { position: "relative", gridArea: "1 / 1" },
+                },
                 "& .MuiYearCalendar-root": { maxWidth: "100%" },
               }}
             />

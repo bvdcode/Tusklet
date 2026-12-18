@@ -96,7 +96,10 @@ export default function CreateTaskDialog({
                 defaultValue={preferred?.id ?? ""}
                 disabled={saving}
                 slotProps={{
-                  select: { native: true },
+                  select: {
+                    native: true,
+                    sx: { "& select": { textOverflow: "ellipsis" } },
+                  },
                   inputLabel: { shrink: true },
                 }}
               >
