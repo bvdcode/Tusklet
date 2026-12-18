@@ -55,6 +55,7 @@ export default function TaskDetailsContent({
 }) {
   const { t, i18n } = useTranslation();
   const edge = useTheme().direction === "rtl" ? "left" : "right";
+  const draftId = `${ownerId}:${task.id}`;
   const menuId = useId();
   const listButtonId = useId();
   const dueDatePickerId = useId();
@@ -87,6 +88,7 @@ export default function TaskDetailsContent({
   return (
     <>
       <TaskDetailsHeader
+        draftId={draftId}
         title={task.title}
         titleId={titleId}
         compact={compact}
@@ -231,6 +233,7 @@ export default function TaskDetailsContent({
           <TaskMetadata task={task} />
         </List>
         <TaskTextEditor
+          draftId={draftId}
           field="note"
           value={task.note ?? ""}
           onSave={(note) => onUpdate(task.id, { note: note || null })}

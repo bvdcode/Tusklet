@@ -25,7 +25,7 @@ import { Link, useNavigate } from "react-router-dom";
 import Brand from "../../shared/Brand";
 import { pageMaxWidth, pagePadding } from "../../shared/pageLayout";
 import { tasksPath } from "../tasks/taskRoutes";
-import { taskItemsKey, taskListsKey } from "../tasks/tasksApi";
+import { taskDraftsKey, taskItemsKey, taskListsKey } from "../tasks/tasksApi";
 import {
   changeAccount,
   sessionKey,
@@ -76,6 +76,7 @@ export default function AccountHeader({
       onLogout();
       queryClient.removeQueries({ queryKey: taskListsKey });
       queryClient.removeQueries({ queryKey: taskItemsKey });
+      queryClient.removeQueries({ queryKey: taskDraftsKey });
       await queryClient.resetQueries({ queryKey: sessionKey, exact: true });
       void navigate("/", { replace: true });
     },

@@ -17,7 +17,12 @@ test("shows an editable placeholder in an empty note", async () => {
   const save = vi.fn().mockResolvedValue(undefined);
   render(
     <QueryClientProvider client={new QueryClient()}>
-      <TaskTextEditor field="note" value="" onSave={(value) => save(value)} />
+      <TaskTextEditor
+        draftId="owner:first"
+        field="note"
+        value=""
+        onSave={(value) => save(value)}
+      />
     </QueryClientProvider>,
   );
 
@@ -40,6 +45,7 @@ test("opens links separately from editing and keeps the note editable in place",
     const [value, setValue] = useState(initialNote);
     return (
       <TaskTextEditor
+        draftId="owner:first"
         field="note"
         value={value}
         onSave={(next) => {
@@ -84,4 +90,35 @@ test("opens links separately from editing and keeps the note editable in place",
   await waitFor(() => expect(save).toHaveBeenCalledWith(next));
   expect(await screen.findByRole("link", { name: url })).toBeTruthy();
   expect(screen.getByText(/One more line/)).toBeTruthy();
+});
+
+test("recovers a failed save after switching tasks until it succeeds", async () => {
+  const client = new QueryClient();
+  const save = vi
+    .fn()
+    .mockRejectedValueOnce(new Error("offline"))
+    .mockResolvedValue(undefined);
+  const editor = (id: string) => (
+    <QueryClientProvider client={client}>
+      <TaskTextEditor
+        key={id}
+        draftId={id}
+        field="note"
+        value="Original"
+        onSave={(next) => save(next)}
+      />
+    </QueryClientProvider>
+  );
+  const view = render(editor("first"));
+  const note = () => screen.getByRole("textbox", { name: "Note" });
+  fireEvent.change(note(), { target: { value: "My draft" } });
+  fireEvent.blur(note());
+  view.rerender(editor("second"));
+  await waitFor(() => expect(save).toHaveBeenCalledWith("My draft"));
+  expect(note()).toHaveProperty("value", "Original");
+  view.rerender(editor("first"));
+  expect(note()).toHaveProperty("value", "My draft");
+  fireEvent.blur(note());
+  await waitFor(() => expect(save).toHaveBeenCalledTimes(2));
+  await waitFor(() => expect(note()).toHaveProperty("value", "Original"));
 });
