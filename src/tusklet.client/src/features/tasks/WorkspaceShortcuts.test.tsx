@@ -6,42 +6,19 @@ import {
   within,
 } from "@testing-library/react";
 import { afterEach, expect, test, vi } from "vitest";
-import { renderApp } from "../../test/renderApp";
-import type { TaskItem } from "./tasksApi";
+import { createTaskItem, renderTaskWorkspace } from "../../test/taskWorkspace";
 
 afterEach(() => {
   cleanup();
   vi.unstubAllGlobals();
 });
 
-test("uses workspace shortcuts, skips group headings and requires confirmation for deletion", async () => {
-  vi.stubGlobal(
-    "ResizeObserver",
-    class {
-      observe = vi.fn();
-      unobserve = vi.fn();
-      disconnect = vi.fn();
-    },
-  );
-  const openTask: TaskItem = {
-    id: "open-task",
-    listId: "inbox",
-    title: "Review schedule",
-    note: null,
-    archivedAt: null,
-    dueDate: null,
-    isImportant: false,
-    isCompleted: false,
-    completedAt: null,
-    completedBy: null,
-    progress: null,
-    startsAt: null,
-    reminderAt: null,
-    reminderEnabled: null,
-    recurrence: null,
-    links: [],
-    steps: [],
-  };
+const down = { code: "ArrowDown", key: "ArrowDown" };
+const up = { code: "ArrowUp", key: "ArrowUp" };
+const remove = { code: "Delete", key: "Delete" };
+
+async function openWorkspace() {
+  const openTask = createTaskItem("open-task", "Review schedule");
   let tasks = [
     openTask,
     { ...openTask, id: "closed-task", title: "Book room", isCompleted: true },
@@ -74,14 +51,12 @@ test("uses workspace shortcuts, skips group headings and requires confirmation f
     return Promise.resolve(Response.json(responses.get(path)));
   });
   vi.stubGlobal("fetch", request);
-  renderApp("/tasks");
+  const { scroller } = await renderTaskWorkspace("/tasks", "Book room");
+  return { scroller, request };
+}
 
-  const scroller = await screen.findByRole(
-    "region",
-    { name: "Tasks" },
-    { timeout: 3000 },
-  );
-  Object.defineProperty(scroller, "scrollTo", { value: vi.fn() });
+test("opens search and creation dialogs without navigating tasks while typing", async () => {
+  await openWorkspace();
   const start = await screen.findByRole("button", { name: "Search tasks" });
   const find = { ctrlKey: true, code: "KeyF", key: "а" };
   expect(fireEvent.keyDown(start, find)).toBe(false);
@@ -91,9 +66,6 @@ test("uses workspace shortcuts, skips group headings and requires confirmation f
   fireEvent.keyDown(start, find);
   expect(document.activeElement).toBe(search);
 
-  const down = { code: "ArrowDown", key: "ArrowDown" };
-  const up = { code: "ArrowUp", key: "ArrowUp" };
-  const remove = { code: "Delete", key: "Delete" };
   expect(fireEvent.keyDown(search, down)).toBe(true);
   expect(fireEvent.keyDown(search, remove)).toBe(true);
   expect(screen.queryByRole("complementary")).toBeNull();
@@ -126,7 +98,10 @@ test("uses workspace shortcuts, skips group headings and requires confirmation f
     expect(screen.queryByRole("dialog", { name: "New list" })).toBeNull(),
   );
   fireEvent.keyDown(search, { key: "Escape" });
+});
 
+test("skips group headings and requires confirmation for deletion", async () => {
+  const { scroller, request } = await openWorkspace();
   fireEvent.keyDown(scroller, down);
   await screen.findByRole("complementary", { name: "Review schedule" });
   fireEvent.keyDown(scroller, down);

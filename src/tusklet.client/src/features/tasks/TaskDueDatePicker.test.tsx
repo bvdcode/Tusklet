@@ -6,7 +6,7 @@ import {
   within,
 } from "@testing-library/react";
 import { afterEach, expect, test, vi } from "vitest";
-import { renderApp } from "../../test/renderApp";
+import { createTaskItem, renderTaskWorkspace } from "../../test/taskWorkspace";
 import { getShortcutDate } from "./taskDueDate";
 import type { TaskItem } from "./tasksApi";
 
@@ -16,33 +16,7 @@ afterEach(() => {
 });
 
 test("reports a failed due-date save outside the picker and keeps the picker open", async () => {
-  vi.stubGlobal(
-    "ResizeObserver",
-    class {
-      observe = vi.fn();
-      unobserve = vi.fn();
-      disconnect = vi.fn();
-    },
-  );
-  const task: TaskItem = {
-    id: "task",
-    listId: "inbox",
-    title: "Review schedule",
-    note: null,
-    archivedAt: null,
-    dueDate: null,
-    isImportant: false,
-    isCompleted: false,
-    completedAt: null,
-    completedBy: null,
-    progress: null,
-    startsAt: null,
-    reminderAt: null,
-    reminderEnabled: null,
-    recurrence: null,
-    links: [],
-    steps: [],
-  };
+  const task = createTaskItem("task", "Review schedule");
   let unavailable = true;
   vi.stubGlobal("fetch", async (path: string, options?: RequestInit) => {
     switch (path) {
@@ -77,7 +51,7 @@ test("reports a failed due-date save outside the picker and keeps the picker ope
     }
   });
 
-  renderApp("/tasks/task");
+  await renderTaskWorkspace("/tasks/task", task.title);
   fireEvent.click(await screen.findByRole("button", { name: "Due date" }));
   const picker = await screen.findByRole("dialog", { name: "Due date" });
   const tomorrow = within(picker).getByRole("button", { name: "Tomorrow" });

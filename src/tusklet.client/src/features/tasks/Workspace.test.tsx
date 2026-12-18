@@ -6,7 +6,7 @@ import {
   within,
 } from "@testing-library/react";
 import { afterEach, expect, test, vi } from "vitest";
-import { renderApp } from "../../test/renderApp";
+import { createTaskItem, renderTaskWorkspace } from "../../test/taskWorkspace";
 import type { TaskItem } from "./tasksApi";
 
 afterEach(() => {
@@ -15,32 +15,10 @@ afterEach(() => {
   vi.unstubAllGlobals();
 });
 
-test("shows tasks across lists and lets users sort, group and select a list", async () => {
-  vi.stubGlobal(
-    "ResizeObserver",
-    class {
-      observe = vi.fn();
-      unobserve = vi.fn();
-      disconnect = vi.fn();
-    },
-  );
+async function openWorkspace(path: string) {
   const task: TaskItem = {
-    id: "first",
-    listId: "inbox",
-    title: "Zebra",
+    ...createTaskItem("first", "Zebra"),
     note: "Reserve the meeting room",
-    archivedAt: null,
-    dueDate: null,
-    isImportant: false,
-    isCompleted: false,
-    completedAt: null,
-    completedBy: null,
-    progress: null,
-    startsAt: null,
-    reminderAt: null,
-    reminderEnabled: null,
-    recurrence: null,
-    steps: [],
     links: [
       {
         id: "link",
@@ -110,17 +88,30 @@ test("shows tasks across lists and lets users sort, group and select a list", as
   const allTaskReads = () =>
     fetchTasks.mock.calls.filter(([url]) => url === "/api/tasks").length;
   vi.stubGlobal("fetch", fetchTasks);
-  renderApp("/tasks/first");
+  const { scroller, scrollTo } = await renderTaskWorkspace(path, task.title);
+  const header = screen.getByRole("banner");
+  const filters = within(header).getByRole("button", { name: "Filters" });
+  return {
+    scroller,
+    scrollTo,
+    header,
+    filters,
+    task,
+    fetchTasks,
+    allTaskReads,
+    groupingEndpoint,
+  };
+}
 
+test("opens and searches tasks and undoes completion without reloading the list", async () => {
+  const { scroller, header, task, fetchTasks, allTaskReads } =
+    await openWorkspace("/tasks/first");
   const directDetails = await screen.findByRole(
     "complementary",
     { name: "Zebra" },
     { timeout: 3000 },
   );
   expect(allTaskReads()).toBe(1);
-  const scroller = screen.getByRole("region", { name: "Tasks" });
-  const scrollTo = vi.fn();
-  Object.defineProperty(scroller, "scrollTo", { value: scrollTo });
   scroller.scrollTop = 75;
   expect(within(directDetails).queryByLabelText("Close")).toBeNull();
   fireEvent.click(await screen.findByRole("button", { name: "Zebra" }));
@@ -129,11 +120,9 @@ test("shows tasks across lists and lets users sort, group and select a list", as
   expect(scroller.scrollTop).toBe(75);
   scroller.scrollTop = 0;
 
-  const header = screen.getByRole("banner");
   expect(
     within(header).getByRole("link", { name: "Tusklet" }).getAttribute("href"),
   ).toBe("/tasks");
-  const filters = within(header).getByRole("button", { name: "Filters" });
   expect(
     within(header).queryByRole("combobox", { name: "Task list" }),
   ).toBeNull();
@@ -195,7 +184,18 @@ test("shows tasks across lists and lets users sort, group and select a list", as
   expect(allTaskReads()).toBe(1);
   fireEvent.click(within(scroller).getByRole("button", { name: "Zebra" }));
   await waitFor(() => expect(screen.queryByRole("complementary")).toBeNull());
+});
 
+test("sorts, groups and filters tasks by list", async () => {
+  const {
+    scroller,
+    scrollTo,
+    header,
+    filters,
+    fetchTasks,
+    allTaskReads,
+    groupingEndpoint,
+  } = await openWorkspace("/tasks");
   fireEvent.click(filters);
   const taskList = screen.getByRole("combobox", { name: "Task list" });
   expect(taskList.textContent).toBe("All tasks");
