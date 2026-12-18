@@ -1,7 +1,7 @@
 import { Collapse, List, Typography, useMediaQuery } from "@mui/material";
 import { OverlayScrollbars } from "overlayscrollbars";
 import "overlayscrollbars/overlayscrollbars.css";
-import { memo, useId, useLayoutEffect, useMemo, type Ref } from "react";
+import { memo, useLayoutEffect, useMemo, type Ref } from "react";
 import { useTranslation } from "react-i18next";
 import {
   Virtuoso,
@@ -15,7 +15,11 @@ import TaskListRow from "./TaskListRow";
 import { getLocalToday } from "./taskDueDate";
 import type { UpdateTaskInput } from "./tasksApi";
 import type { TaskListEntry, TaskRow } from "./taskView";
-import { taskListRowHeight, taskSidebarMedia } from "./taskWorkspaceStyles";
+import {
+  taskListRowHeight,
+  taskRowMotion,
+  taskSidebarMedia,
+} from "./taskWorkspaceStyles";
 import useTaskActionsMenu from "./useTaskActionsMenu";
 import type { ChangeTaskCompletion } from "./useTaskCompletion";
 
@@ -42,9 +46,10 @@ function TaskEntry({
       data-index={index}
       data-item-index={itemIndex}
       data-known-size={size}
-      data-task-group={item.groupId}
-      data-row-transition={item.kind === "task" ? item.transition : undefined}
-      inert={item.kind === "task" && item.transition === "exit"}
+      data-task-group={item.transition === "exit" ? undefined : item.groupId}
+      data-row-transition={item.transition}
+      inert={item.transition === "exit"}
+      aria-hidden={item.transition === "exit" || undefined}
       role={item.kind === "heading" ? "presentation" : undefined}
     >
       {children}
@@ -56,15 +61,6 @@ const components: Components<TaskListEntry, ListContext, HTMLUListElement> = {
   List: TaskList,
   Item: TaskEntry,
 };
-
-function entryKey(_: number, entry: TaskListEntry) {
-  switch (entry.kind) {
-    case "heading":
-      return `heading:${entry.groupId}`;
-    case "task":
-      return entry.task.id;
-  }
-}
 
 export default memo(function TaskVirtualList({
   entries,
@@ -91,7 +87,6 @@ export default memo(function TaskVirtualList({
   onUpdate: (id: string, input: UpdateTaskInput) => Promise<void>;
   onDelete: (task: TaskRow) => void;
 }) {
-  const titleId = useId();
   const { t, i18n } = useTranslation();
   const language = i18n.resolvedLanguage;
   const date = useMemo(
@@ -134,58 +129,53 @@ export default memo(function TaskVirtualList({
         data={entries}
         components={components}
         context={{ label: t("tasks.title") }}
-        computeItemKey={entryKey}
+        computeItemKey={(_, entry) => entry.id}
         increaseViewportBy={240}
         defaultItemHeight={taskListRowHeight + 1}
-        itemContent={(_, entry) => {
-          switch (entry.kind) {
-            case "heading":
-              return (
-                <Typography
-                  component="h2"
-                  variant="subtitle1"
-                  align="center"
-                  sx={{
-                    py: 1.25,
-                    bgcolor: "background.default",
-                    borderBlockStyle: "solid",
-                    borderBlockWidth: 1,
-                    borderColor: "divider",
-                  }}
-                >
-                  {entry.title}
-                </Typography>
-              );
-            case "task":
-              return (
-                <Collapse
-                  in={entry.transition !== "exit"}
-                  appear={entry.transition === "enter"}
-                  collapsedSize={1}
-                  timeout={rowTransitionDuration}
-                >
-                  <TaskListRow
-                    task={entry.task}
-                    draggable={
-                      sidebarVisible &&
-                      entry.task.canMove &&
-                      entry.transition !== "exit"
-                    }
-                    divider={!entry.last}
-                    selected={selectedTaskId === entry.task.id}
-                    changing={changing}
-                    showListName={showListName}
-                    titleId={titleId}
-                    date={date}
-                    today={today}
-                    t={t}
-                    onTaskSelect={onTaskSelect}
-                    onCompletionChange={onCompletionChange}
-                  />
-                </Collapse>
-              );
-          }
-        }}
+        itemContent={(_, entry) => (
+          <Collapse
+            in={entry.transition !== "exit"}
+            appear={entry.transition === "enter"}
+            collapsedSize={1}
+            timeout={rowTransitionDuration}
+            sx={taskRowMotion}
+          >
+            {entry.kind === "heading" ? (
+              <Typography
+                component="h2"
+                variant="subtitle1"
+                align="center"
+                sx={{
+                  py: 1.25,
+                  bgcolor: "background.default",
+                  borderBlockStyle: "solid",
+                  borderBlockWidth: 1,
+                  borderColor: "divider",
+                }}
+              >
+                {entry.title}
+              </Typography>
+            ) : (
+              <TaskListRow
+                task={entry.task}
+                draggable={
+                  sidebarVisible &&
+                  entry.task.canMove &&
+                  entry.transition !== "exit"
+                }
+                divider={!entry.last}
+                selected={selectedTaskId === entry.task.id}
+                changing={changing}
+                showListName={showListName}
+                date={date}
+                today={today}
+                t={t}
+                onTaskSelect={onTaskSelect}
+                onCompletionChange={onCompletionChange}
+              />
+            )}
+          </Collapse>
+        )}
       />
       <TaskActionsMenu
         task={

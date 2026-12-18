@@ -1,3 +1,4 @@
+import { collapseClasses } from "@mui/material/Collapse";
 import type { SxProps, Theme } from "@mui/material/styles";
 import {
   pageContentWidth,
@@ -99,6 +100,24 @@ export const taskListViewport = {
 } as const;
 
 export const taskListRowHeight = 64;
+
+export const taskRowMotion = (theme: Theme) => ({
+  [`& > .${collapseClasses.wrapper}`]: {
+    transition: theme.transitions.create(["opacity", "transform"], {
+      duration: theme.transitions.duration.shorter,
+    }),
+    '[data-row-transition="exit"] &': {
+      opacity: 0,
+      transform: `translateX(${theme.spacing(-2)})`,
+    },
+    "@media (prefers-reduced-motion: reduce)": {
+      transition: theme.transitions.create("opacity", {
+        duration: theme.transitions.duration.shortest,
+      }),
+      '[data-row-transition="exit"] &': { transform: "none" },
+    },
+  },
+});
 
 export const taskListRowIcon = (theme: Theme) => ({
   minWidth: { xs: theme.spacing(7), sm: theme.spacing(8) },

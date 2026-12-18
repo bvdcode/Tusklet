@@ -67,13 +67,18 @@ test("moves an unfinished task between the main list and the archive", async () 
   renderApp("/tasks");
 
   const taskLabel = { name: task.title };
-  fireEvent.contextMenu(await screen.findByRole("button", taskLabel));
+  const button = await screen.findByRole("button", taskLabel);
+  const row = button.closest("li");
+  fireEvent.contextMenu(button);
   fireEvent.click(
     await screen.findByRole("menuitem", { name: "Archive task" }),
   );
   await waitFor(() =>
-    expect(screen.queryByRole("button", taskLabel)).toBeNull(),
+    expect(row?.getAttribute("data-row-transition")).toBe("exit"),
   );
+  expect(row?.hasAttribute("inert")).toBe(true);
+  expect(screen.queryByRole("button", taskLabel)).toBeNull();
+  await waitFor(() => expect(row?.isConnected).toBe(false));
 
   fireEvent.click(screen.getByRole("button", { name: "Filters" }));
   const switchLabel = { name: "Show archived" };

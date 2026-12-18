@@ -12,7 +12,7 @@ import {
   listItemButtonClasses,
 } from "@mui/material";
 import type { TFunction } from "i18next";
-import { memo } from "react";
+import { memo, useId } from "react";
 import { startTaskDrag } from "./taskDrag";
 import { taskChecklistProgress } from "./taskChecklistProgress";
 import { dueDateColor } from "./taskDueDate";
@@ -31,7 +31,6 @@ export default memo(function TaskListRow({
   draggable,
   changing,
   showListName,
-  titleId,
   date,
   today,
   t,
@@ -44,13 +43,13 @@ export default memo(function TaskListRow({
   draggable: boolean;
   changing: boolean;
   showListName: boolean;
-  titleId: string;
   date: Intl.DateTimeFormat;
   today: number;
   t: TFunction;
   onTaskSelect: (id: string) => void;
   onCompletionChange: ChangeTaskCompletion;
 }) {
+  const titleId = useId();
   const progress = taskChecklistProgress(task.steps, t);
   const progressId = `${titleId}-steps-${task.id}`;
   const summary = [progress, showListName && task.listName, task.note]

@@ -68,7 +68,10 @@ export default function useTaskWorkspaceShortcuts({
     }
     const taskId = getSelectedTaskId();
     const selectedIndex = entries.findIndex(
-      (entry) => entry.kind === "task" && entry.task.id === taskId,
+      (entry) =>
+        entry.kind === "task" &&
+        entry.transition !== "exit" &&
+        entry.task.id === taskId,
     );
     const focused =
       event.target instanceof Element
