@@ -165,6 +165,12 @@ namespace Tusklet.Tests
                 Assert.That(scheme.GetProperty("type").GetString(), Is.EqualTo("oauth2"));
                 Assert.That(scheme.GetProperty("scopes").EnumerateArray().Single().GetString(), Is.EqualTo("tasks"));
             }
+            string csrf = await RequestTokenAsync(browser);
+            using HttpResponseMessage list = await ChangeAsync(browser, HttpMethod.Post, "/api/tasks/lists", csrf, new { name = "Main" });
+            Guid listId = (await ReadAsync(list)).GetProperty("id").GetGuid();
+            using HttpResponseMessage preference = await ChangeAsync(browser, HttpMethod.Put, "/api/auth/preferences/defaultTaskListId",
+                csrf, new { value = listId.ToString() });
+            preference.EnsureSuccessStatusCode();
             using HttpResponseMessage created = await RpcAsync(client, access, "tools/call",
                 new { name = "create_task", arguments = new { title = "Created through MCP" } });
             created.EnsureSuccessStatusCode();
@@ -175,7 +181,16 @@ namespace Tusklet.Tests
             JsonElement tasks = await browser.GetFromJsonAsync<JsonElement>("/api/tasks");
             JsonElement task = tasks.EnumerateArray().Single();
             Assert.That(task.GetProperty("title").GetString(), Is.EqualTo("Created through MCP"));
-            Assert.That(await created.Content.ReadAsStringAsync(), Does.Contain(task.GetProperty("id").GetGuid().ToString()));
+            Guid id = task.GetProperty("id").GetGuid();
+            JsonElement result = (await ReadRpcAsync(created)).GetProperty("result").GetProperty("structuredContent");
+            using (Assert.EnterMultipleScope())
+            {
+                Assert.That(task.GetProperty("listId").GetGuid(), Is.EqualTo(listId));
+                Assert.That(result.GetProperty("id").GetGuid(), Is.EqualTo(id));
+                Assert.That(result.GetProperty("listId").GetGuid(), Is.EqualTo(listId));
+                Assert.That(result.GetProperty("listName").GetString(), Is.EqualTo("Main"));
+                Assert.That(result.GetProperty("url").GetString(), Is.EqualTo($"https://tusklet.test/tasks/{id}"));
+            }
         }
 
         private static async Task<string> AuthorizeAsync(HttpClient client, string clientId)

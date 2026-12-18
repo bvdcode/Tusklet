@@ -18,8 +18,8 @@ namespace Tusklet.Server.Mcp
     {
         private const string OAuthSecurity = "[{\"type\":\"oauth2\",\"scopes\":[\"" + McpRoutes.Scope + "\"]}]";
 
-        private Guid OwnerId => http.HttpContext is HttpContext context && Session.GetUserId(context.User) is Guid ownerId
-            ? ownerId : throw new McpException("An active Tusklet session is required.");
+        private HttpContext Context => http.HttpContext ?? throw new McpException("An active Tusklet session is required.");
+        private Guid OwnerId => Session.GetUserId(Context.User) ?? throw new McpException("An active Tusklet session is required.");
 
         [McpServerTool(Name = "list_task_lists", ReadOnly = true, Destructive = false, OpenWorld = false)]
         [McpMeta("securitySchemes", JsonValue = OAuthSecurity)]
@@ -49,16 +49,26 @@ namespace Tusklet.Server.Mcp
             return items.SingleOrDefault() ?? throw new McpException("Task not found.");
         }
 
-        [McpServerTool(Name = "create_task", ReadOnly = false, Destructive = false, OpenWorld = false)]
+        [McpServerTool(Name = "create_task", UseStructuredContent = true, ReadOnly = false, Destructive = false, OpenWorld = false)]
         [McpMeta("securitySchemes", JsonValue = OAuthSecurity)]
-        [Description("Create a task in a selected list or the default list.")]
-        public async Task<Guid> CreateTaskAsync(string title, CancellationToken ct, Guid? listId = null, string? note = null,
+        [Description("Create a task and return its direct URL and list name. Omit listId unless the user specifies a list. The user's default list applies when omitted. A null list name means no list.")]
+        public async Task<CreatedTaskDto> CreateTaskAsync(string title, CancellationToken ct, Guid? listId = null, string? note = null,
             DateOnly? dueDate = null, bool isImportant = false)
         {
             CreateTaskInput input = new(listId, title, note, dueDate, isImportant);
             Validate(input);
-            TaskItem? task = await mediator.Send(new CreateTask(OwnerId, input), ct);
-            return task?.Id ?? throw new McpException("Task list not found.");
+            Guid ownerId = OwnerId;
+            TaskItem task = await mediator.Send(new CreateTask(ownerId, input), ct)
+                ?? throw new McpException("Task list not found.");
+            bool unlisted = task.TaskListId == ownerId;
+            return new CreatedTaskDto
+            {
+                Id = task.Id,
+                Title = task.Title,
+                ListId = unlisted ? null : task.TaskListId,
+                ListName = unlisted ? null : task.TaskList.Name,
+                Url = $"{McpProtocol.Origin(Context.Request)}/tasks/{task.Id}",
+            };
         }
 
         [McpServerTool(Name = "update_task", ReadOnly = false, Destructive = false, Idempotent = true, OpenWorld = false)]
