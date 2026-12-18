@@ -7,6 +7,7 @@ import {
   taskListsKey,
   type TaskItem,
 } from "./tasksApi";
+import { withoutDraft } from "./taskCache";
 import type { TaskRow } from "./taskView";
 import useTaskRequest from "./useTaskRequest";
 
@@ -29,9 +30,10 @@ export default function useTaskDeletion(
       );
       setTask(null);
       onDeleted(target.id);
-      queryClient.removeQueries({
-        queryKey: [...taskDraftsKey, `${ownerId}:${target.id}`],
-      });
+      queryClient.setQueriesData(
+        { queryKey: taskDraftsKey },
+        withoutDraft(`${ownerId}:${target.id}`),
+      );
       await queryClient.invalidateQueries({
         queryKey: [...taskListsKey, ownerId],
       });

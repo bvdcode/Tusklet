@@ -1,6 +1,18 @@
 import { isCancelledError, type QueryClient } from "@tanstack/react-query";
 import { readTaskItems, taskItemsKey, type TaskItem } from "./tasksApi";
 
+export type TaskDrafts = Record<string, string>;
+
+export function withoutDraft(draftId: string) {
+  return (drafts: TaskDrafts | undefined) => {
+    if (drafts && draftId in drafts) {
+      const remaining = { ...drafts };
+      delete remaining[draftId];
+      return remaining;
+    }
+  };
+}
+
 export function updateCachedTask(
   client: QueryClient,
   ownerId: string,
