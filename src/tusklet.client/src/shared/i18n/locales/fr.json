@@ -114,6 +114,7 @@
     "dueTodayReminders": "À faire aujourd’hui",
     "overdueReminders": "En retard",
     "appearance": "Apparence",
+    "defaultTaskList": "Liste par défaut",
     "notifications": "Notifications",
     "sharedTaskAddedNotifications": "Nouvelles tâches dans les listes partagées",
     "taskCompletedNotifications": "Tâches terminées",

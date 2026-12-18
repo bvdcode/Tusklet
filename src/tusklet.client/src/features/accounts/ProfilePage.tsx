@@ -1,7 +1,12 @@
 import { Avatar, Divider, Paper, Stack, Typography } from "@mui/material";
+import { useQuery } from "@tanstack/react-query";
 import { useId } from "react";
 import { useTranslation } from "react-i18next";
 import { settingsPageSurface } from "../../shared/pageLayout";
+import TaskLoadError from "../tasks/TaskLoadError";
+import { isPersonalTaskList, taskListsQuery } from "../tasks/taskLists";
+import PreferenceSelect from "./PreferenceSelect";
+import { useUserPreferences } from "./userPreferences";
 import LanguageSettings from "./LanguageSettings";
 import McpSettings from "./McpSettings";
 import NotificationSettings from "./NotificationSettings";
@@ -20,7 +25,14 @@ type Props = {
 
 export default function ProfilePage({ session, user, pushPermission }: Props) {
   const { t } = useTranslation();
+  const { preferences, changePreference } = useUserPreferences();
+  const lists = useQuery(taskListsQuery(user.id));
+  const personalLists = lists.data?.filter(isPersonalTaskList) ?? [];
+  const selected = personalLists.find(
+    (list) => list.id === preferences.defaultTaskListId,
+  );
   const appearanceId = useId();
+  const tasksId = useId();
   const notificationsId = useId();
   const securityId = useId();
   const mcpId = useId();
@@ -67,6 +79,37 @@ export default function ProfilePage({ session, user, pushPermission }: Props) {
           <LanguageSettings />
           <TimeZoneSettings />
         </Stack>
+        {lists.isLoadingError && (
+          <TaskLoadError
+            error={lists.error}
+            title={t("taskLists.loadError")}
+            retry={lists.refetch}
+          />
+        )}
+        {personalLists.length > 0 && (
+          <>
+            <Divider />
+            <Stack component="section" aria-labelledby={tasksId} spacing={1.5}>
+              <Typography component="h2" variant="h6" id={tasksId}>
+                {t("tasks.title")}
+              </Typography>
+              <PreferenceSelect
+                label={t("profile.defaultTaskList")}
+                value={selected?.id ?? ""}
+                options={[
+                  { value: "", label: t("tasks.noList") },
+                  ...personalLists.map(({ id, name }) => ({
+                    value: id,
+                    label: name,
+                  })),
+                ]}
+                onChange={(value) =>
+                  changePreference({ key: "defaultTaskListId", value })
+                }
+              />
+            </Stack>
+          </>
+        )}
         <Divider />
         <Stack
           component="section"

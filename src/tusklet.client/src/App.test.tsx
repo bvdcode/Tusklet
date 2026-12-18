@@ -103,6 +103,9 @@ test("can retry loading the sign-in screen", async () => {
 
 test("reports a rejected preference change without a page alert", async () => {
   const fetchPreference = vi.fn((url: string) => {
+    if (url === "/api/tasks/lists") {
+      return Promise.resolve(Response.json([]));
+    }
     if (url === "/api/auth/preferences/dueTodayReminders") {
       return Promise.resolve(new Response(null, { status: 400 }));
     }
@@ -245,20 +248,24 @@ test.each([true, false])(
   async (hasPassword) => {
     vi.stubGlobal(
       "fetch",
-      vi.fn().mockResolvedValue(
-        Response.json({
-          setupRequired: false,
-          openIdEnabled: true,
-          user: {
-            id: "admin-id",
-            username: "admin",
-            isAdmin: true,
-            hasPassword,
-            openIdLinked: true,
-            pictureUrl: null,
-          },
-          requestToken: "test-csrf",
-        }),
+      vi.fn((url: string) =>
+        Promise.resolve(
+          url === "/api/tasks/lists"
+            ? Response.json([])
+            : Response.json({
+                setupRequired: false,
+                openIdEnabled: true,
+                user: {
+                  id: "admin-id",
+                  username: "admin",
+                  isAdmin: true,
+                  hasPassword,
+                  openIdLinked: true,
+                  pictureUrl: null,
+                },
+                requestToken: "test-csrf",
+              }),
+        ),
       ),
     );
 

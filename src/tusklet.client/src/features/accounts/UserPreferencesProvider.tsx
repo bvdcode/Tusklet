@@ -41,6 +41,7 @@ export default function UserPreferencesProvider({
     taskGrouping: "none",
     taskSorting: "listOrder",
     taskListId: "",
+    defaultTaskListId: "",
     taskDueDateShortcut: "none",
     lastTaskListColor: "",
     dueTodayReminders: "off",

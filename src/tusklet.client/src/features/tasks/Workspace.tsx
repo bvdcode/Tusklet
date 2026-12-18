@@ -22,18 +22,13 @@ import TaskListSurface from "./TaskListSurface";
 import TaskSearchField from "./TaskSearchField";
 import TaskVirtualList from "./TaskVirtualList";
 import WorkspaceControls from "./WorkspaceControls";
-import {
-  createTask,
-  readTaskLists,
-  taskItemsKey,
-  taskListsKey,
-  type CreateTaskInput,
-} from "./tasksApi";
+import { createTask, taskItemsKey, type CreateTaskInput } from "./tasksApi";
 import {
   taskListColumn,
   taskWorkspaceHeading,
   taskWorkspaceLayout,
 } from "./taskWorkspaceStyles";
+import { taskListsQuery } from "./taskLists";
 import useTaskCompletion from "./useTaskCompletion";
 import useSelectedTask from "./useSelectedTask";
 import useTaskDeletion from "./useTaskDeletion";
@@ -66,12 +61,8 @@ export default function Workspace(account: AccountPage) {
   const ownerId = account.user.id;
   const requestToken = account.session.requestToken;
   const taskRequest = useTaskRequest(requestToken);
-  const listsKey = [...taskListsKey, ownerId];
-  const lists = useQuery({
-    queryKey: listsKey,
-    queryFn: ({ signal }) => readTaskLists(signal),
-    retry: false,
-  });
+  const listQuery = taskListsQuery(ownerId);
+  const lists = useQuery(listQuery);
   const taskLists = lists.data ?? [];
   const namedLists = taskLists.filter((list) => !list.isInbox);
   const taskGrouping =
@@ -107,7 +98,7 @@ export default function Workspace(account: AccountPage) {
     onSuccess: async () => {
       setCreating(false);
       await Promise.all([
-        queryClient.invalidateQueries({ queryKey: listsKey }),
+        queryClient.invalidateQueries({ queryKey: listQuery.queryKey }),
         queryClient.invalidateQueries({ queryKey: [...taskItemsKey, ownerId] }),
       ]);
     },
@@ -297,6 +288,7 @@ export default function Workspace(account: AccountPage) {
       )}
       {creating && (
         <CreateTaskDialog
+          ownerId={ownerId}
           listId={active?.id ?? null}
           lists={active ? [] : namedLists}
           saving={create.isPending}

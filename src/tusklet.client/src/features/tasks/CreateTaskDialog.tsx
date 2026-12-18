@@ -14,9 +14,11 @@ import { useTranslation } from "react-i18next";
 import { useUserPreferences } from "../accounts/userPreferences";
 import DueDateShortcutButtons from "./DueDateShortcutButtons";
 import { getShortcutDate, type TaskDueDateShortcut } from "./taskDueDate";
+import { isPersonalTaskList } from "./taskLists";
 import type { CreateTaskInput, TaskList } from "./tasksApi";
 
 type Props = {
+  ownerId: string;
   listId: string | null;
   lists: TaskList[];
   saving: boolean;
@@ -25,6 +27,7 @@ type Props = {
 };
 
 export default function CreateTaskDialog({
+  ownerId,
   listId,
   lists,
   saving,
@@ -33,7 +36,10 @@ export default function CreateTaskDialog({
 }: Props) {
   const { t } = useTranslation();
   const { preferences, changePreference } = useUserPreferences();
-  const { taskDueDateShortcut } = preferences;
+  const { taskDueDateShortcut, defaultTaskListId } = preferences;
+  const preferred = lists.find(
+    (list) => list.id === defaultTaskListId && isPersonalTaskList(list),
+  );
   const titleId = useId();
   const [dueDate, setDueDate] = useState(() => ({
     value: getShortcutDate(taskDueDateShortcut),
@@ -89,14 +95,14 @@ export default function CreateTaskDialog({
                 select
                 name="listId"
                 label={t("tasks.list")}
-                defaultValue={listId ?? ""}
+                defaultValue={preferred?.id ?? ownerId}
                 disabled={saving}
                 slotProps={{
                   select: { native: true },
                   inputLabel: { shrink: true },
                 }}
               >
-                <option value="">{t("tasks.noList")}</option>
+                <option value={ownerId}>{t("tasks.noList")}</option>
                 {lists.map((list) => (
                   <option key={list.id} value={list.id}>
                     {list.name}
