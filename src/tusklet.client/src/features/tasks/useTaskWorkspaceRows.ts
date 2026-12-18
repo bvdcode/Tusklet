@@ -58,22 +58,20 @@ export default function useTaskWorkspaceRows(
     () => new Map(lists?.map((list) => [list.id, list])),
     [lists],
   );
-  const namedDestinationCount =
-    lists?.filter((list) => !list.isMember && !list.isInbox).length ?? 0;
+  const canMove = (lists?.filter((list) => !list.isMember).length ?? 0) > 1;
   const toRow = useCallback(
     (item: TaskItem): TaskRow | undefined => {
       const list = listsById.get(item.listId);
       if (list) {
         return {
           ...item,
-          listName: list.isInbox ? "" : list.name,
-          canMove:
-            !list.isMember && namedDestinationCount > (list.isInbox ? 0 : 1),
+          listName: list.name,
+          canMove: !list.isMember && canMove,
         };
       }
       return undefined;
     },
-    [listsById, namedDestinationCount],
+    [listsById, canMove],
   );
   const rows = useMemo(
     () =>
@@ -99,7 +97,6 @@ export default function useTaskWorkspaceRows(
         {
           open: t("tasks.open"),
           completed: t("tasks.completed"),
-          noList: t("tasks.noList"),
         },
       )
         .filter((group) => group.tasks.length > 0)

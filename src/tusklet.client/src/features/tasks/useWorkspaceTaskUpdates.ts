@@ -48,10 +48,7 @@ export default function useWorkspaceTaskUpdates(
   return async (id: string, input: UpdateTaskInput) => {
     const task = input.listId ? findTask(id) : undefined;
     const targetId = input.listId;
-    const targetName =
-      targetId === ownerId
-        ? t("tasks.noList")
-        : lists.find((list) => list.id === targetId)?.name;
+    const targetName = lists.find((list) => list.id === targetId)?.name;
     if (task && targetId && targetName && task.listId !== targetId) {
       await updateTask(
         id,

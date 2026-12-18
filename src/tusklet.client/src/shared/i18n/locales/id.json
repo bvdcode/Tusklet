@@ -131,7 +131,7 @@
     "darkTheme": "Gelap",
     "language": "Bahasa",
     "preferencesSaveError": "Preferensi tidak dapat disimpan.",
-    "autoLanguage": "Otomatis",
+    "auto": "Otomatis",
     "timeZone": "Zona waktu"
   },
   "security": {
@@ -388,7 +388,6 @@
     },
     "title": "Tugas",
     "list": "Daftar tugas",
-    "noList": "Tanpa daftar",
     "empty": "Belum ada tugas.",
     "loadError": "Tugas tidak dapat dimuat.",
     "create": "Tugas baru",

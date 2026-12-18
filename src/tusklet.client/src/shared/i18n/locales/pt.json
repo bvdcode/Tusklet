@@ -131,7 +131,7 @@
     "darkTheme": "Escuro",
     "language": "Idioma",
     "preferencesSaveError": "Não foi possível guardar as suas preferências.",
-    "autoLanguage": "Automático",
+    "auto": "Automático",
     "timeZone": "Fuso horário"
   },
   "security": {
@@ -390,7 +390,6 @@
     },
     "title": "Tarefas",
     "list": "Lista de tarefas",
-    "noList": "Sem lista",
     "empty": "Ainda não há tarefas.",
     "loadError": "Não foi possível carregar as tarefas.",
     "create": "Nova tarefa",

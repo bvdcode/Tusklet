@@ -131,7 +131,7 @@
     "darkTheme": "گہری",
     "language": "زبان",
     "preferencesSaveError": "آپ کی ترجیحات محفوظ نہیں ہو سکیں۔",
-    "autoLanguage": "خودکار",
+    "auto": "خودکار",
     "timeZone": "منطقۂ وقت"
   },
   "security": {
@@ -388,7 +388,6 @@
     },
     "title": "کام",
     "list": "کاموں کی فہرست",
-    "noList": "بغیر فہرست",
     "empty": "ابھی کوئی کام نہیں ہے۔",
     "loadError": "کام لوڈ نہیں ہو سکے۔",
     "create": "نیا کام",

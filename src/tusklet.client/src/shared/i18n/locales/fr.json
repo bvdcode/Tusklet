@@ -131,7 +131,7 @@
     "darkTheme": "Sombre",
     "language": "Langue",
     "preferencesSaveError": "Impossible d’enregistrer vos préférences.",
-    "autoLanguage": "Automatique",
+    "auto": "Automatique",
     "timeZone": "Fuseau horaire"
   },
   "security": {
@@ -390,7 +390,6 @@
     },
     "title": "Tâches",
     "list": "Liste de tâches",
-    "noList": "Sans liste",
     "empty": "Aucune tâche pour le moment.",
     "loadError": "Impossible de charger les tâches.",
     "create": "Nouvelle tâche",

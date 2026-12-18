@@ -131,7 +131,7 @@
     "darkTheme": "Oscuro",
     "language": "Idioma",
     "preferencesSaveError": "No se pudieron guardar tus preferencias.",
-    "autoLanguage": "Automático",
+    "auto": "Automático",
     "timeZone": "Zona horaria"
   },
   "security": {
@@ -390,7 +390,6 @@
     },
     "title": "Tareas",
     "list": "Lista de tareas",
-    "noList": "Sin lista",
     "empty": "Aún no hay tareas.",
     "loadError": "No se pudieron cargar las tareas.",
     "create": "Nueva tarea",

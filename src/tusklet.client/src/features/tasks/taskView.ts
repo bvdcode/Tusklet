@@ -111,7 +111,7 @@ export function arrangeTasks(
   grouping: TaskGrouping,
   sorting: TaskSorting,
   language: string | undefined,
-  labels: { open: string; completed: string; noList: string },
+  labels: { open: string; completed: string },
 ) {
   const tasks = sortTasks(rows, sorting, language);
   switch (grouping) {
@@ -139,7 +139,7 @@ export function arrangeTasks(
         if (!lists.has(task.listId)) {
           lists.set(task.listId, {
             id: task.listId,
-            title: task.listName || labels.noList,
+            title: task.listName,
             tasks: [],
           });
         }

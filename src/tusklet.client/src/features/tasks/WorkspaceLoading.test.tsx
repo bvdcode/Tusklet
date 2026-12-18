@@ -43,7 +43,7 @@ const responses = {
     },
     requestToken: "test-csrf",
   },
-  "/api/tasks/lists": [{ id: "inbox", name: "Inbox", isInbox: true }],
+  "/api/tasks/lists": [{ id: "inbox", name: "Inbox" }],
   "/api/tasks": [task],
 };
 
@@ -89,9 +89,7 @@ test("keeps the task surface visible until a directly opened list loads", async 
       case "/api/tasks/lists":
         return new Promise<Response>((resolve) => {
           finishLists = () =>
-            resolve(
-              Response.json([{ id: "work", name: "Work", isInbox: false }]),
-            );
+            resolve(Response.json([{ id: "work", name: "Work" }]));
         });
       case endpoint:
         return new Promise<Response>((resolve) => {

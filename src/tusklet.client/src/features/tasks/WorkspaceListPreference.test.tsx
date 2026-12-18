@@ -33,8 +33,8 @@ test("restores the last selected list when opening the workspace", async () => {
       }
       case "/api/tasks/lists":
         return Response.json([
-          { id: "personal", name: "Personal", isInbox: false },
-          { id: "work", name: "Work", isInbox: false },
+          { id: "personal", name: "Personal" },
+          { id: "work", name: "Work" },
         ]);
       case "/api/tasks":
       case "/api/tasks?listId=personal":

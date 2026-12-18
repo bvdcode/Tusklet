@@ -131,7 +131,7 @@
     "darkTheme": "داكن",
     "language": "اللغة",
     "preferencesSaveError": "تعذّر حفظ تفضيلاتك.",
-    "autoLanguage": "تلقائي",
+    "auto": "تلقائي",
     "timeZone": "المنطقة الزمنية"
   },
   "security": {
@@ -396,7 +396,6 @@
     },
     "title": "المهام",
     "list": "قائمة المهام",
-    "noList": "بلا قائمة",
     "empty": "لا توجد مهام بعد.",
     "loadError": "تعذّر تحميل المهام.",
     "create": "مهمة جديدة",

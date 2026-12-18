@@ -131,7 +131,7 @@
     "darkTheme": "Dark",
     "language": "Language",
     "preferencesSaveError": "Could not save your preferences.",
-    "autoLanguage": "Auto",
+    "auto": "Auto",
     "timeZone": "Time zone"
   },
   "security": {
@@ -388,7 +388,6 @@
     },
     "title": "Tasks",
     "list": "Task list",
-    "noList": "No list",
     "empty": "No tasks yet.",
     "loadError": "Could not load tasks.",
     "create": "New task",

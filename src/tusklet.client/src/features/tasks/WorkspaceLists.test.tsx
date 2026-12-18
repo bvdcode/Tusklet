@@ -14,7 +14,7 @@ afterEach(() => {
   vi.unstubAllGlobals();
 });
 
-test("hides the default list and keeps first-list creation available in filters", async () => {
+test("keeps first-list creation available in filters for an empty account", async () => {
   const request = vi.fn((url: string, options?: RequestInit) => {
     switch (url) {
       case "/api/auth/session":
@@ -23,7 +23,7 @@ test("hides the default list and keeps first-list creation available in filters"
           user: { id: "owner", username: "alex" },
         });
       case "/api/tasks/lists":
-        return Response.json([{ id: "owner", name: "Inbox", isInbox: true }]);
+        return Response.json([]);
       case "/api/tasks":
         return options?.method === "POST"
           ? Response.json({ listId: "owner" }, { status: 201 })
@@ -113,8 +113,8 @@ test("keeps task details open while another list loads and revalidates the selec
         });
       case "/api/tasks/lists":
         return Response.json([
-          { id: "personal", name: "Personal", isInbox: false, taskCount: 1 },
-          { id: "work", name: "Work", isInbox: false, taskCount: 1 },
+          { id: "personal", name: "Personal", taskCount: 1 },
+          { id: "work", name: "Work", taskCount: 1 },
         ]);
       case "/api/auth/preferences/taskListId":
         return new Response(null, { status: 204 });
@@ -189,10 +189,9 @@ test("manages and selects lists in the workspace popover", async () => {
             {
               id: "personal",
               name,
-              isInbox: false,
               taskCount: 3,
             },
-            { id: "empty", name: "Empty list", isInbox: false, taskCount: 0 },
+            { id: "empty", name: "Empty list", taskCount: 0 },
           ]),
         );
       case "/api/tasks/lists/personal": {

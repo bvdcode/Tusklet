@@ -131,7 +131,7 @@
     "darkTheme": "深色",
     "language": "语言",
     "preferencesSaveError": "无法保存你的偏好设置。",
-    "autoLanguage": "自动",
+    "auto": "自动",
     "timeZone": "时区"
   },
   "security": {
@@ -388,7 +388,6 @@
     },
     "title": "任务",
     "list": "任务列表",
-    "noList": "无列表",
     "empty": "暂无任务。",
     "loadError": "无法加载任务。",
     "create": "新建任务",
