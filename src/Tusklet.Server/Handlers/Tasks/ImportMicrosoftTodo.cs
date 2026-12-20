@@ -47,9 +47,13 @@ namespace Tusklet.Server.Handlers.Tasks
 
             List<TaskList> newLists = [.. batch.Lists.Where(list => !existingLists.Contains(list.Id))];
             List<TaskItem> newTasks = [.. batch.Tasks.Where(task => !existingTasks.ContainsKey(task.Id))];
-            List<TaskLink> newLinks = await ReadMissingLinksAsync(batch.Links, ownerId, ct);
-            HashSet<Guid> restoredTasks = [.. newLinks.Where(link => existingTasks.ContainsKey(link.TaskItemId))
-                .Select(link => link.TaskItemId)];
+            List<TaskLink> newLinks = await ReadMissingAsync(batch.Links, db.TaskLinks.Where(link => link.TaskItem.TaskList.OwnerId == ownerId), ct);
+            List<TaskStep> newSteps = await ReadMissingAsync(batch.Steps, db.TaskSteps.Where(step => step.TaskItem.TaskList.OwnerId == ownerId), ct);
+            List<TaskAttachment> newFiles = await ReadMissingAsync(batch.Attachments, db.TaskAttachments.Where(file => file.TaskItem.TaskList.OwnerId == ownerId), ct);
+            HashSet<Guid> restoredTasks = [.. newLinks.Select(link => link.TaskItemId)
+                .Concat(newSteps.Select(step => step.TaskItemId))
+                .Concat(newFiles.Select(file => file.TaskItemId))
+                .Where(existingTasks.ContainsKey)];
             foreach (TaskItem task in batch.Tasks)
             {
                 if (existingTasks.TryGetValue(task.Id, out TaskItem? existing) && RestoreDetails(existing, task, preview))
@@ -65,11 +69,10 @@ namespace Tusklet.Server.Handlers.Tasks
                 {
                     list.Position = ++position;
                 }
-                HashSet<Guid> newTaskIds = [.. newTasks.Select(task => task.Id)];
                 db.TaskLists.AddRange(newLists);
                 AddWithCreationTimes(newTasks, batch.CreationTimes);
-                AddWithCreationTimes(batch.Steps.Where(step => newTaskIds.Contains(step.TaskItemId)), batch.CreationTimes);
-                db.TaskAttachments.AddRange(batch.Attachments.Where(file => newTaskIds.Contains(file.TaskItemId)));
+                AddWithCreationTimes(newSteps, batch.CreationTimes);
+                db.TaskAttachments.AddRange(newFiles);
                 db.TaskLinks.AddRange(newLinks);
                 await db.SaveChangesAsync(ct);
                 Guid[] changedLists = [.. newLists.Select(list => list.Id).Union(newTasks.Select(task => task.TaskListId))
@@ -82,17 +85,16 @@ namespace Tusklet.Server.Handlers.Tasks
                 newLists.Count, newTasks.Count, batch.UnsupportedTasks, batch.SharedLists, restoredTasks.Count, batch.Links.Count);
         }
 
-        private async Task<List<TaskLink>> ReadMissingLinksAsync(List<TaskLink> links, Guid ownerId, CancellationToken ct)
+        private static async Task<List<T>> ReadMissingAsync<T>(List<T> source, IQueryable<T> owned, CancellationToken ct)
+            where T : BaseEntity<Guid>
         {
-            if (links.Count == 0)
+            if (source.Count == 0)
             {
                 return [];
             }
-            Guid[] ids = [.. links.Select(link => link.Id)];
-            HashSet<Guid> existing = await db.TaskLinks
-                .Where(link => link.TaskItem.TaskList.OwnerId == ownerId && ids.Contains(link.Id))
-                .Select(link => link.Id).ToHashSetAsync(ct);
-            return [.. links.Where(link => !existing.Contains(link.Id))];
+            Guid[] ids = [.. source.Select(item => item.Id)];
+            HashSet<Guid> existing = await owned.Where(item => ids.Contains(item.Id)).Select(item => item.Id).ToHashSetAsync(ct);
+            return [.. source.Where(item => !existing.Contains(item.Id))];
         }
 
         private static bool RestoreDetails(TaskItem existing, TaskItem source, bool preview)

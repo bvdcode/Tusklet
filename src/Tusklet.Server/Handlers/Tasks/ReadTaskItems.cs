@@ -71,6 +71,13 @@ namespace Tusklet.Server.Handlers.Tasks
                         ApplicationName = link.ApplicationName,
                         ExternalId = link.ExternalId,
                     }).ToList(),
+                    Attachments = db.TaskAttachments.Where(file => file.TaskItemId == task.Id)
+                        .OrderBy(file => file.FileName).ThenBy(file => file.Id)
+                        .Select(file => new TaskAttachmentDto
+                        {
+                            Id = file.Id,
+                            FileName = file.FileName,
+                        }).ToList(),
                     Steps = db.TaskSteps.Where(step => step.TaskItemId == task.Id)
                         .OrderBy(step => step.Position).ThenBy(step => step.CreatedAt).ThenBy(step => step.Id)
                         .Select(step => new TaskStepDto

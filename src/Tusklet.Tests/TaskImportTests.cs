@@ -105,7 +105,20 @@ namespace Tusklet.Tests
                 Assert.That(restoredTask.Links.Single().Url, Is.EqualTo("https://example.com/reference"));
                 Assert.That(restoredTask.Steps.Single().Title, Is.EqualTo("Checklist step"));
                 Assert.That(restoredTask.Steps.Single().IsCompleted, Is.True);
+                Assert.That(restoredTask.Attachments.Single().FileName, Is.EqualTo(attachment.FileName));
             }
+            string download = $"/api/tasks/{task.Id}/attachments/{restoredTask.Attachments.Single().Id}";
+            Assert.That(await browser.GetByteArrayAsync(download), Is.EqualTo(content));
+            using HttpResponseMessage mismatched = await browser.GetAsync($"/api/tasks/{Guid.NewGuid()}/attachments/{attachment.Id}");
+            Assert.That(mismatched.StatusCode, Is.EqualTo(HttpStatusCode.NotFound));
+
+            db.TaskSteps.Remove(step);
+            db.TaskAttachments.Remove(attachment);
+            await db.SaveChangesAsync();
+            using HttpResponseMessage recover = await UploadAsync(browser, updated, token, preview: false);
+            Assert.That((await recover.Content.ReadFromJsonAsync<TaskImportReport>())!.RestoredTasks, Is.EqualTo(1));
+            Assert.That(await db.TaskSteps.CountAsync(), Is.EqualTo(1));
+            Assert.That(await browser.GetByteArrayAsync(download), Is.EqualTo(content));
         }
 
         private static async Task<string> RequestTokenAsync(HttpClient browser)
