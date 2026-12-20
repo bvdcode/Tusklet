@@ -8,6 +8,7 @@ import {
   type TaskItem,
 } from "./tasksApi";
 import { withoutDraft } from "./taskCache";
+import { stepDraftsKey } from "./useStepDrafts";
 import type { TaskRow } from "./taskView";
 import useTaskRequest from "./useTaskRequest";
 
@@ -30,6 +31,9 @@ export default function useTaskDeletion(
       );
       setTask(null);
       onDeleted(target.id);
+      queryClient.removeQueries({
+        queryKey: stepDraftsKey(`${ownerId}:${target.id}`),
+      });
       queryClient.setQueriesData(
         { queryKey: taskDraftsKey },
         withoutDraft(`${ownerId}:${target.id}`),

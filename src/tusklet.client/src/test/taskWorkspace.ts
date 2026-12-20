@@ -21,6 +21,7 @@ export function createTaskItem(id: string, title: string): TaskItem {
     reminderEnabled: null,
     recurrence: null,
     links: [],
+    attachments: [],
     steps: [],
   };
 }

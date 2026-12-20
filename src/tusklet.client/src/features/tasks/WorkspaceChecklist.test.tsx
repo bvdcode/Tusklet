@@ -1,17 +1,57 @@
+import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import {
   cleanup,
   fireEvent,
+  render,
   screen,
   waitFor,
   within,
 } from "@testing-library/react";
 import { afterEach, expect, test, vi } from "vitest";
 import { renderApp } from "../../test/renderApp";
+import TaskChecklist from "./TaskChecklist";
 import type { TaskItem, TaskStep } from "./tasksApi";
 
 afterEach(() => {
   cleanup();
   vi.unstubAllGlobals();
+});
+
+test("keeps failed step edits with their task when the details panel changes", async () => {
+  const client = new QueryClient();
+  const request = vi.fn(() =>
+    Promise.resolve(new Response(null, { status: 503 })),
+  );
+  vi.stubGlobal("fetch", request);
+  function checklist(taskId: string) {
+    return (
+      <QueryClientProvider client={client}>
+        <TaskChecklist
+          key={taskId}
+          taskId={taskId}
+          ownerId="owner"
+          requestToken="token"
+          isRecurring={false}
+          steps={[{ id: "label", title: "Labels", isCompleted: false }]}
+        />
+      </QueryClientProvider>
+    );
+  }
+  const { rerender } = render(checklist("first"));
+  const rename = screen.getByRole("textbox", { name: "Edit step Labels" });
+  fireEvent.change(rename, { target: { value: "Check labels" } });
+  fireEvent.blur(rename);
+  const add = screen.getByRole("textbox", { name: "Add step" });
+  fireEvent.change(add, { target: { value: "Pack boxes" } });
+  fireEvent.click(screen.getByRole("button", { name: "Add step" }));
+  rerender(checklist("second"));
+  await waitFor(() => expect(request).toHaveBeenCalledTimes(2));
+  expect(screen.queryByDisplayValue("Pack boxes")).toBeNull();
+  expect(screen.queryByDisplayValue("Check labels")).toBeNull();
+  rerender(checklist("first"));
+  expect(screen.getByDisplayValue("Pack boxes")).toBeTruthy();
+  expect(screen.getByDisplayValue("Check labels")).toBeTruthy();
+  client.clear();
 });
 
 test("edits a task checklist and updates progress in details and the list", async () => {
@@ -40,6 +80,7 @@ test("edits a task checklist and updates progress in details and the list", asyn
     reminderEnabled: null,
     recurrence: null,
     links: [],
+    attachments: [],
     steps: [{ id: "labels", title: "Print labels", isCompleted: true }],
   };
   let added: TaskStep = {
@@ -82,7 +123,12 @@ test("edits a task checklist and updates progress in details and the list", asyn
             added.isCompleted =
               options?.body === JSON.stringify({ isCompleted: true });
             task.isCompleted = task.steps.every((step) => step.isCompleted);
-            resolve(Response.json({ taskCompleted: task.isCompleted }));
+            resolve(
+              Response.json({
+                taskCompleted: task.isCompleted,
+                taskReopened: !task.isCompleted,
+              }),
+            );
           };
         });
       case "/api/tasks/print/steps/guide":
