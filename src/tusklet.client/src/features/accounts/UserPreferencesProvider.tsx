@@ -39,7 +39,7 @@ export default function UserPreferencesProvider({
   const preferences: UserPreferences = {
     language: deviceLanguage,
     timeZone: Intl.DateTimeFormat().resolvedOptions().timeZone,
-    taskGrouping: "none",
+    taskGrouping: "status",
     taskSorting: "listOrder",
     taskListId: "",
     defaultTaskListId: "",

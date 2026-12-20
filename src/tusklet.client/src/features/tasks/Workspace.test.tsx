@@ -131,7 +131,17 @@ test("keeps the return button tied to the task viewport and actual rows", async 
   await waitFor(() => expect(back()).toBeNull());
 });
 
-test("sorts, groups and filters tasks by list", async () => {
+test("groups open tasks above completed tasks by default without writing a preference", async () => {
+  const { header, scroller, fetchTasks, groupingEndpoint } =
+    await openWorkspace("/tasks");
+  expect(await within(header).findByText("To do (2)")).toBeTruthy();
+  expect(within(scroller).getByText("Completed (1)")).toBeTruthy();
+  expect(fetchTasks.mock.calls.some(([url]) => url === groupingEndpoint)).toBe(
+    false,
+  );
+});
+
+test("honors an ungrouped view and supports sorting, regrouping and filtering by list", async () => {
   const {
     scroller,
     scrollTo,
@@ -140,7 +150,7 @@ test("sorts, groups and filters tasks by list", async () => {
     fetchTasks,
     allTaskReads,
     groupingEndpoint,
-  } = await openWorkspace("/tasks");
+  } = await openWorkspace("/tasks", "none");
   fireEvent.click(filters);
   const taskList = screen.getByRole("combobox", { name: "Task list" });
   expect(taskList.textContent).toBe("All tasks");

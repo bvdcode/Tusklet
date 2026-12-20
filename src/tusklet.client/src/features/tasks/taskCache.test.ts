@@ -1,7 +1,12 @@
 import { QueryClient } from "@tanstack/react-query";
 import { afterEach, expect, test, vi } from "vitest";
 import { createTaskItem } from "../../test/taskWorkspace";
-import { applyCompletion, refreshTask, updateCachedTask } from "./taskCache";
+import {
+  applyCompletion,
+  refreshTask,
+  taskCollectionKey,
+  updateCachedTask,
+} from "./taskCache";
 import { taskItemsKey, type TaskItem } from "./tasksApi";
 
 const key = [...taskItemsKey, "owner"];
@@ -10,6 +15,39 @@ const task = createTaskItem("one", "Order pasta");
 afterEach(() => {
   vi.unstubAllGlobals();
 });
+
+test.each([false, true])(
+  "an older list response cannot restore a cleared due date (cached: %s)",
+  async (cached) => {
+    const client = new QueryClient();
+    const listKey = taskCollectionKey("owner", task.listId);
+    const allKey = taskCollectionKey("owner");
+    const dated = { ...task, dueDate: "2027-04-05" };
+    if (cached) {
+      client.setQueryData(listKey, [dated]);
+    }
+    client.setQueryData(allKey, [dated]);
+    let finishList!: (items: TaskItem[]) => void;
+    const list = new Promise<TaskItem[]>((resolve) => {
+      finishList = resolve;
+    });
+    const loading = client.fetchQuery({
+      queryKey: listKey,
+      queryFn: () => list,
+    });
+    const fetch = vi.fn().mockResolvedValue(Response.json([task]));
+    vi.stubGlobal("fetch", fetch);
+    const refresh = refreshTask(client, "owner", task.id);
+    await vi.waitFor(() => expect(fetch).toHaveBeenCalledOnce());
+    finishList([dated]);
+    await Promise.all([loading, refresh]);
+    for (const queryKey of [listKey, allKey, [...key, "detail", task.id]]) {
+      expect(client.getQueryData(queryKey)).toEqual([task]);
+    }
+    expect(fetch).toHaveBeenCalledOnce();
+    client.clear();
+  },
+);
 
 test("a delayed detail read cannot undo a more recent edit", async () => {
   const client = new QueryClient();

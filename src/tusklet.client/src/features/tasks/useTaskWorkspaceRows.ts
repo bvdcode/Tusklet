@@ -3,12 +3,8 @@ import { useQuery } from "@tanstack/react-query";
 import { useCallback, useMemo } from "react";
 import { useTranslation } from "react-i18next";
 import useRowTransitions from "../../shared/useRowTransitions";
-import {
-  readTaskItems,
-  taskItemsKey,
-  type TaskItem,
-  type TaskList,
-} from "./tasksApi";
+import { readTaskItems, type TaskItem, type TaskList } from "./tasksApi";
+import { taskCollectionKey } from "./taskCache";
 import type { TaskDueFilter } from "./taskRoutes";
 import {
   arrangeTasks,
@@ -43,12 +39,7 @@ export default function useTaskWorkspaceRows(
   const { t, i18n } = useTranslation();
   const listId = active?.id;
   const items = useQuery({
-    queryKey: [
-      ...taskItemsKey,
-      ownerId,
-      listId ?? null,
-      ...(archived ? ["archived"] : []),
-    ],
+    queryKey: taskCollectionKey(ownerId, listId, archived),
     queryFn: ({ signal }) => readTaskItems(signal, listId, archived),
     enabled: !requestedListId || lists !== undefined,
     retry: false,
