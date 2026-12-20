@@ -8,6 +8,19 @@ import {
 
 export type TaskDrafts = Record<string, string>;
 
+export function taskCollectionKey(
+  ownerId: string,
+  listId?: string,
+  archived = false,
+) {
+  return [
+    ...taskItemsKey,
+    ownerId,
+    listId ?? null,
+    ...(archived ? ["archived"] : []),
+  ];
+}
+
 export function withoutDraft(draftId: string) {
   return (drafts: TaskDrafts | undefined) => {
     if (drafts && draftId in drafts) {
@@ -67,6 +80,28 @@ export function applyCompletion(
   }
 }
 
+async function readLiveTask(
+  client: QueryClient,
+  ownerId: string,
+  id: string,
+  signal: AbortSignal,
+) {
+  const items = await readTaskItems(signal, undefined, false, id);
+  const [task] = items;
+  if (task) {
+    const cache = client.getQueryCache();
+    const pendingLists = [undefined, task.listId].map(
+      (listId) =>
+        cache.find({
+          queryKey: taskCollectionKey(ownerId, listId, !!task.archivedAt),
+          fetchStatus: "fetching",
+        })?.promise,
+    );
+    await Promise.allSettled(pendingLists);
+  }
+  return items;
+}
+
 export async function refreshTask(
   client: QueryClient,
   ownerId: string,
@@ -77,7 +112,7 @@ export async function refreshTask(
   try {
     const [task] = await client.fetchQuery({
       queryKey,
-      queryFn: ({ signal }) => readTaskItems(signal, undefined, false, id),
+      queryFn: ({ signal }) => readLiveTask(client, ownerId, id, signal),
       retry: 1,
     });
     if (task) {

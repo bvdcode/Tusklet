@@ -1,7 +1,12 @@
-import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import { act, render } from "@testing-library/react";
-import { expect, test, vi } from "vitest";
+import {
+  QueryClient,
+  QueryClientProvider,
+  useQuery,
+} from "@tanstack/react-query";
+import { act, cleanup, render, screen } from "@testing-library/react";
+import { afterEach, expect, test, vi } from "vitest";
 import TaskRealtimeProvider from "./TaskRealtimeProvider";
+import { taskCollectionKey } from "./taskCache";
 import { taskItemsKey, taskListsKey } from "./tasksApi";
 
 const connection = vi.hoisted(() => ({
@@ -11,7 +16,11 @@ const connection = vi.hoisted(() => ({
   on: vi.fn<
     (
       method: string,
-      listener: (listsChanged: boolean, origin: string | null) => void,
+      listener: (
+        listsChanged: boolean,
+        origin: string | null,
+        taskId?: string,
+      ) => void | Promise<void>,
     ) => void
   >(),
   onreconnected: vi.fn<(listener: () => void) => void>(),
@@ -36,6 +45,56 @@ vi.mock("@microsoft/signalr", () => ({
   HttpTransportType: { WebSockets: 1 },
   LogLevel: { None: 6 },
 }));
+
+afterEach(() => {
+  cleanup();
+  vi.clearAllMocks();
+  vi.unstubAllGlobals();
+});
+
+test("applies due date removals without a browser origin to the open list", async () => {
+  const client = new QueryClient();
+  const task = { id: "one", listId: "market", dueDate: null };
+  const key = taskCollectionKey("owner", task.listId);
+  client.setQueryData(key, [{ ...task, dueDate: "2027-04-05" }]);
+  const fetch = vi.fn().mockResolvedValue(Response.json([task]));
+  vi.stubGlobal("fetch", fetch);
+  render(
+    <QueryClientProvider client={client}>
+      <TaskRealtimeProvider ownerId="owner">{null}</TaskRealtimeProvider>
+    </QueryClientProvider>,
+  );
+  const [, changed] = connection.on.mock.calls[0];
+  await act(() => changed(false, null, task.id));
+  expect(client.getQueryData(key)).toEqual([task]);
+  expect(fetch).toHaveBeenCalledExactlyOnceWith(
+    "/api/tasks?taskId=one",
+    expect.anything(),
+  );
+});
+
+test("replaces an initial read that started before reconnecting", async () => {
+  const client = new QueryClient();
+  const load = vi
+    .fn<() => Promise<string>>()
+    .mockReturnValueOnce(new Promise(() => {}))
+    .mockResolvedValueOnce("Current");
+  function Items() {
+    return useQuery({ queryKey: taskCollectionKey("owner"), queryFn: load })
+      .data;
+  }
+  render(
+    <QueryClientProvider client={client}>
+      <TaskRealtimeProvider ownerId="owner">
+        <Items />
+      </TaskRealtimeProvider>
+    </QueryClientProvider>,
+  );
+  expect(load).toHaveBeenCalledOnce();
+  act(connection.onreconnected.mock.calls[0][0]);
+  expect(await screen.findByText("Current")).toBeTruthy();
+  expect(load).toHaveBeenCalledTimes(2);
+});
 
 test("refreshes the owner's caches for peer changes and reconnects", async () => {
   const queryClient = new QueryClient();

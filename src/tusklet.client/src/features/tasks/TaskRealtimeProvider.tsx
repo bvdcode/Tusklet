@@ -39,13 +39,16 @@ export default function TaskRealtimeProvider({
       if (disposed) {
         return;
       }
-      void queryClient.invalidateQueries({
-        queryKey: [...taskItemsKey, ownerId],
-      });
-      if (listsChanged) {
-        void queryClient.invalidateQueries({
-          queryKey: [...taskListsKey, ownerId],
+      const keys = listsChanged ? [taskItemsKey, taskListsKey] : [taskItemsKey];
+      for (const key of keys) {
+        const queryKey = [...key, ownerId];
+        void queryClient.cancelQueries({
+          queryKey,
+          type: "active",
+          fetchStatus: "fetching",
+          predicate: (query) => query.state.status === "pending",
         });
+        void queryClient.invalidateQueries({ queryKey });
       }
     }
 
