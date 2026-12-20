@@ -1,6 +1,7 @@
 import { screen, within } from "@testing-library/react";
 import { vi } from "vitest";
 import type { TaskItem } from "../features/tasks/tasksApi";
+import type { TaskGrouping } from "../features/tasks/taskView";
 import { renderApp } from "./renderApp";
 
 export function createTaskItem(id: string, title: string): TaskItem {
@@ -47,7 +48,7 @@ export async function renderTaskWorkspace(path: string, taskTitle: string) {
   return { scroller, scrollTo };
 }
 
-export async function openWorkspace(path: string) {
+export async function openWorkspace(path: string, taskGrouping?: TaskGrouping) {
   const task: TaskItem = {
     ...createTaskItem("first", "Zebra"),
     note: "Reserve the meeting room",
@@ -82,6 +83,7 @@ export async function openWorkspace(path: string) {
         isAdmin: false,
         openIdLinked: false,
         pictureUrl: null,
+        preferences: { taskGrouping },
       },
       requestToken: "test-csrf",
     },
