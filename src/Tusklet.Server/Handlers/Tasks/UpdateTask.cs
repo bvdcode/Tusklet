@@ -69,7 +69,7 @@ namespace Tusklet.Server.Handlers.Tasks
                 }
                 int? lastPosition = await db.TaskItems.Where(item => item.TaskListId == listId)
                     .Select(item => (int?)item.Position).MaxAsync(ct);
-                db.TaskMemberReminders.RemoveRange(await db.TaskMemberReminders.Where(item => item.TaskItemId == task.Id).ToListAsync(ct));
+                await db.MoveRemindersAsync(db.TaskItems.Where(item => item.Id == task.Id), destination.Id, ct);
                 task.TaskList = destination;
                 task.Position = (lastPosition ?? -1) + 1;
             }

@@ -45,6 +45,26 @@ namespace Tusklet.Tests
             using HttpResponseMessage schedule = await SendAsync(member, memberSession, HttpMethod.Patch, path,
                 new { reminder = new { at = DateTimeOffset.UtcNow.AddDays(1), timeZone = "UTC" } });
             schedule.EnsureSuccessStatusCode();
+            using HttpResponseMessage second = await SendAsync(owner, ownerSession, HttpMethod.Post, "/api/tasks/lists", new { name = "Books" });
+            Guid sharedId = (await second.Content.ReadFromJsonAsync<JsonElement>()).GetProperty("id").GetGuid();
+            using HttpResponseMessage secondInvite = await SendAsync(owner, ownerSession, HttpMethod.Post, $"/api/tasks/lists/{sharedId}/invitations");
+            string? secondToken = (await secondInvite.Content.ReadFromJsonAsync<JsonElement>()).GetProperty("token").GetString();
+            using HttpResponseMessage accept = await SendAsync(member, memberSession, HttpMethod.Post, $"/api/tasks/invitations/{secondToken}");
+            accept.EnsureSuccessStatusCode();
+            DateTime? scheduledAt = (await member.GetFromJsonAsync<TaskItemSummaryDto[]>($"/api/tasks?taskId={task.Id}"))!.Single().ReminderAt;
+            Assert.That(scheduledAt, Is.Not.Null);
+            foreach (Guid destination in new[] { sharedId, listId })
+            {
+                using HttpResponseMessage transfer = await SendAsync(owner, ownerSession, HttpMethod.Patch, path, new { listId = destination });
+                transfer.EnsureSuccessStatusCode();
+                TaskItemSummaryDto moved = (await member.GetFromJsonAsync<TaskItemSummaryDto[]>($"/api/tasks?listId={destination}"))!.Single();
+                Assert.That(moved.ReminderAt, Is.EqualTo(scheduledAt));
+            }
+            using HttpResponseMessage remove = await SendAsync(owner, ownerSession, HttpMethod.Delete,
+                $"/api/tasks/lists/{listId}?moveToListId={sharedId}");
+            remove.EnsureSuccessStatusCode();
+            TaskItemSummaryDto transferred = (await member.GetFromJsonAsync<TaskItemSummaryDto[]>($"/api/tasks?listId={sharedId}"))!.Single();
+            Assert.That(transferred.ReminderAt, Is.EqualTo(scheduledAt));
             await SubscribePushAsync(owner, ownerSession, "owner");
             await SubscribePushAsync(member, memberSession, "member");
             await using AsyncServiceScope scope = app.Services.CreateAsyncScope();
