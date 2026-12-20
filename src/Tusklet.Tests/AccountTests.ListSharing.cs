@@ -100,6 +100,13 @@ namespace Tusklet.Tests
             string taskUrl = $"/api/tasks/{taskId}";
             string taskQuery = $"/api/tasks?taskId={taskId}";
             Assert.That(await member.GetFromJsonAsync<TaskItemSummaryDto[]>(taskQuery), Has.Length.EqualTo(1));
+            await using AsyncServiceScope scope = app.Services.CreateAsyncScope();
+            TuskletDbContext db = scope.ServiceProvider.GetRequiredService<TuskletDbContext>();
+            TaskAttachment file = new() { TaskItemId = taskId, FileName = "list.txt", ContentType = "text/plain", Content = [1, 2] };
+            db.TaskAttachments.Add(file);
+            await db.SaveChangesAsync();
+            string download = $"{taskUrl}/attachments/{file.Id}";
+            Assert.That(await member.GetByteArrayAsync(download), Is.EqualTo(file.Content));
             DateTimeOffset at = new(2035, 4, 1, 9, 0, 0, TimeSpan.Zero);
             using HttpResponseMessage schedule = await SendAsync(owner, ownerSession, HttpMethod.Patch, taskUrl,
                 new { reminder = new { at, timeZone = "UTC" } });
@@ -134,6 +141,8 @@ namespace Tusklet.Tests
             Assert.That(remove.StatusCode, Is.EqualTo(HttpStatusCode.NoContent));
             using HttpResponseMessage blocked = await SendAsync(member, memberSession, HttpMethod.Patch, taskUrl, new { note = "Changed" });
             Assert.That(blocked.StatusCode, Is.EqualTo(HttpStatusCode.NotFound));
+            using HttpResponseMessage blockedFile = await member.GetAsync(download);
+            Assert.That(blockedFile.StatusCode, Is.EqualTo(HttpStatusCode.NotFound));
             Assert.That(await member.GetFromJsonAsync<TaskItemSummaryDto[]>($"/api/tasks?listId={listId}"), Is.Empty);
             Assert.That(await member.GetFromJsonAsync<TaskItemSummaryDto[]>(taskQuery), Is.Empty);
 
