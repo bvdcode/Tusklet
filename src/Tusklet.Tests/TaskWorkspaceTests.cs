@@ -254,8 +254,9 @@ namespace Tusklet.Tests
             }
 
             TaskItemSummaryDto[]? remaining = await browser.GetFromJsonAsync<TaskItemSummaryDto[]>("/api/tasks");
-            Assert.That(remaining!.Single().IsCompleted, Is.True);
-            Assert.That(remaining!.Single().CompletedAt, Is.Not.Null);
+            Assert.That(remaining!.Single().IsCompleted, Is.False);
+            Assert.That(remaining!.Single().CompletedAt, Is.Null);
+            Assert.That(remaining!.Single().CompletedBy, Is.Null);
             Assert.That(remaining!.Single().Steps.Single().Id, Is.EqualTo(firstStep.Id));
             Assert.That(remaining!.Single().Steps.Single().Title, Is.EqualTo("Print shipping labels"));
             Assert.That(remaining!.Single().Steps.Single().IsCompleted, Is.False);

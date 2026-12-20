@@ -35,8 +35,8 @@ namespace Tusklet.Server.Controllers
             {
                 return Unauthorized();
             }
-            bool? taskCompleted = await mediator.Send(new SetTaskStepCompletion(ownerId, taskId, stepId, input.IsCompleted), ct);
-            return taskCompleted is bool completed ? Ok(new { TaskCompleted = completed }) : NotFound();
+            (bool TaskCompleted, bool TaskReopened)? result = await mediator.Send(new SetTaskStepCompletion(ownerId, taskId, stepId, input.IsCompleted), ct);
+            return result is { } change ? Ok(new { change.TaskCompleted, change.TaskReopened }) : NotFound();
         }
 
         [HttpPatch("{stepId:guid}")]
