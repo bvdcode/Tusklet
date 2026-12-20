@@ -1,11 +1,10 @@
 import { useNavigate, useSearchParams } from "react-router-dom";
 import { useUserPreferences } from "../accounts/userPreferences";
-import { getToday } from "./taskCalendar";
 import { isTaskDueFilter, tasksPath } from "./taskRoutes";
 
 export default function useTaskFilters() {
-  const { preferences, changePreference } = useUserPreferences();
-  const { taskListId, timeZone } = preferences;
+  const { preferences, changePreference, today } = useUserPreferences();
+  const { taskListId } = preferences;
   const [params, setParams] = useSearchParams();
   const navigate = useNavigate();
   const archived = params.get("archived") === "true";
@@ -43,7 +42,7 @@ export default function useTaskFilters() {
     emptyLabel: archived
       ? ("tasks.emptyArchive" as const)
       : ("tasks.empty" as const),
-    today: getToday(timeZone),
+    today,
     clearDueFilter: () => {
       setParams(
         (previous) => {
