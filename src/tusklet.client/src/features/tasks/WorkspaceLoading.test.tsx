@@ -27,6 +27,7 @@ const task: TaskItem = {
   reminderEnabled: null,
   recurrence: null,
   links: [],
+  attachments: [],
   steps: [],
 };
 

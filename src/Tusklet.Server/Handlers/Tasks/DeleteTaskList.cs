@@ -50,6 +50,7 @@ namespace Tusklet.Server.Handlers.Tasks
                 int? lastPosition = await db.TaskItems.Where(item => item.TaskListId == destination)
                     .MaxAsync(item => (int?)item.Position, ct);
                 int position = lastPosition ?? -1;
+                await db.MoveRemindersAsync(tasks, destination, ct);
                 List<TaskItem> moving = await tasks.OrderBy(item => item.Position).ThenBy(item => item.Id).ToListAsync(ct);
                 foreach (TaskItem task in moving)
                 {
@@ -66,7 +67,6 @@ namespace Tusklet.Server.Handlers.Tasks
             Guid[] affected = request.DestinationId is Guid target ? [list.Id, target] : [list.Id];
             Guid[] users = await publisher.AudienceAsync(affected, ct);
             db.TaskListInvitations.RemoveRange(await db.TaskListInvitations.Where(invite => invite.TaskListId == list.Id).ToListAsync(ct));
-            db.TaskMemberReminders.RemoveRange(await db.TaskMemberReminders.Where(reminder => reminder.Member.TaskListId == list.Id).ToListAsync(ct));
             db.TaskListMembers.RemoveRange(await db.TaskListMembers.Where(member => member.TaskListId == list.Id).ToListAsync(ct));
             db.TaskLists.Remove(list);
             await db.SaveListAccessChangesAsync(logger, ct);

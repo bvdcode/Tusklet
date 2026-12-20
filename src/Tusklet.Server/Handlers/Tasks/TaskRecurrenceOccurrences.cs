@@ -11,7 +11,8 @@ namespace Tusklet.Server.Handlers.Tasks
     {
         public static async Task<bool> CreateNextAsync(TuskletDbContext db, TaskItem task, CancellationToken ct)
         {
-            if (task.Recurrence is not JsonElement recurrence || TaskRecurrenceSchedule.GetNext(recurrence, task.DueDate) is not { } dates)
+            if (task.ArchivedAt.HasValue || task.Recurrence is not JsonElement recurrence
+                || TaskRecurrenceSchedule.GetNext(recurrence, task.DueDate) is not { } dates)
             {
                 return false;
             }

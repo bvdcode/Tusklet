@@ -1,5 +1,7 @@
+import FileDownloadOutlined from "@mui/icons-material/FileDownloadOutlined";
 import { Link, ListItem, ListItemText } from "@mui/material";
 import { useTranslation } from "react-i18next";
+import { useUserPreferences } from "../accounts/userPreferences";
 import type { TaskRow } from "./taskView";
 
 const units = {
@@ -23,6 +25,7 @@ const weekdays = {
 
 export default function TaskMetadata({ task }: { task: TaskRow }) {
   const { t, i18n } = useTranslation();
+  const { preferences } = useUserPreferences();
   const locale = i18n.resolvedLanguage;
   const date = new Intl.DateTimeFormat(locale, {
     dateStyle: "medium",
@@ -31,6 +34,7 @@ export default function TaskMetadata({ task }: { task: TaskRow }) {
   const dateTime = new Intl.DateTimeFormat(locale, {
     dateStyle: "medium",
     timeStyle: "short",
+    timeZone: preferences.timeZone,
   });
   const weekday = new Intl.DateTimeFormat(locale, {
     weekday: "long",
@@ -45,7 +49,9 @@ export default function TaskMetadata({ task }: { task: TaskRow }) {
   const dates =
     recurrence && recurrence.range.startDate
       ? t("tasks.recurrenceStarts", {
-          date: date.format(new Date(recurrence.range.startDate)),
+          date: date
+            .format(new Date(recurrence.range.startDate))
+            .replaceAll(" ", "\u00a0"),
         })
       : null;
   const pattern = recurrence?.pattern;
@@ -86,7 +92,9 @@ export default function TaskMetadata({ task }: { task: TaskRow }) {
   let rangeEnd: string | null = null;
   if (recurrence?.range.type === "endDate" && recurrence.range.endDate) {
     rangeEnd = t("tasks.recurrenceEnds", {
-      date: date.format(new Date(recurrence.range.endDate)),
+      date: date
+        .format(new Date(recurrence.range.endDate))
+        .replaceAll(" ", "\u00a0"),
     });
   }
   if (
@@ -116,6 +124,23 @@ export default function TaskMetadata({ task }: { task: TaskRow }) {
           />
         </ListItem>
       )}
+      {task.attachments.map((file) => (
+        <ListItem key={file.id}>
+          <Link
+            href={`/api/tasks/${task.id}/attachments/${file.id}`}
+            download={file.fileName}
+            sx={{
+              display: "flex",
+              alignItems: "center",
+              gap: 1,
+              overflowWrap: "anywhere",
+            }}
+          >
+            <FileDownloadOutlined fontSize="small" />
+            {file.fileName}
+          </Link>
+        </ListItem>
+      ))}
       {task.links.map((link) => (
         <ListItem key={link.id}>
           <ListItemText

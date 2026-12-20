@@ -6,8 +6,7 @@ import {
   within,
 } from "@testing-library/react";
 import { afterEach, expect, test, vi } from "vitest";
-import { createTaskItem, renderTaskWorkspace } from "../../test/taskWorkspace";
-import type { TaskItem } from "./tasksApi";
+import { openWorkspace } from "../../test/taskWorkspace";
 
 afterEach(() => {
   cleanup();
@@ -15,96 +14,8 @@ afterEach(() => {
   vi.unstubAllGlobals();
 });
 
-async function openWorkspace(path: string) {
-  const task: TaskItem = {
-    ...createTaskItem("first", "Zebra"),
-    note: "Reserve the meeting room",
-    links: [
-      {
-        id: "link",
-        url: "https://example.com",
-        displayName: "Agenda",
-        applicationName: null,
-      },
-    ],
-  };
-  const personalTask: TaskItem = {
-    ...task,
-    id: "second",
-    listId: "personal",
-    title: "Apple",
-    note: null,
-    links: [],
-    isCompleted: true,
-    isImportant: true,
-  };
-  const groupingEndpoint = "/api/auth/preferences/taskGrouping";
-  const responses = {
-    "/api/auth/session": {
-      setupRequired: false,
-      openIdEnabled: false,
-      user: {
-        id: "owner",
-        username: "alex",
-        isAdmin: false,
-        openIdLinked: false,
-        pictureUrl: null,
-      },
-      requestToken: "test-csrf",
-    },
-    "/api/tasks/lists": [
-      { id: "inbox", name: "Inbox" },
-      { id: "personal", name: "Personal" },
-    ],
-    "/api/tasks": [
-      task,
-      { ...task, id: "third", title: "Yak", note: null, links: [] },
-      personalTask,
-    ],
-    "/api/tasks?listId=personal": [personalTask],
-    "/api/tasks?taskId=first": [task],
-    [groupingEndpoint]: null,
-    "/api/auth/preferences/taskSorting": null,
-    "/api/auth/preferences/taskListId": null,
-  };
-  const completionEndpoint = "/api/tasks/first/completion";
-  const fetchTasks = vi.fn(
-    (
-      url: keyof typeof responses | typeof completionEndpoint,
-      options?: RequestInit,
-    ) => {
-      if (url === completionEndpoint) {
-        task.isCompleted =
-          options?.body === JSON.stringify({ isCompleted: true });
-        return Promise.resolve(new Response(null, { status: 204 }));
-      }
-      return Promise.resolve(
-        responses[url] === null
-          ? new Response(null, { status: 204 })
-          : Response.json(responses[url]),
-      );
-    },
-  );
-  const allTaskReads = () =>
-    fetchTasks.mock.calls.filter(([url]) => url === "/api/tasks").length;
-  vi.stubGlobal("fetch", fetchTasks);
-  const { scroller, scrollTo } = await renderTaskWorkspace(path, task.title);
-  const header = screen.getByRole("banner");
-  const filters = within(header).getByRole("button", { name: "Filters" });
-  return {
-    scroller,
-    scrollTo,
-    header,
-    filters,
-    task,
-    fetchTasks,
-    allTaskReads,
-    groupingEndpoint,
-  };
-}
-
-test("opens and searches tasks and undoes completion without reloading the list", async () => {
-  const { scroller, header, task, fetchTasks, allTaskReads } =
+test("opens task details and keeps scroll position across selection", async () => {
+  const { scroller, header, fetchTasks, allTaskReads } =
     await openWorkspace("/tasks/first");
   const directDetails = await screen.findByRole(
     "complementary",
@@ -114,6 +25,11 @@ test("opens and searches tasks and undoes completion without reloading the list"
   expect(allTaskReads()).toBe(1);
   scroller.scrollTop = 75;
   expect(within(directDetails).queryByLabelText("Close")).toBeNull();
+  expect(
+    within(directDetails)
+      .getByRole("link", { name: "reservation.pdf" })
+      .getAttribute("href"),
+  ).toBe("/api/tasks/first/attachments/booking");
   fireEvent.click(await screen.findByRole("button", { name: "Zebra" }));
   await waitFor(() => expect(screen.queryByRole("complementary")).toBeNull());
   expect(screen.getByRole("region", { name: "Tasks" })).toBe(scroller);
@@ -153,6 +69,12 @@ test("opens and searches tasks and undoes completion without reloading the list"
   fireEvent.click(zebra);
   await waitFor(() => expect(screen.queryByRole("complementary")).toBeNull());
 
+  expect(fetchTasks).toHaveBeenCalledTimes(listRequests);
+});
+
+test("searches task titles, notes and links locally", async () => {
+  const { header, fetchTasks } = await openWorkspace("/tasks");
+  const listRequests = fetchTasks.mock.calls.length;
   const search = within(header).getByRole("button", { name: "Search tasks" });
   fireEvent.click(search);
   const searchBox = within(header).getByRole("searchbox", {
@@ -173,7 +95,10 @@ test("opens and searches tasks and undoes completion without reloading the list"
   fireEvent.click(search);
   expect(screen.getByRole("button", { name: "Apple" })).toBeTruthy();
   expect(fetchTasks).toHaveBeenCalledTimes(listRequests);
+});
 
+test("undoes completion without reloading the list", async () => {
+  const { scroller, task, allTaskReads } = await openWorkspace("/tasks");
   fireEvent.click(screen.getByRole("button", { name: "Zebra" }));
   const card = await screen.findByRole("complementary", { name: "Zebra" });
   fireEvent.click(within(card).getByRole("button", { name: "Complete Zebra" }));
@@ -184,6 +109,26 @@ test("opens and searches tasks and undoes completion without reloading the list"
   expect(allTaskReads()).toBe(1);
   fireEvent.click(within(scroller).getByRole("button", { name: "Zebra" }));
   await waitFor(() => expect(screen.queryByRole("complementary")).toBeNull());
+});
+
+test("keeps the return button tied to the task viewport and actual rows", async () => {
+  const { scroller } = await openWorkspace("/tasks");
+  const content = scroller.firstElementChild;
+  if (!(content instanceof HTMLElement)) {
+    throw new Error("Missing task list");
+  }
+  vi.spyOn(scroller, "clientHeight", "get").mockReturnValue(500);
+  const height = vi.spyOn(content, "clientHeight", "get").mockReturnValue(2000);
+  const back = () => screen.queryByRole("button", { name: "Back to top" });
+  expect(back()).toBeNull();
+  scroller.scrollTop = 1250;
+  fireEvent.scroll(scroller);
+  expect(
+    await screen.findByRole("button", { name: "Back to top" }),
+  ).toBeTruthy();
+  height.mockReturnValue(500);
+  fireEvent.scroll(scroller);
+  await waitFor(() => expect(back()).toBeNull());
 });
 
 test("sorts, groups and filters tasks by list", async () => {

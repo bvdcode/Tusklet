@@ -101,6 +101,7 @@ test("keeps task details open while another list loads and revalidates the selec
     reminderEnabled: null,
     recurrence: null,
     links: [],
+    attachments: [],
     steps: [],
   };
   let finishOther!: () => void;

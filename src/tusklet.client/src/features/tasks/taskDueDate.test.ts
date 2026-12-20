@@ -1,8 +1,26 @@
+import { act, renderHook } from "@testing-library/react";
 import { afterEach, expect, test, vi } from "vitest";
+import { useToday } from "./taskCalendar";
 import { getShortcutDate, type TaskDueDateShortcut } from "./taskDueDate";
 
 afterEach(() => {
   vi.useRealTimers();
+});
+
+test("updates the account date at midnight across a daylight saving change", () => {
+  vi.useFakeTimers();
+  vi.setSystemTime(new Date("2027-03-14T07:59:59Z"));
+  const { result, unmount } = renderHook(() => useToday("America/Los_Angeles"));
+  expect(result.current).toBe("2027-03-13");
+  act(() => {
+    vi.advanceTimersByTime(1000);
+  });
+  expect(result.current).toBe("2027-03-14");
+  act(() => {
+    vi.advanceTimersByTime(23 * 60 * 60 * 1000);
+  });
+  expect(result.current).toBe("2027-03-15");
+  unmount();
 });
 
 test("resolves each shortcut from the current local calendar date", () => {

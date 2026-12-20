@@ -85,6 +85,7 @@ export type TaskItem = {
   reminderEnabled: boolean | null;
   recurrence: TaskRecurrence | null;
   links: TaskLink[];
+  attachments: { id: string; fileName: string }[];
   steps: TaskStep[];
 };
 
@@ -246,7 +247,7 @@ export async function setTaskStepCompletion(
   stepId: string,
   isCompleted: boolean,
   request: TaskRequest,
-): Promise<{ taskCompleted: boolean }> {
+): Promise<{ taskCompleted: boolean; taskReopened: boolean }> {
   const response = await fetchApi(
     `/api/tasks/${taskId}/steps/${stepId}/completion`,
     {

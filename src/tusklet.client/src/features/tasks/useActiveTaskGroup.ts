@@ -6,7 +6,7 @@ import {
   type RefObject,
 } from "react";
 import type { VirtuosoHandle } from "react-virtuoso";
-import { scrollTasks } from "./taskScroll";
+import { scrollTasks, scrollToFirstTask } from "./taskScroll";
 import type { TaskGroupHeading } from "./taskView";
 
 function maximumScroll(scroller: HTMLElement) {
@@ -39,7 +39,8 @@ export default function useActiveTaskGroup(
     let frame: number | undefined;
     const update = () => {
       frame = undefined;
-      const boundary = scroller.getBoundingClientRect().top + scroller.clientTop;
+      const boundary =
+        scroller.getBoundingClientRect().top + scroller.clientTop;
       const { scrollTop } = scroller;
       const atEnd = Math.ceil(scrollTop) >= maximumScroll(scroller);
       const jump = limitedJump.current;
@@ -102,7 +103,7 @@ export default function useActiveTaskGroup(
     }
     if (group.index === 0) {
       limitedJump.current = undefined;
-      scrollTasks(scroller, 0, reducedMotion);
+      scrollToFirstTask(listRef.current, reducedMotion);
       return;
     }
 

@@ -26,7 +26,6 @@ import TaskReminder from "./TaskReminder";
 import TaskStatus from "./TaskStatus";
 import TaskTextEditor from "./TaskTextEditor";
 import { useUserPreferences } from "../accounts/userPreferences";
-import { getToday } from "./taskCalendar";
 import { dueDateColor } from "./taskDueDate";
 import type { TaskList, UpdateTaskInput } from "./tasksApi";
 import type { TaskRow } from "./taskView";
@@ -56,7 +55,8 @@ export default function TaskDetailsContent({
   compact: boolean;
 }) {
   const { t, i18n } = useTranslation();
-  const { preferences } = useUserPreferences();
+  const { today } = useUserPreferences();
+  const completionId = useId();
   const edge = useTheme().direction === "rtl" ? "left" : "right";
   const draftId = `${ownerId}:${task.id}`;
   const menuId = useId();
@@ -94,10 +94,12 @@ export default function TaskDetailsContent({
   }
 
   return (
-    <>
+    <Box sx={{ overflowY: "auto", scrollbarWidth: "thin" }}>
       <TaskDetailsHeader
         draftId={draftId}
-        title={task.title}
+        task={task}
+        completionId={completionId}
+        showCompletionAuthor={list?.isShared === true}
         titleId={titleId}
         compact={compact}
         onClose={onClose}
@@ -107,10 +109,7 @@ export default function TaskDetailsContent({
         sx={{
           px: 1,
           pb: 2,
-          flex: 1,
-          minHeight: 0,
-          overflowY: "auto",
-          scrollbarWidth: "thin",
+
           "& .MuiListItemText-root": {
             my: 0.75,
             display: "flex",
@@ -138,7 +137,7 @@ export default function TaskDetailsContent({
         <List disablePadding dense>
           <TaskStatus
             task={task}
-            showCompletionAuthor={list?.isShared === true}
+            completionId={completionId}
             pending={completionPending}
             onChange={onCompletionChange}
           />
@@ -199,7 +198,7 @@ export default function TaskDetailsContent({
                         variant="body2"
                         color={dueDateColor(
                           task.dueDate,
-                          Date.parse(getToday(preferences.timeZone)),
+                          Date.parse(today),
                           task.isCompleted || task.archivedAt != null,
                         )}
                       >
@@ -287,6 +286,6 @@ export default function TaskDetailsContent({
           onClose={() => editDueDate(null)}
         />
       )}
-    </>
+    </Box>
   );
 }

@@ -15,15 +15,15 @@ import {
   Stack,
   useMediaQuery,
 } from "@mui/material";
-import { useId, useRef, useState, type KeyboardEvent } from "react";
+import { useId, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { taskChecklistProgress } from "./taskChecklistProgress";
 import type { TaskStep } from "./tasksApi";
 import { taskStepTitle, taskStepToggle } from "./taskWorkspaceStyles";
 import useTaskChecklist from "./useTaskChecklist";
+import useStepDrafts from "./useStepDrafts";
 
 const stepControl = { p: 1, marginInlineEnd: 0.75 };
-type StepDraft = { id: string; title: string };
 
 export default function TaskChecklist({
   taskId,
@@ -42,10 +42,8 @@ export default function TaskChecklist({
   const titleId = useId();
   const sectionLabel = t("tasks.checklist.title");
   const addLabel = t("tasks.checklist.add");
-  const [title, setTitle] = useState("");
+  const [input, setTitle] = useState<string | null>(null);
   const [enteringFirstStep, setEnteringFirstStep] = useState(false);
-  const [draft, setDraft] = useState<StepDraft | null>(null);
-  const cancelling = useRef(false);
   const addButton = useRef<HTMLDivElement>(null);
   const addInput = useRef<HTMLInputElement>(null);
   const checklist = useTaskChecklist(
@@ -55,41 +53,14 @@ export default function TaskChecklist({
     isRecurring,
   );
   const { adding, addedStepId, stepPending } = checklist;
+  const { drafts, discard, remember, stepInput, cancellingRef } = useStepDrafts(
+    `${ownerId}:${taskId}`,
+    checklist,
+  );
+  const title = input ?? drafts?.add ?? "";
   const reducedMotion = useMediaQuery("(prefers-reduced-motion: reduce)");
   const hasSteps = steps.length > 0;
-  const showAddForm = hasSteps || enteringFirstStep;
-
-  function saveStepTitle(step: TaskStep) {
-    if (cancelling.current || draft?.id !== step.id) {
-      return;
-    }
-    const next = draft.title.trim();
-    if (!next || next === step.title) {
-      setDraft(null);
-      return;
-    }
-    checklist.mutate({ type: "rename", stepId: step.id, title: next }, () =>
-      setDraft((current) => (current === draft ? null : current)),
-    );
-  }
-
-  function handleStepKeyDown(event: KeyboardEvent) {
-    const { key, nativeEvent, target } = event;
-    if (nativeEvent.isComposing || !(target instanceof HTMLTextAreaElement)) {
-      return;
-    }
-    if (key === "Escape") {
-      event.preventDefault();
-      event.stopPropagation();
-      setDraft(null);
-      cancelling.current = true;
-      target.blur();
-      cancelling.current = false;
-    } else if (key === "Enter") {
-      event.preventDefault();
-      target.blur();
-    }
-  }
+  const showAddForm = hasSteps || enteringFirstStep || !!drafts?.add;
 
   return (
     <Stack
@@ -121,9 +92,16 @@ export default function TaskChecklist({
         <ListItemButton
           dense
           ref={addButton}
-          aria-label={enteringFirstStep ? t("common.close") : addLabel}
-          aria-expanded={enteringFirstStep}
-          onClick={() => setEnteringFirstStep(!enteringFirstStep)}
+          aria-label={showAddForm ? t("common.close") : addLabel}
+          aria-expanded={showAddForm}
+          onClick={() => {
+            if (showAddForm && title.trim()) {
+              addInput.current?.form?.requestSubmit();
+            } else {
+              discard("add");
+              setEnteringFirstStep(!showAddForm);
+            }
+          }}
           onMouseDown={(event) => event.preventDefault()}
           sx={taskStepToggle}
         >
@@ -171,7 +149,10 @@ export default function TaskChecklist({
                       })}
                       disabled={removing}
                       onClick={() =>
-                        checklist.mutate({ type: "remove", stepId: step.id })
+                        checklist.mutate(
+                          { type: "remove", stepId: step.id },
+                          () => discard(step.id),
+                        )
                       }
                     >
                       <CloseRounded fontSize="small" />
@@ -204,7 +185,7 @@ export default function TaskChecklist({
                   <InputBase
                     fullWidth
                     multiline
-                    value={draft?.id === step.id ? draft.title : step.title}
+                    {...stepInput(step)}
                     readOnly={renaming || removing}
                     slotProps={{
                       input: {
@@ -214,14 +195,6 @@ export default function TaskChecklist({
                         maxLength: 255,
                       },
                     }}
-                    onChange={(event) =>
-                      setDraft({
-                        id: step.id,
-                        title: event.target.value.replace(/[\r\n]+/g, " "),
-                      })
-                    }
-                    onBlur={() => saveStepTitle(step)}
-                    onKeyDown={handleStepKeyDown}
                     sx={taskStepTitle(step.isCompleted)}
                   />
                 </ListItem>
@@ -235,7 +208,9 @@ export default function TaskChecklist({
         timeout="auto"
         mountOnEnter
         unmountOnExit
-        onEntering={hasSteps ? undefined : () => addInput.current?.focus()}
+        onEntering={
+          enteringFirstStep ? () => addInput.current?.focus() : undefined
+        }
       >
         <Stack
           component="form"
@@ -246,24 +221,34 @@ export default function TaskChecklist({
             if (
               event.key === "Escape" &&
               !event.nativeEvent.isComposing &&
-              !hasSteps &&
               !adding
             ) {
               event.preventDefault();
               event.stopPropagation();
-              setTitle("");
+              setTitle(null);
+              discard("add");
               setEnteringFirstStep(false);
+              cancellingRef.current = true;
+              addInput.current?.blur();
               addButton.current?.focus();
+              cancellingRef.current = false;
             }
           }}
           onSubmit={(event) => {
             event.preventDefault();
             const next = title.trim();
-            if (next && !adding) {
+            if (cancellingRef.current || adding) {
+              return;
+            }
+            setTitle(null);
+            if (next) {
+              const clear = remember("add", next);
               checklist.mutate({ type: "add", title: next }, () => {
                 setEnteringFirstStep(false);
-                setTitle((current) => (current === title ? "" : current));
+                clear();
               });
+            } else {
+              discard("add");
             }
           }}
         >

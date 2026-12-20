@@ -41,31 +41,45 @@ namespace Tusklet.Server.Handlers.Notifications
                     TaskId = item.TaskItemId, item.TaskItem.Title, item.At, MemberReminderId = (Guid?)item.Id,
                     item.Member.UserId, item.Member.User.Preferences,
                 });
-            var due = await owners.Concat(members)
-                .Where(item => db.PushSubscriptions.Any(device => device.UserId == item.UserId))
-                .OrderBy(item => item.At).ThenBy(item => item.TaskId).ThenBy(item => item.UserId)
-                .Take(BatchSize).ToListAsync(ct);
-
+            var candidates = owners.Concat(members)
+                .Where(item => db.PushSubscriptions.Any(device => device.UserId == item.UserId));
+            var pending = candidates;
             int sent = 0;
-            foreach (var reminder in due)
+            while (sent < BatchSize)
             {
-                string payload = JsonSerializer.Serialize(new
+                int limit = BatchSize - sent;
+                var due = await pending.OrderBy(item => item.At).ThenBy(item => item.TaskId).ThenBy(item => item.UserId)
+                    .Take(limit).ToListAsync(ct);
+                foreach (var reminder in due)
                 {
-                    type = "taskReminder",
-                    language = reminder.Preferences?.GetValueOrDefault("language") ?? "auto",
-                    taskId = reminder.TaskId,
-                    title = reminder.Title,
-                });
-                int accepted = await delivery.SendAsync(reminder.UserId, now, reminder.At + Lifetime, reminder.TaskId.ToString("N"), payload, ct);
-                if (accepted == 0)
-                {
-                    continue;
+                    string payload = JsonSerializer.Serialize(new
+                    {
+                        type = "taskReminder",
+                        language = reminder.Preferences?.GetValueOrDefault("language") ?? "auto",
+                        taskId = reminder.TaskId,
+                        title = reminder.Title,
+                    });
+                    int accepted = await delivery.SendAsync(reminder.UserId, now, reminder.At + Lifetime, reminder.TaskId.ToString("N"), payload, ct);
+                    if (accepted == 0)
+                    {
+                        continue;
+                    }
+                    if (await RecordDeliveryAsync(reminder.TaskId, reminder.MemberReminderId, reminder.At, now, ct))
+                    {
+                        await publisher.PublishAsync(reminder.UserId, false, reminder.TaskId);
+                        sent++;
+                    }
                 }
-                if (await RecordDeliveryAsync(reminder.TaskId, reminder.MemberReminderId, reminder.At, now, ct))
+                if (due.Count < limit || sent == BatchSize)
                 {
-                    await publisher.PublishAsync(reminder.UserId, false, reminder.TaskId);
-                    sent++;
+                    break;
                 }
+                DateTime lastTime = due[^1].At;
+                Guid lastTask = due[^1].TaskId;
+                Guid lastUser = due[^1].UserId;
+                pending = candidates
+                    .Where(item => item.At > lastTime || item.At == lastTime && (item.TaskId.CompareTo(lastTask) > 0
+                        || item.TaskId == lastTask && item.UserId.CompareTo(lastUser) > 0));
             }
             return sent;
         }

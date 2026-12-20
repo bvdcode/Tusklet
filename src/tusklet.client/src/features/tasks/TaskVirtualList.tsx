@@ -13,7 +13,6 @@ import {
 import TaskActionsMenu from "./TaskActionsMenu";
 import TaskListRow from "./TaskListRow";
 import { useUserPreferences } from "../accounts/userPreferences";
-import { getToday } from "./taskCalendar";
 import type { UpdateTaskInput } from "./tasksApi";
 import type { TaskListEntry, TaskRow } from "./taskView";
 import {
@@ -98,8 +97,7 @@ export default memo(function TaskVirtualList({
       }),
     [language],
   );
-  const { preferences } = useUserPreferences();
-  const today = Date.parse(getToday(preferences.timeZone));
+  const today = Date.parse(useUserPreferences().today);
   const sidebarVisible = useMediaQuery(taskSidebarMedia);
   const menu = useTaskActionsMenu(scroller);
   const menuEntry =

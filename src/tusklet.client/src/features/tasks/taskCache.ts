@@ -1,5 +1,10 @@
 import { isCancelledError, type QueryClient } from "@tanstack/react-query";
-import { readTaskItems, taskItemsKey, type TaskItem } from "./tasksApi";
+import {
+  readTaskItems,
+  taskItemsKey,
+  taskListsKey,
+  type TaskItem,
+} from "./tasksApi";
 
 export type TaskDrafts = Record<string, string>;
 
@@ -19,6 +24,10 @@ export function updateCachedTask(
   id: string,
   update: (task: TaskItem) => TaskItem,
 ) {
+  const detail = [...taskItemsKey, ownerId, "detail", id];
+  if (client.isFetching({ queryKey: detail })) {
+    void refreshTask(client, ownerId, id);
+  }
   client.setQueriesData<TaskItem[]>(
     { queryKey: [...taskItemsKey, ownerId] },
     (items) => {
@@ -36,6 +45,28 @@ export function updateCachedTask(
   );
 }
 
+export function applyCompletion(
+  client: QueryClient,
+  ownerId: string,
+  id: string,
+  completed: boolean,
+  recurring: boolean,
+) {
+  updateCachedTask(client, ownerId, id, (task) => ({
+    ...task,
+    isCompleted: completed,
+    completedAt: completed ? task.completedAt : null,
+    completedBy: completed ? task.completedBy : null,
+  }));
+  if (recurring) {
+    for (const key of [taskItemsKey, taskListsKey]) {
+      void client.invalidateQueries({ queryKey: [...key, ownerId] });
+    }
+  } else {
+    void refreshTask(client, ownerId, id);
+  }
+}
+
 export async function refreshTask(
   client: QueryClient,
   ownerId: string,
@@ -47,14 +78,14 @@ export async function refreshTask(
     const [task] = await client.fetchQuery({
       queryKey,
       queryFn: ({ signal }) => readTaskItems(signal, undefined, false, id),
-      retry: false,
+      retry: 1,
     });
     if (task) {
       updateCachedTask(client, ownerId, id, () => task);
     }
   } catch (error) {
     if (!isCancelledError(error)) {
-      throw error;
+      await client.invalidateQueries({ queryKey: [...taskItemsKey, ownerId] });
     }
   }
 }

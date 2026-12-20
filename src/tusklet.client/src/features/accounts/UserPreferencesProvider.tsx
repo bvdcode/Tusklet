@@ -1,6 +1,7 @@
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { useLayoutEffect, useState, type ReactNode } from "react";
 import { useTranslation } from "react-i18next";
+import { useToday } from "../tasks/taskCalendar";
 import { ApiError } from "../../shared/apiRequest";
 import {
   readLanguagePreference,
@@ -54,6 +55,7 @@ export default function UserPreferencesProvider({
     Object.assign(preferences, { [change.key]: change.value });
   }
   const language = preferences.language;
+  const today = useToday(preferences.timeZone);
 
   useLayoutEffect(() => {
     rememberLanguagePreference(language);
@@ -117,7 +119,7 @@ export default function UserPreferencesProvider({
   }
 
   return (
-    <UserPreferencesContext value={{ preferences, changePreference }}>
+    <UserPreferencesContext value={{ preferences, changePreference, today }}>
       {children}
     </UserPreferencesContext>
   );

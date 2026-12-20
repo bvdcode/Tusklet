@@ -28,6 +28,32 @@ namespace Tusklet.Server.Handlers.Tasks
         public static IQueryable<TaskList> ListsFor(this TuskletDbContext db, Guid userId) =>
             db.TaskLists.Where(list => list.OwnerId == userId || list.Members.Any(member => member.UserId == userId));
 
+        public static async Task MoveRemindersAsync(this TuskletDbContext db, IQueryable<TaskItem> tasks, Guid destinationId, CancellationToken ct)
+        {
+            var reminders = await db.TaskMemberReminders
+                .Where(item => tasks.Any(task => task.Id == item.TaskItemId))
+                .Select(item => new { Reminder = item, item.Member.UserId })
+                .ToListAsync(ct);
+            if (reminders.Count == 0)
+            {
+                return;
+            }
+
+            Dictionary<Guid, Guid> members = await db.TaskListMembers.Where(member => member.TaskListId == destinationId)
+                .ToDictionaryAsync(member => member.UserId, member => member.Id, ct);
+            foreach (var item in reminders)
+            {
+                if (members.TryGetValue(item.UserId, out Guid memberId))
+                {
+                    item.Reminder.MemberId = memberId;
+                }
+                else
+                {
+                    db.TaskMemberReminders.Remove(item.Reminder);
+                }
+            }
+        }
+
         public static IQueryable<Guid> ListAudience(this TuskletDbContext db, Guid[] listIds) =>
             db.TaskLists.Where(list => listIds.Contains(list.Id)).Select(list => list.OwnerId)
                 .Union(db.TaskListMembers.Where(member => listIds.Contains(member.TaskListId)).Select(member => member.UserId));

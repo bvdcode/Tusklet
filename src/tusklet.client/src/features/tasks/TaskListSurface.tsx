@@ -5,10 +5,19 @@ import {
   ListItemIcon,
   Paper,
   Skeleton,
+  useMediaQuery,
+  useTheme,
 } from "@mui/material";
-import type { ReactNode, Ref } from "react";
+import {
+  useCallback,
+  useSyncExternalStore,
+  type ReactNode,
+  type Ref,
+} from "react";
+import ScrollToTopButton from "./ScrollToTopButton";
 import {
   taskListFrame,
+  taskFloatingSpace,
   taskListRowContent,
   taskListRowIcon,
   taskListViewport,
@@ -67,16 +76,56 @@ export default function TaskListSurface({
   titleId,
   loading,
   hasEntries,
-  scrollButton,
+  scroller,
+  onScrollToTop,
+  canCreate,
   children,
 }: {
   ref: Ref<HTMLDivElement>;
   titleId: string;
   loading: boolean;
   hasEntries: boolean;
-  scrollButton: ReactNode;
+  scroller: HTMLElement | null;
+  onScrollToTop: (reducedMotion: boolean) => void;
+  canCreate: boolean;
   children: ReactNode;
 }) {
+  const theme = useTheme();
+  const mobile = useMediaQuery(theme.breakpoints.down("sm"));
+  const desktop = useMediaQuery(theme.breakpoints.up("md"));
+  const available = !loading && hasEntries ? scroller : null;
+  const subscribe = useCallback(
+    (update: () => void) => {
+      if (!available) {
+        return () => {};
+      }
+      const observer = new ResizeObserver(update);
+      observer.observe(available);
+      if (available.firstElementChild) {
+        observer.observe(available.firstElementChild);
+      }
+      available.addEventListener("scroll", update, { passive: true });
+      return () => {
+        observer.disconnect();
+        available.removeEventListener("scroll", update);
+      };
+    },
+    [available],
+  );
+  const scroll = useSyncExternalStore(subscribe, () => {
+    const height = available?.clientHeight;
+    if (!available || !height) {
+      return "short";
+    }
+    const threshold = height * (desktop ? 0.5 : 2);
+    const content = available.firstElementChild?.clientHeight ?? 0;
+    if (content - height < threshold) {
+      return "short";
+    }
+    return available.scrollTop >= threshold ? "visible" : "ready";
+  });
+  const reserve = scroll !== "short" || (mobile && canCreate && hasEntries);
+
   return (
     <Paper
       variant="outlined"
@@ -91,15 +140,21 @@ export default function TaskListSurface({
         aria-busy={loading}
         aria-keyshortcuts="ArrowUp ArrowDown Delete"
         tabIndex={hasEntries ? 0 : undefined}
-        sx={
-          loading
-            ? [taskListViewport, { overflow: "hidden" }]
-            : taskListViewport
-        }
+        sx={[
+          taskListViewport,
+          loading && { overflow: "hidden" },
+          reserve && taskFloatingSpace,
+        ]}
       >
         {loading ? <TaskListSkeleton /> : children}
       </Box>
-      {!loading && scrollButton}
+      {!loading && (
+        <ScrollToTopButton
+          scroller={scroller}
+          onScrollToTop={onScrollToTop}
+          visible={scroll === "visible"}
+        />
+      )}
     </Paper>
   );
 }

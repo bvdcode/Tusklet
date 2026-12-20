@@ -34,6 +34,7 @@ test("moves an unfinished task between the main list and the archive", async () 
     reminderEnabled: null,
     recurrence: null,
     links: [],
+    attachments: [],
     steps: [],
   };
   const fetchTasks = vi.fn((url: string, options?: RequestInit) => {

@@ -5,11 +5,9 @@ import {
   deleteTaskStep,
   renameTaskStep,
   setTaskStepCompletion,
-  taskItemsKey,
-  taskListsKey,
   type TaskItem,
 } from "./tasksApi";
-import { refreshTask, updateCachedTask } from "./taskCache";
+import { applyCompletion, updateCachedTask } from "./taskCache";
 import useTaskRequest from "./useTaskRequest";
 
 type StepChange =
@@ -33,7 +31,6 @@ export default function useTaskChecklist(
 ) {
   const queryClient = useQueryClient();
   const taskRequest = useTaskRequest(requestToken);
-  const queryKey = [...taskItemsKey, ownerId];
   const [pendingChanges, setPendingChanges] = useState<PendingChange[]>([]);
   const [addedStepId, setAddedStepId] = useState<string>();
   const addInFlight = useRef(false);
@@ -68,27 +65,23 @@ export default function useTaskChecklist(
               : { ...task, steps: [...task.steps, step] };
         }
         case "complete": {
-          const { taskCompleted } = await setTaskStepCompletion(
+          const { taskCompleted, taskReopened } = await setTaskStepCompletion(
             taskId,
             change.stepId,
             change.isCompleted,
             request,
           );
-          if (taskCompleted) {
-            if (isRecurring) {
-              await Promise.all([
-                queryClient.invalidateQueries({
-                  queryKey: [...taskListsKey, ownerId],
-                }),
-                queryClient.invalidateQueries({ queryKey }),
-              ]);
-            } else {
-              await refreshTask(queryClient, ownerId, taskId);
-            }
+          if (taskCompleted || taskReopened) {
+            applyCompletion(
+              queryClient,
+              ownerId,
+              taskId,
+              taskCompleted,
+              isRecurring,
+            );
           }
           return (task) => ({
             ...task,
-            isCompleted: task.isCompleted || taskCompleted,
             steps: task.steps.map((step) =>
               step.id === change.stepId
                 ? { ...step, isCompleted: change.isCompleted }

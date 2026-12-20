@@ -133,11 +133,22 @@ namespace Tusklet.Tests
             TaskItemSummaryDto next = (await browser.GetFromJsonAsync<TaskItemSummaryDto[]>("/api/tasks"))!.Single(item => !item.IsCompleted);
             Assert.That(next.DueDate, Is.EqualTo(new DateOnly(2027, 2, 28)));
             Assert.That(next.Steps.Single().IsCompleted, Is.False);
+            string stepPath = $"/api/tasks/{task.Id}/steps/{step.Id}/completion";
+            using HttpResponseMessage undo = await SendAsync(browser, HttpMethod.Put, stepPath, token, new { isCompleted = false });
+            Assert.That((await undo.Content.ReadFromJsonAsync<JsonElement>()).GetProperty("taskReopened").GetBoolean(), Is.True);
+            Assert.That((await browser.GetFromJsonAsync<TaskItemSummaryDto[]>("/api/tasks"))!.Single().IsCompleted, Is.False);
+            using HttpResponseMessage redo = await SendAsync(browser, HttpMethod.Put, stepPath, token, new { isCompleted = true });
+            redo.EnsureSuccessStatusCode();
             using HttpResponseMessage completedNext = await SendAsync(browser, HttpMethod.Put, $"/api/tasks/{next.Id}/completion",
                 token, new { isCompleted = true });
             Assert.That(completedNext.StatusCode, Is.EqualTo(HttpStatusCode.NoContent));
             TaskItemSummaryDto following = (await browser.GetFromJsonAsync<TaskItemSummaryDto[]>("/api/tasks"))!.Single(item => !item.IsCompleted);
             Assert.That(following.DueDate, Is.EqualTo(new DateOnly(2027, 3, 31)));
+            using HttpResponseMessage archive = await SendAsync(browser, HttpMethod.Patch, $"/api/tasks/{following.Id}", token, new { isArchived = true });
+            archive.EnsureSuccessStatusCode();
+            using HttpResponseMessage finish = await SendAsync(browser, HttpMethod.Put, $"/api/tasks/{following.Id}/completion", token, new { isCompleted = true });
+            finish.EnsureSuccessStatusCode();
+            Assert.That(await db.TaskItems.CountAsync(), Is.EqualTo(3));
         }
 
         [TestCase("2027-01-04", "2027-01-06", "2027-01-18",

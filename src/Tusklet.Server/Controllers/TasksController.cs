@@ -19,6 +19,17 @@ namespace Tusklet.Server.Controllers
     [ResponseCache(NoStore = true, Location = ResponseCacheLocation.None)]
     public class TasksController(IMediator mediator, ILogger<TasksController> logger) : ControllerBase
     {
+        [HttpGet("{taskId:guid}/attachments/{attachmentId:guid}")]
+        public async Task<IActionResult> DownloadAsync(Guid taskId, Guid attachmentId, CancellationToken ct)
+        {
+            if (Session.GetUserId(User) is not Guid userId)
+            {
+                return Unauthorized();
+            }
+            TaskAttachment? file = await mediator.Send(new ReadTaskAttachment(userId, taskId, attachmentId), ct);
+            return file is null ? NotFound() : File(file.Content, "application/octet-stream", file.FileName);
+        }
+
         [HttpGet]
         public async Task<IActionResult> GetTasksAsync([FromQuery] Guid? listId, [FromQuery] bool? archived, [FromQuery] Guid? taskId, CancellationToken ct)
         {

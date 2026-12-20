@@ -1,9 +1,9 @@
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
-import { refreshTask } from "./taskCache";
+import { applyCompletion } from "./taskCache";
 import TaskCompletionSound from "./TaskCompletionSound";
-import { setTaskCompletion, taskItemsKey, taskListsKey } from "./tasksApi";
+import { setTaskCompletion } from "./tasksApi";
 import type { TaskRow } from "./taskView";
 import useTaskRequest from "./useTaskRequest";
 import useTaskUndoNotice from "./useTaskUndoNotice";
@@ -47,7 +47,14 @@ export default function useTaskCompletion(
       isCompleted: boolean;
       undo: boolean;
     }) => setTaskCompletion(task.id, isCompleted, taskRequest()),
-    onSuccess: async (_, { task, isCompleted, undo }) => {
+    onSuccess: (_, { task, isCompleted, undo }) => {
+      applyCompletion(
+        queryClient,
+        ownerId,
+        task.id,
+        isCompleted,
+        !!task.recurrence,
+      );
       if (mounted.current && !undo) {
         if (isCompleted) {
           void sound.current.play();
@@ -60,14 +67,6 @@ export default function useTaskCompletion(
           () => mutate({ task, isCompleted: !isCompleted, undo: true }),
         );
       }
-      if (!task.recurrence) {
-        return refreshTask(queryClient, ownerId, task.id);
-      }
-      await Promise.all(
-        [taskItemsKey, taskListsKey].map((key) =>
-          queryClient.invalidateQueries({ queryKey: [...key, ownerId] }),
-        ),
-      );
     },
   });
 
