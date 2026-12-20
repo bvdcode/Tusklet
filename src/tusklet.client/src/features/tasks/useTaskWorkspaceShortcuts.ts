@@ -109,6 +109,9 @@ export default function useTaskWorkspaceShortcuts({
                 !target.closest('[aria-hidden="true"]')
               ) {
                 target.focus({ preventScroll: true });
+                if (index === entries.length - 1) {
+                  scroller.scrollTop = scroller.scrollHeight;
+                }
               }
             }
           });

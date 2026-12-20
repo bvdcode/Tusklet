@@ -139,6 +139,14 @@ export const taskListRowContent = {
 export const taskFloatingBottom = (theme: Theme) =>
   `calc(${theme.spacing(2)} + env(safe-area-inset-bottom, 0px))`;
 
+export function taskFloatingSpace(theme: Theme) {
+  const clearance = `calc(${taskFloatingBottom(theme)} + ${theme.spacing(6)})`;
+  return {
+    scrollPaddingBottom: clearance,
+    "&::after": { content: '""', display: "block", height: clearance },
+  };
+}
+
 export function taskListFrame(theme: Theme) {
   const { text, background } = (theme.vars ?? theme).palette;
 

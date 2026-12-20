@@ -111,6 +111,26 @@ test("undoes completion without reloading the list", async () => {
   await waitFor(() => expect(screen.queryByRole("complementary")).toBeNull());
 });
 
+test("keeps the return button tied to the task viewport and actual rows", async () => {
+  const { scroller } = await openWorkspace("/tasks");
+  const content = scroller.firstElementChild;
+  if (!(content instanceof HTMLElement)) {
+    throw new Error("Missing task list");
+  }
+  vi.spyOn(scroller, "clientHeight", "get").mockReturnValue(500);
+  const height = vi.spyOn(content, "clientHeight", "get").mockReturnValue(2000);
+  const back = () => screen.queryByRole("button", { name: "Back to top" });
+  expect(back()).toBeNull();
+  scroller.scrollTop = 1250;
+  fireEvent.scroll(scroller);
+  expect(
+    await screen.findByRole("button", { name: "Back to top" }),
+  ).toBeTruthy();
+  height.mockReturnValue(500);
+  fireEvent.scroll(scroller);
+  await waitFor(() => expect(back()).toBeNull());
+});
+
 test("sorts, groups and filters tasks by list", async () => {
   const {
     scroller,

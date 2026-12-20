@@ -9,7 +9,6 @@ import AccountPageLayout, {
 import { useUserPreferences } from "../accounts/userPreferences";
 import CreateTaskDialog from "./CreateTaskDialog";
 import DeleteTaskDialog from "./DeleteTaskDialog";
-import ScrollToTopButton from "./ScrollToTopButton";
 import TaskCreateFab from "./TaskCreateFab";
 import TaskDetailsPanel from "./TaskDetailsPanel";
 import TaskEmptyState from "./TaskEmptyState";
@@ -30,6 +29,7 @@ import {
 } from "./taskWorkspaceStyles";
 import { taskListsQuery } from "./taskLists";
 import useTaskCompletion from "./useTaskCompletion";
+import { scrollToFirstTask } from "./taskScroll";
 import useSelectedTask from "./useSelectedTask";
 import useTaskDeletion from "./useTaskDeletion";
 import useTaskDetailRoute from "./useTaskDetailRoute";
@@ -242,9 +242,12 @@ export default function Workspace(account: AccountPage) {
             titleId={titleId}
             loading={loading && !loadError}
             hasEntries={hasEntries}
-            scrollButton={
-              <ScrollToTopButton scroller={scroller} focusTarget={titleRef} />
-            }
+            scroller={scroller}
+            onScrollToTop={(reducedMotion) => {
+              titleRef.current?.focus({ preventScroll: true });
+              scrollToFirstTask(listRef.current, reducedMotion);
+            }}
+            canCreate={!filters.archived}
           >
             {scroller && hasEntries && (
               <TaskVirtualList
