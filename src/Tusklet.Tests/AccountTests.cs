@@ -65,6 +65,9 @@ namespace Tusklet.Tests
             TuskletDbContext db = scope.ServiceProvider.GetRequiredService<TuskletDbContext>();
             using CancellationTokenSource timeout = new(TimeSpan.FromSeconds(15));
             IScheduler scheduler = await app.Services.GetRequiredService<ISchedulerFactory>().GetScheduler(timeout.Token);
+            await transport.Responses.Writer.WriteAsync(HttpStatusCode.BadRequest, timeout.Token);
+            await scheduler.TriggerJob(new JobKey(nameof(ReminderDigestJob)), timeout.Token);
+            Assert.That(await transport.Requests.Reader.ReadAsync(timeout.Token), Is.True);
             await transport.Responses.Writer.WriteAsync(HttpStatusCode.Created, timeout.Token);
             await scheduler.TriggerJob(new JobKey(nameof(ReminderDigestJob)), timeout.Token);
             Assert.That(await transport.Requests.Reader.ReadAsync(timeout.Token), Is.True);

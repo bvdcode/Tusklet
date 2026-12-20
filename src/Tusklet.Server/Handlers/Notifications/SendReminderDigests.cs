@@ -17,6 +17,8 @@ namespace Tusklet.Server.Handlers.Notifications
     internal class SendReminderDigestsHandler(TuskletDbContext db, PushDelivery delivery, TimeProvider clock,
         ILogger<SendReminderDigestsHandler> logger) : IRequestHandler<SendReminderDigests, int>
     {
+        private static readonly TimeSpan ClaimLifetime = TimeSpan.FromMinutes(10);
+
         public async Task<int> Handle(SendReminderDigests request, CancellationToken ct)
         {
             DateTime now = clock.GetUtcNow().UtcDateTime;
@@ -34,8 +36,10 @@ namespace Tusklet.Server.Handlers.Notifications
             {
                 return 0;
             }
+            DateTime abandonedBefore = DateTime.UtcNow - ClaimLifetime;
             var deliveries = await db.ReminderDigests.AsNoTracking()
                 .Where(digest => digest.Date >= firstDate && digest.Date <= lastDate)
+                .Where(digest => digest.AcceptedAt != null || digest.CreatedAt >= abandonedBefore)
                 .Select(digest => new { digest.UserId, digest.Date }).ToListAsync(ct);
             var claimed = deliveries.ToHashSet();
 
@@ -66,7 +70,7 @@ namespace Tusklet.Server.Handlers.Notifications
                 {
                     continue;
                 }
-                ReminderDigest? digest = await ClaimAsync(user.Id, date, ct);
+                ReminderDigest? digest = await ClaimAsync(user.Id, date, abandonedBefore, ct);
                 if (digest is null)
                 {
                     continue;
@@ -81,15 +85,25 @@ namespace Tusklet.Server.Handlers.Notifications
                 if (await delivery.SendAsync(user.Id, now, DateTime.UtcNow.AddHours(3), "reminder-digest", payload, ct) > 0)
                 {
                     digest.AcceptedAt = DateTime.UtcNow;
-                    await db.SaveChangesAsync(ct);
                     sent++;
                 }
+                else
+                {
+                    db.ReminderDigests.Remove(digest);
+                }
+                await db.SaveChangesAsync(ct);
             }
             return sent;
         }
 
-        private async Task<ReminderDigest?> ClaimAsync(Guid userId, DateOnly date, CancellationToken ct)
+        private async Task<ReminderDigest?> ClaimAsync(Guid userId, DateOnly date, DateTime abandonedBefore, CancellationToken ct)
         {
+            ReminderDigest? abandoned = await db.ReminderDigests.SingleOrDefaultAsync(item => item.UserId == userId
+                && item.Date == date && item.AcceptedAt == null && item.CreatedAt < abandonedBefore, ct);
+            if (abandoned is not null)
+            {
+                db.ReminderDigests.Remove(abandoned);
+            }
             ReminderDigest digest = new() { UserId = userId, Date = date };
             db.ReminderDigests.Add(digest);
             try
@@ -97,11 +111,15 @@ namespace Tusklet.Server.Handlers.Notifications
                 await db.SaveChangesAsync(ct);
                 return digest;
             }
-            catch (DbUpdateException exception) when (exception.InnerException is PostgresException
-                { SqlState: PostgresErrorCodes.UniqueViolation })
+            catch (DbUpdateException exception) when (exception is DbUpdateConcurrencyException ||
+                exception.InnerException is PostgresException { SqlState: PostgresErrorCodes.UniqueViolation })
             {
                 logger.LogDebug("A reminder digest has already been claimed for this date");
                 db.Entry(digest).State = EntityState.Detached;
+                if (abandoned is not null)
+                {
+                    db.Entry(abandoned).State = EntityState.Detached;
+                }
                 return null;
             }
         }

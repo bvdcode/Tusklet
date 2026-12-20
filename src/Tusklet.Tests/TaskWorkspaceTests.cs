@@ -369,18 +369,31 @@ namespace Tusklet.Tests
                 TaskListId = task.TaskListId, Title = "An archived task",
                 ArchivedAt = DateTime.UtcNow, ReminderEnabled = true, ReminderAt = DateTime.UtcNow.AddMinutes(-1),
             });
+            const int rejected = 32;
+            DateTime earlier = DateTime.UtcNow.AddMinutes(-1);
+            db.TaskItems.AddRange(Enumerable.Range(0, rejected).Select(index => new TaskItem
+            {
+                TaskListId = task.TaskListId, Title = $"Pending reminder {index}", ReminderAt = earlier, ReminderEnabled = true,
+            }));
             await db.SaveChangesAsync();
 
             using CancellationTokenSource timeout = new(TimeSpan.FromSeconds(15));
             IScheduler scheduler = await app.Services.GetRequiredService<ISchedulerFactory>().GetScheduler(timeout.Token);
+            for (int i = 0; i < rejected; i++)
+            {
+                await transport.Responses.Writer.WriteAsync(HttpStatusCode.BadRequest, timeout.Token);
+            }
             await transport.Responses.Writer.WriteAsync(HttpStatusCode.Created, timeout.Token);
             await scheduler.TriggerJob(new JobKey(nameof(TaskReminderJob)), timeout.Token);
-            Assert.That(await transport.Requests.Reader.ReadAsync(timeout.Token), Is.True);
+            for (int i = 0; i <= rejected; i++)
+            {
+                Assert.That(await transport.Requests.Reader.ReadAsync(timeout.Token), Is.True);
+            }
             while (await db.TaskItems.AnyAsync(item => item.Id == created.Id && item.ReminderDeliveredAt == null, timeout.Token))
             {
                 await Task.Delay(TimeSpan.FromMilliseconds(100), timeout.Token);
             }
-            Assert.That(await db.TaskItems.CountAsync(item => item.ReminderEnabled == true && item.ReminderDeliveredAt == null), Is.EqualTo(2));
+            Assert.That(await db.TaskItems.CountAsync(item => item.ReminderEnabled == true && item.ReminderDeliveredAt == null), Is.EqualTo(rejected + 2));
             TaskItemSummaryDto sent = (await browser.GetFromJsonAsync<TaskItemSummaryDto[]>($"/api/tasks?taskId={created.Id}"))!.Single();
             Assert.That(sent.ReminderEnabled, Is.False);
             Assert.That(transport.Requests.Reader.TryPeek(out _), Is.False);
