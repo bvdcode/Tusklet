@@ -10,6 +10,7 @@ import DeleteTaskListDialog from "./DeleteTaskListDialog";
 import { removeMember } from "./listSharingApi";
 import ListSharingDialog from "./ListSharingDialog";
 import TaskListActionsMenu from "./TaskListActionsMenu";
+import { refreshTaskWorkspace } from "./taskCache";
 import { setTaskListAppearance } from "./taskListAppearanceApi";
 import TaskListIconDialog from "./TaskListIconDialog";
 import type { TaskListIcon } from "./taskListIcons";
@@ -18,11 +19,12 @@ import {
   createTaskList,
   deleteTaskList,
   renameTaskList,
-  taskItemsKey,
   taskListsKey,
   type TaskList,
 } from "./tasksApi";
 import useTaskRequest from "./useTaskRequest";
+
+type ListDialog = { kind: "appearance" | "sharing" | "delete"; listId: string };
 
 function findListActionRow(target: EventTarget | null) {
   if (target instanceof Element) {
@@ -68,18 +70,21 @@ export default function TaskListManagement({
   const contextMenu = useRowActionsMenu(root, findListActionRow);
   const [menu, setMenu] = useState<{
     anchor: HTMLElement;
-    list: TaskList;
+    listId: string;
   } | null>(null);
   const [editingId, setEditingId] = useState<string | null>(null);
-  const [iconListId, setIconListId] = useState<string | null>(null);
-  const [sharingId, setSharingId] = useState<string | null>(null);
-  const [deletingId, setDeletingId] = useState<string | null>(null);
+  const [dialog, setDialog] = useState<ListDialog | null>(null);
   const listsKey = [...taskListsKey, ownerId];
-  const sharing = lists.find((list) => list.id === sharingId && !list.isMember);
-  const iconList = lists.find((list) => list.id === iconListId);
-  const deleting = lists.find((list) => list.id === deletingId);
-  const menuList =
-    menu?.list ?? lists.find((list) => list.id === contextMenu.target?.id);
+  const dialogList = lists.find((list) => list.id === dialog?.listId);
+  const menuList = lists.find(
+    (list) => list.id === (menu?.listId ?? contextMenu.target?.id),
+  );
+
+  function closeDialog(kind: ListDialog["kind"], listId: string) {
+    setDialog((current) =>
+      current?.kind === kind && current.listId === listId ? null : current,
+    );
+  }
 
   function add() {
     setCreating(true);
@@ -134,7 +139,7 @@ export default function TaskListManagement({
     mutationFn: ({ id, icon }: { id: string; icon: TaskListIcon | null }) =>
       setTaskListAppearance(id, { field: "icon", value: icon }, request()),
     onSuccess: async (_, { id }) => {
-      setIconListId((current) => (current === id ? null : current));
+      closeDialog("appearance", id);
       await refreshLists();
     },
   });
@@ -166,12 +171,9 @@ export default function TaskListManagement({
     meta: { errorTitle: "taskLists.deleteError" },
     mutationFn: ({ id, destination }: { id: string; destination: string }) =>
       deleteTaskList(id, destination, request()),
-    onSuccess: async () => {
-      setDeletingId(null);
-      await Promise.all([
-        refreshLists(),
-        client.invalidateQueries({ queryKey: [...taskItemsKey, ownerId] }),
-      ]);
+    onSuccess: (_, { id }) => {
+      closeDialog("delete", id);
+      return refreshTaskWorkspace(client, ownerId, true);
     },
     onError: refreshLists,
   });
@@ -179,12 +181,7 @@ export default function TaskListManagement({
   const leave = useMutation({
     meta: { errorTitle: "sharing.leave" },
     mutationFn: (id: string) => removeMember(id, ownerId, request()),
-    onSuccess: async () => {
-      await Promise.all([
-        refreshLists(),
-        client.invalidateQueries({ queryKey: [...taskItemsKey, ownerId] }),
-      ]);
-    },
+    onSuccess: () => refreshTaskWorkspace(client, ownerId, true),
   });
 
   function rename(list: TaskList) {
@@ -202,7 +199,9 @@ export default function TaskListManagement({
         aria-controls={menuList?.id === list.id ? menuId : undefined}
         aria-expanded={menuList?.id === list.id}
         disabled={save.isPending || remove.isPending || leave.isPending}
-        onClick={(event) => setMenu({ anchor: event.currentTarget, list })}
+        onClick={(event) =>
+          setMenu({ anchor: event.currentTarget, listId: list.id })
+        }
       >
         <MoreHorizRounded fontSize="small" />
       </IconButton>
@@ -249,55 +248,55 @@ export default function TaskListManagement({
             contextMenu.close();
           }}
           onLeave={(list) => leave.mutate(list.id)}
-          onShare={(list) => setSharingId(list.id)}
+          onShare={(list) => setDialog({ kind: "sharing", listId: list.id })}
           onRename={rename}
-          onIcon={(list) => setIconListId(list.id)}
-          onDelete={(list) => setDeletingId(list.id)}
+          onIcon={(list) => setDialog({ kind: "appearance", listId: list.id })}
+          onDelete={(list) => setDialog({ kind: "delete", listId: list.id })}
         />
       )}
-      {iconList && (
+      {dialog?.kind === "appearance" && dialogList && (
         <TaskListIconDialog
-          key={iconList.id}
-          selected={iconList.icon}
-          color={iconList.color}
+          key={dialogList.id}
+          selected={dialogList.icon}
+          color={dialogList.color}
           lastCustomColor={preferences.lastTaskListColor}
           saving={changeIcon.isPending || changeColor.isPending}
           onSelect={(icon) => {
-            if (icon === iconList.icon) {
-              setIconListId(null);
-              return;
+            if (icon === dialogList.icon) {
+              closeDialog("appearance", dialogList.id);
+            } else {
+              changeIcon.mutate({ id: dialogList.id, icon });
             }
-            changeIcon.mutate({ id: iconList.id, icon });
           }}
           onColor={(color, customColor, onSaved) =>
             changeColor.mutate(
-              { id: iconList.id, color, customColor },
+              { id: dialogList.id, color, customColor },
               { onSuccess: onSaved },
             )
           }
-          onClose={() => setIconListId(null)}
+          onClose={() => closeDialog("appearance", dialogList.id)}
         />
       )}
-      {sharing && (
+      {dialog?.kind === "sharing" && dialogList && !dialogList.isMember && (
         <ListSharingDialog
-          key={sharing.id}
-          list={sharing}
+          key={dialogList.id}
+          list={dialogList}
           userId={ownerId}
           requestToken={requestToken}
-          onClose={() => setSharingId(null)}
+          onClose={() => closeDialog("sharing", dialogList.id)}
         />
       )}
-      {deleting && (
+      {dialog?.kind === "delete" && dialogList && (
         <DeleteTaskListDialog
-          key={deleting.id}
-          list={deleting}
+          key={dialogList.id}
+          list={dialogList}
           destinations={lists.filter(
-            (list) => list.id !== deleting.id && !list.isMember,
+            (list) => list.id !== dialogList.id && !list.isMember,
           )}
           saving={remove.isPending}
-          onCancel={() => setDeletingId(null)}
+          onCancel={() => closeDialog("delete", dialogList.id)}
           onDelete={(destination) =>
-            remove.mutate({ id: deleting.id, destination })
+            remove.mutate({ id: dialogList.id, destination })
           }
         />
       )}
