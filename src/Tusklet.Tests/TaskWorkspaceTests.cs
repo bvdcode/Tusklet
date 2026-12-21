@@ -380,16 +380,29 @@ namespace Tusklet.Tests
 
             using CancellationTokenSource timeout = new(TimeSpan.FromSeconds(15));
             IScheduler scheduler = await app.Services.GetRequiredService<ISchedulerFactory>().GetScheduler(timeout.Token);
+            JobKey job = new(nameof(TaskReminderJob));
+            foreach (ITrigger trigger in await scheduler.GetTriggersOfJob(job, timeout.Token))
+            {
+                await scheduler.PauseTrigger(trigger.Key, timeout.Token);
+            }
             for (int i = 0; i < rejected; i++)
             {
                 await transport.Responses.Writer.WriteAsync(HttpStatusCode.BadRequest, timeout.Token);
             }
             await transport.Responses.Writer.WriteAsync(HttpStatusCode.Created, timeout.Token);
-            await scheduler.TriggerJob(new JobKey(nameof(TaskReminderJob)), timeout.Token);
-            for (int i = 0; i <= rejected; i++)
+            await scheduler.TriggerJob(job, timeout.Token);
+            for (int i = 0; i < rejected; i++)
             {
                 Assert.That(await transport.Requests.Reader.ReadAsync(timeout.Token), Is.True);
             }
+            while ((await scheduler.GetCurrentlyExecutingJobs(timeout.Token)).Any(context => context.JobDetail.Key.Equals(job)))
+            {
+                await Task.Delay(TimeSpan.FromMilliseconds(25), timeout.Token);
+            }
+            Assert.That(transport.Requests.Reader.TryPeek(out _), Is.False);
+
+            await scheduler.TriggerJob(job, timeout.Token);
+            Assert.That(await transport.Requests.Reader.ReadAsync(timeout.Token), Is.True);
             while (await db.TaskItems.AnyAsync(item => item.Id == created.Id && item.ReminderDeliveredAt == null, timeout.Token))
             {
                 await Task.Delay(TimeSpan.FromMilliseconds(100), timeout.Token);
