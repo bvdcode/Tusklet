@@ -16,5 +16,7 @@ namespace Tusklet.Server.Mcp
         public const string Scheme = "McpBearer";
         public const string Policy = "McpAccess";
         public const string Scope = "tasks";
+        public const string OfflineAccess = "offline_access";
+        public const string PersistentScope = Scope + " " + OfflineAccess;
     }
 }

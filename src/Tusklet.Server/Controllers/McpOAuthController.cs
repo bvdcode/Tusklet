@@ -45,7 +45,7 @@ namespace Tusklet.Server.Controllers
                 grant_types_supported = new[] { "authorization_code", "refresh_token" },
                 code_challenge_methods_supported = new[] { "S256" },
                 token_endpoint_auth_methods_supported = new[] { "none" },
-                scopes_supported = new[] { McpRoutes.Scope },
+                scopes_supported = new[] { McpRoutes.Scope, McpRoutes.OfflineAccess },
                 resource_indicators_supported = true,
                 client_id_metadata_document_supported = false,
             });
@@ -72,7 +72,7 @@ namespace Tusklet.Server.Controllers
                 grant_types = new[] { "authorization_code", "refresh_token" },
                 response_types = new[] { "code" },
                 token_endpoint_auth_method = "none",
-                scope = McpRoutes.Scope,
+                scope = McpRoutes.PersistentScope,
             });
         }
 
@@ -166,7 +166,7 @@ namespace Tusklet.Server.Controllers
                 refresh_token = tokens.RefreshToken,
                 expires_in = tokens.ExpiresIn,
                 token_type = "Bearer",
-                scope = McpRoutes.Scope,
+                scope = tokens.Scope,
             });
         }
 

@@ -12,7 +12,7 @@ namespace Tusklet.Server.Mcp
     public class McpProtocol(McpProtection protection, McpCodeStore codes)
     {
         public static readonly TimeSpan AccessLifetime = TimeSpan.FromHours(1);
-        public static readonly TimeSpan SessionLifetime = TimeSpan.FromDays(30);
+        public static readonly TimeSpan SessionLifetime = TimeSpan.FromDays(90);
         private static readonly TimeSpan ConsentLifetime = TimeSpan.FromMinutes(10);
         private const string ClientPurpose = "client";
         private const string ConsentPurpose = "consent";
@@ -40,12 +40,12 @@ namespace Tusklet.Server.Mcp
         {
             McpClient? client = protection.Read<McpClient>(ClientPurpose, input.ClientId);
             if (client is null || input.ResponseType != "code" || input.Method != "S256" || input.Resource != resource
-                || !IsScope(input.Scope) || !IsPkce(input.Challenge, 43) || input.Challenge!.Length != 43
+                || ReadScope(input.Scope) is not string scope || !IsPkce(input.Challenge, 43) || input.Challenge!.Length != 43
                 || !client.RedirectUris.Contains(input.RedirectUri, StringComparer.Ordinal) || input.State?.Length > 2048)
             {
                 return null;
             }
-            return new(Fingerprint(input.ClientId!), client.Name, input.RedirectUri!, input.Challenge, resource, input.State);
+            return new(Fingerprint(input.ClientId!), client.Name, input.RedirectUri!, input.Challenge, resource, input.State, scope);
         }
 
         internal string ProtectConsent(McpConsent consent) => protection.Protect(ConsentPurpose, consent, ConsentLifetime);
@@ -73,12 +73,17 @@ namespace Tusklet.Server.Mcp
 
         internal McpCredential? ReadRefresh(McpTokenInput input, string resource)
         {
-            if (!MatchesResource(input.Resource, resource) || !IsScope(input.Scope) || string.IsNullOrEmpty(input.ClientId))
+            if (!MatchesResource(input.Resource, resource) || string.IsNullOrEmpty(input.ClientId))
             {
                 return null;
             }
             McpCredential? credential = protection.Read<McpCredential>(RefreshPurpose, input.RefreshToken, expires: true);
-            return credential?.Resource == resource && credential.Client == Fingerprint(input.ClientId) ? credential : null;
+            if (credential?.Resource != resource || credential.Client != Fingerprint(input.ClientId)
+                || input.Scope is not null && ReadScope(input.Scope) != credential.Scope)
+            {
+                return null;
+            }
+            return credential;
         }
 
         internal McpCredential? ReadAccess(string value, string resource)
@@ -94,7 +99,7 @@ namespace Tusklet.Server.Mcp
             return new(
                 protection.Protect(AccessPurpose, credential with { RefreshId = null }, access),
                 protection.Protect(RefreshPurpose, credential, remaining),
-                (int)access.TotalSeconds);
+                (int)access.TotalSeconds, credential.Scope);
         }
 
         internal static string Redirect(McpConsent consent, string? code)
@@ -108,7 +113,13 @@ namespace Tusklet.Server.Mcp
         }
 
         private static bool MatchesResource(string? supplied, string resource) => supplied is null || supplied == resource;
-        private static bool IsScope(string? scope) => string.IsNullOrEmpty(scope) || scope == McpRoutes.Scope;
+        private static string? ReadScope(string? scope) => scope switch
+        {
+            null or "" or McpRoutes.Scope => McpRoutes.Scope,
+            McpRoutes.PersistentScope or McpRoutes.OfflineAccess + " " + McpRoutes.Scope => McpRoutes.PersistentScope,
+            _ => null,
+        };
+
         private static string Fingerprint(string value) => Convert.ToHexString(SHA256.HashData(Encoding.UTF8.GetBytes(value)));
 
         private static bool IsRedirect(string? value)

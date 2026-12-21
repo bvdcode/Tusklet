@@ -3,6 +3,8 @@
 
 using Microsoft.AspNetCore.Mvc.Testing.Handlers;
 using Microsoft.AspNetCore.WebUtilities;
+using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.DependencyInjection;
 using NUnit.Framework;
 using System.Net;
 using System.Net.Http.Headers;
@@ -11,6 +13,7 @@ using System.Net.ServerSentEvents;
 using System.Security.Cryptography;
 using System.Text;
 using System.Text.Json;
+using Tusklet.Server.Database;
 
 namespace Tusklet.Tests
 {
@@ -22,8 +25,9 @@ namespace Tusklet.Tests
         private const string Verifier = "abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789";
         private const string ProxyPath = "/api/admin/trusted-proxy";
 
-        [Test]
-        public async Task ConnectsMcpThroughOAuthAndRevokesItsAccountSession()
+        [TestCase(null, "tasks")]
+        [TestCase("offline_access tasks", "tasks offline_access")]
+        public async Task ConnectsMcpThroughOAuthAndRevokesItsAccountSession(string? requestedScope, string grantedScope)
         {
             await using TuskletFactory factory = new();
             using HttpClient browser = factory.CreateBrowser();
@@ -41,6 +45,9 @@ namespace Tusklet.Tests
             Assert.That(denied.Headers.WwwAuthenticate.ToString(), Does.Contain("/.well-known/oauth-protected-resource/api/mcp"));
             JsonElement metadata = await client.GetFromJsonAsync<JsonElement>("/.well-known/oauth-protected-resource/api/mcp");
             Assert.That(metadata.GetProperty("resource").GetString(), Is.EqualTo(Resource));
+            JsonElement authorization = await client.GetFromJsonAsync<JsonElement>("/.well-known/oauth-authorization-server");
+            Assert.That(authorization.GetProperty("scopes_supported").EnumerateArray().Select(value => value.GetString()),
+                Is.EquivalentTo(new[] { "tasks", "offline_access" }));
 
             using HttpResponseMessage register = await client.PostAsJsonAsync("/oauth/register", new
             {
@@ -50,8 +57,9 @@ namespace Tusklet.Tests
             Assert.That(register.StatusCode, Is.EqualTo(HttpStatusCode.Created));
             JsonElement registration = await ReadAsync(register);
             Assert.That(registration.GetProperty("client_name").GetString(), Is.EqualTo("Test client"));
+            Assert.That(registration.GetProperty("scope").GetString(), Is.EqualTo("tasks offline_access"));
             string clientId = registration.GetProperty("client_id").GetString()!;
-            string consentRequest = await AuthorizeAsync(client, clientId);
+            string consentRequest = await AuthorizeAsync(client, clientId, requestedScope);
             using HttpResponseMessage disabled = await ChangeAsync(browser, HttpMethod.Post, "/api/mcp/consent", csrf,
                 new { request = consentRequest, approved = true });
             Assert.That(disabled.StatusCode, Is.EqualTo(HttpStatusCode.Forbidden));
@@ -73,15 +81,18 @@ namespace Tusklet.Tests
             using HttpResponseMessage exchange = await ExchangeAsync(client, clientId, code, Verifier);
             exchange.EnsureSuccessStatusCode();
             JsonElement tokens = await ReadAsync(exchange);
+            Assert.That(tokens.GetProperty("scope").GetString(), Is.EqualTo(grantedScope));
             string access = tokens.GetProperty("access_token").GetString()!;
             string refresh = tokens.GetProperty("refresh_token").GetString()!;
             using HttpResponseMessage replay = await ExchangeAsync(client, clientId, code, Verifier);
             Assert.That(replay.StatusCode, Is.EqualTo(HttpStatusCode.BadRequest));
 
             await VerifyTaskToolsAsync(client, browser, access);
-            using HttpResponseMessage rotated = await RefreshAsync(client, clientId, refresh);
-            rotated.EnsureSuccessStatusCode();
-            JsonElement renewed = await ReadAsync(rotated);
+            using HttpResponseMessage expanded = await RefreshAsync(client, clientId, refresh,
+                requestedScope is null ? "tasks offline_access" : "tasks offline_access admin");
+            Assert.That(expanded.StatusCode, Is.EqualTo(HttpStatusCode.BadRequest));
+            JsonElement renewed = await VerifyRenewalAsync(factory, client, clientId, refresh);
+            Assert.That(renewed.GetProperty("scope").GetString(), Is.EqualTo(grantedScope));
             using HttpResponseMessage refreshReplay = await RefreshAsync(client, clientId, refresh);
             Assert.That(refreshReplay.StatusCode, Is.EqualTo(HttpStatusCode.BadRequest));
 
@@ -193,7 +204,27 @@ namespace Tusklet.Tests
             }
         }
 
-        private static async Task<string> AuthorizeAsync(HttpClient client, string clientId)
+        private static async Task<JsonElement> VerifyRenewalAsync(TuskletFactory factory, HttpClient client, string clientId, string refresh)
+        {
+            await using AsyncServiceScope scope = factory.Services.CreateAsyncScope();
+            TuskletDbContext db = scope.ServiceProvider.GetRequiredService<TuskletDbContext>();
+            AccountSession session = await db.AccountSessions.SingleAsync(item => item.Method == SignInMethod.Mcp);
+            Assert.That(session.ExpiresAt, Is.EqualTo(DateTime.UtcNow.AddDays(90)).Within(TimeSpan.FromMinutes(1)));
+
+            session.ExpiresAt = DateTime.UtcNow.AddMinutes(5);
+            await db.SaveChangesAsync();
+            using HttpResponseMessage rotated = await RefreshAsync(client, clientId, refresh);
+            rotated.EnsureSuccessStatusCode();
+            JsonElement tokens = await ReadAsync(rotated);
+            await db.Entry(session).ReloadAsync();
+            Assert.That(session.ExpiresAt, Is.EqualTo(DateTime.UtcNow.AddDays(90)).Within(TimeSpan.FromMinutes(1)));
+            Assert.That(tokens.GetProperty("expires_in").GetInt32(), Is.EqualTo(3600));
+            using HttpResponseMessage tools = await RpcAsync(client, tokens.GetProperty("access_token").GetString(), "tools/list");
+            tools.EnsureSuccessStatusCode();
+            return tokens;
+        }
+
+        private static async Task<string> AuthorizeAsync(HttpClient client, string clientId, string? scope)
         {
             string location = QueryHelpers.AddQueryString("/oauth/authorize", new Dictionary<string, string?>
             {
@@ -203,6 +234,7 @@ namespace Tusklet.Tests
                 ["code_challenge_method"] = "S256",
                 ["code_challenge"] = WebEncoders.Base64UrlEncode(SHA256.HashData(Encoding.ASCII.GetBytes(Verifier))),
                 ["resource"] = Resource,
+                ["scope"] = scope,
                 ["state"] = "client-state",
             });
             using HttpResponseMessage response = await client.GetAsync(location);
@@ -223,13 +255,20 @@ namespace Tusklet.Tests
                 ["resource"] = Resource,
             });
 
-        private static Task<HttpResponseMessage> RefreshAsync(HttpClient client, string clientId, string token) =>
-            PostTokenAsync(client, new Dictionary<string, string>
+        private static Task<HttpResponseMessage> RefreshAsync(HttpClient client, string clientId, string token, string? scope = null)
+        {
+            Dictionary<string, string> fields = new()
             {
                 ["grant_type"] = "refresh_token",
                 ["client_id"] = clientId,
                 ["refresh_token"] = token,
-            });
+            };
+            if (scope is not null)
+            {
+                fields.Add("scope", scope);
+            }
+            return PostTokenAsync(client, fields);
+        }
 
         private static async Task<HttpResponseMessage> PostTokenAsync(HttpClient client, Dictionary<string, string> fields)
         {

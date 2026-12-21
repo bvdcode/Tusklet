@@ -37,7 +37,7 @@ namespace Tusklet.Server.Handlers.Auth.Mcp
             db.AccountSessions.Add(session);
             await db.SaveChangesAsync(ct);
             return protocol.Issue(new McpCredential(code.UserId, session.Id, code.Revision, code.Consent.Client,
-                code.Consent.Resource, session.McpRefreshTokenId), session.ExpiresAt);
+                code.Consent.Resource, session.McpRefreshTokenId, code.Consent.Scope), session.ExpiresAt);
         }
     }
 }

@@ -79,6 +79,8 @@ Enable **MCP → Allow MCP access** in **Profile settings**, copy the server URL
 
 Choose a private list under **Profile settings → Tasks → Default list** to preselect it in **All tasks** and use it for MCP requests that omit the list. With **Auto**, new tasks go to the first private list in sidebar order. If there are no private lists, Tusklet creates an **Inbox**. You can rename it or move its tasks to another list when deleting it. `create_task` returns the list name and a direct link to the new task.
 
+Access tokens last one hour. Each successful refresh renews the MCP session for 90 days and replaces the refresh token. The client must save the new token for the next refresh.
+
 To disconnect a client, go to **Profile settings → Security → Active sessions**. Turning off MCP disconnects all MCP clients from your account.
 
 ## Sign-in notifications

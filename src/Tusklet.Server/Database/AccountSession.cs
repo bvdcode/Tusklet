@@ -36,6 +36,7 @@ namespace Tusklet.Server.Database
         public void End(DateTime now)
         {
             EndedAt ??= now;
+            McpRefreshTokenId = null;
         }
     }
 }

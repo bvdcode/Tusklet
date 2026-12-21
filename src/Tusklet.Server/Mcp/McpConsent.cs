@@ -3,5 +3,6 @@
 
 namespace Tusklet.Server.Mcp
 {
-    internal record McpConsent(string Client, string Name, string RedirectUri, string Challenge, string Resource, string? State);
+    internal record McpConsent(string Client, string Name, string RedirectUri, string Challenge, string Resource,
+        string? State, string Scope = McpRoutes.Scope);
 }
