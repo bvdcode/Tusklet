@@ -10,8 +10,6 @@ import {
   type TaskItem,
 } from "./tasksApi";
 
-export type TaskDrafts = Record<string, string>;
-
 export function taskCollectionKey(
   ownerId: string,
   listId?: string,
@@ -23,16 +21,6 @@ export function taskCollectionKey(
     listId ?? null,
     ...(archived ? ["archived"] : []),
   ];
-}
-
-export function withoutDraft(draftId: string) {
-  return (drafts: TaskDrafts | undefined) => {
-    if (drafts && draftId in drafts) {
-      const remaining = { ...drafts };
-      delete remaining[draftId];
-      return remaining;
-    }
-  };
 }
 
 export function updateCachedTask(

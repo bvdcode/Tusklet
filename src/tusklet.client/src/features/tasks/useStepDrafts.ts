@@ -1,12 +1,7 @@
 import { useRef, useState, type ChangeEvent, type KeyboardEvent } from "react";
+import type { TaskStep } from "./tasksApi";
 import type useTaskChecklist from "./useTaskChecklist";
-import { skipToken, useQuery, useQueryClient } from "@tanstack/react-query";
-import { withoutDraft, type TaskDrafts } from "./taskCache";
-import { taskDraftsKey, type TaskStep } from "./tasksApi";
-
-export function stepDraftsKey(draftId: string) {
-  return [...taskDraftsKey, "steps", draftId];
-}
+import useTaskDrafts from "./useTaskDrafts";
 
 export default function useStepDrafts(
   draftId: string,
@@ -16,28 +11,10 @@ export default function useStepDrafts(
     null,
   );
   const cancellingRef = useRef(false);
-  const client = useQueryClient();
-  const queryKey = stepDraftsKey(draftId);
-  const { data: drafts } = useQuery<TaskDrafts>({
-    queryKey,
-    queryFn: skipToken,
-    gcTime: Infinity,
-  });
+  const { drafts, discard, remember } = useTaskDrafts(draftId);
 
-  function discard(key: string) {
-    client.setQueryData(queryKey, withoutDraft(key));
-  }
-
-  function remember(key: string, title: string) {
-    client.setQueryData<TaskDrafts>(queryKey, (current) => ({
-      ...current,
-      [key]: title,
-    }));
-    return () => {
-      if (client.getQueryData<TaskDrafts>(queryKey)?.[key] === title) {
-        discard(key);
-      }
-    };
+  function discardStep(id: string) {
+    discard(`step:${id}`);
   }
 
   function saveStepTitle(step: TaskStep) {
@@ -45,16 +22,16 @@ export default function useStepDrafts(
       return;
     }
     const next = (
-      draft?.id === step.id ? draft.title : drafts?.[step.id]
+      draft?.id === step.id ? draft.title : drafts?.[`step:${step.id}`]
     )?.trim();
     setDraft(null);
     if (!next || next === step.title) {
-      discard(step.id);
+      discardStep(step.id);
       return;
     }
     checklist.mutate(
       { type: "rename", stepId: step.id, title: next },
-      remember(step.id, next),
+      remember(`step:${step.id}`, next),
     );
   }
 
@@ -67,7 +44,7 @@ export default function useStepDrafts(
       event.preventDefault();
       event.stopPropagation();
       setDraft(null);
-      discard(id);
+      discardStep(id);
       cancellingRef.current = true;
       target.blur();
       cancellingRef.current = false;
@@ -80,7 +57,9 @@ export default function useStepDrafts(
   function stepInput(step: TaskStep) {
     return {
       value:
-        draft?.id === step.id ? draft.title : (drafts?.[step.id] ?? step.title),
+        draft?.id === step.id
+          ? draft.title
+          : (drafts?.[`step:${step.id}`] ?? step.title),
       onChange: (event: ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) =>
         setDraft({
           id: step.id,
@@ -91,5 +70,12 @@ export default function useStepDrafts(
     };
   }
 
-  return { drafts, discard, remember, stepInput, cancellingRef };
+  return {
+    addDraft: drafts?.add,
+    discardNewStep: () => discard("add"),
+    rememberNewStep: (title: string) => remember("add", title),
+    discardStep,
+    stepInput,
+    cancellingRef,
+  };
 }

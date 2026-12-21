@@ -110,7 +110,6 @@ export type TaskRequest = {
 };
 
 export const taskListsKey = ["task-lists"];
-export const taskDraftsKey = ["task-drafts"];
 export const taskItemsKey = ["task-items"];
 export const maxTaskListNameLength = 40;
 
