@@ -26,6 +26,7 @@ namespace Tusklet.Server.Handlers.Auth.Mcp
             }
 
             session.McpRefreshTokenId = Guid.NewGuid();
+            session.ExpiresAt = now + McpProtocol.SessionLifetime;
             try
             {
                 await db.SaveChangesAsync(ct);

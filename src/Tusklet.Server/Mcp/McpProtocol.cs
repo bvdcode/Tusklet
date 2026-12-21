@@ -12,7 +12,7 @@ namespace Tusklet.Server.Mcp
     public class McpProtocol(McpProtection protection, McpCodeStore codes)
     {
         public static readonly TimeSpan AccessLifetime = TimeSpan.FromHours(1);
-        public static readonly TimeSpan SessionLifetime = TimeSpan.FromDays(30);
+        public static readonly TimeSpan SessionLifetime = TimeSpan.FromDays(90);
         private static readonly TimeSpan ConsentLifetime = TimeSpan.FromMinutes(10);
         private const string ClientPurpose = "client";
         private const string ConsentPurpose = "consent";

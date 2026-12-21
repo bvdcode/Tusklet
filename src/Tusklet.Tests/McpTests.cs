@@ -3,6 +3,8 @@
 
 using Microsoft.AspNetCore.Mvc.Testing.Handlers;
 using Microsoft.AspNetCore.WebUtilities;
+using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.DependencyInjection;
 using NUnit.Framework;
 using System.Net;
 using System.Net.Http.Headers;
@@ -11,6 +13,7 @@ using System.Net.ServerSentEvents;
 using System.Security.Cryptography;
 using System.Text;
 using System.Text.Json;
+using Tusklet.Server.Database;
 
 namespace Tusklet.Tests
 {
@@ -79,9 +82,7 @@ namespace Tusklet.Tests
             Assert.That(replay.StatusCode, Is.EqualTo(HttpStatusCode.BadRequest));
 
             await VerifyTaskToolsAsync(client, browser, access);
-            using HttpResponseMessage rotated = await RefreshAsync(client, clientId, refresh);
-            rotated.EnsureSuccessStatusCode();
-            JsonElement renewed = await ReadAsync(rotated);
+            JsonElement renewed = await VerifyRenewalAsync(factory, client, clientId, refresh);
             using HttpResponseMessage refreshReplay = await RefreshAsync(client, clientId, refresh);
             Assert.That(refreshReplay.StatusCode, Is.EqualTo(HttpStatusCode.BadRequest));
 
@@ -191,6 +192,26 @@ namespace Tusklet.Tests
                 Assert.That(result.GetProperty("listName").GetString(), Is.EqualTo("Main"));
                 Assert.That(result.GetProperty("url").GetString(), Is.EqualTo($"https://tusklet.test/tasks/{id}"));
             }
+        }
+
+        private static async Task<JsonElement> VerifyRenewalAsync(TuskletFactory factory, HttpClient client, string clientId, string refresh)
+        {
+            await using AsyncServiceScope scope = factory.Services.CreateAsyncScope();
+            TuskletDbContext db = scope.ServiceProvider.GetRequiredService<TuskletDbContext>();
+            AccountSession session = await db.AccountSessions.SingleAsync(item => item.Method == SignInMethod.Mcp);
+            Assert.That(session.ExpiresAt, Is.EqualTo(DateTime.UtcNow.AddDays(90)).Within(TimeSpan.FromMinutes(1)));
+
+            session.ExpiresAt = DateTime.UtcNow.AddMinutes(5);
+            await db.SaveChangesAsync();
+            using HttpResponseMessage rotated = await RefreshAsync(client, clientId, refresh);
+            rotated.EnsureSuccessStatusCode();
+            JsonElement tokens = await ReadAsync(rotated);
+            await db.Entry(session).ReloadAsync();
+            Assert.That(session.ExpiresAt, Is.EqualTo(DateTime.UtcNow.AddDays(90)).Within(TimeSpan.FromMinutes(1)));
+            Assert.That(tokens.GetProperty("expires_in").GetInt32(), Is.EqualTo(3600));
+            using HttpResponseMessage tools = await RpcAsync(client, tokens.GetProperty("access_token").GetString(), "tools/list");
+            tools.EnsureSuccessStatusCode();
+            return tokens;
         }
 
         private static async Task<string> AuthorizeAsync(HttpClient client, string clientId)
