@@ -3,5 +3,5 @@
 
 namespace Tusklet.Server.Mcp
 {
-    internal record McpTokenPair(string AccessToken, string RefreshToken, int ExpiresIn);
+    internal record McpTokenPair(string AccessToken, string RefreshToken, int ExpiresIn, string Scope);
 }
