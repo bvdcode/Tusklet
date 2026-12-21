@@ -11,6 +11,7 @@ import { afterEach, expect, test, vi } from "vitest";
 import { renderApp } from "../../test/renderApp";
 import TaskChecklist from "./TaskChecklist";
 import type { TaskItem, TaskStep } from "./tasksApi";
+import { taskDraftsKey } from "./useTaskDrafts";
 
 afterEach(() => {
   cleanup();
@@ -48,6 +49,12 @@ test("keeps failed step edits with their task when the details panel changes", a
   await waitFor(() => expect(request).toHaveBeenCalledTimes(2));
   expect(screen.queryByDisplayValue("Pack boxes")).toBeNull();
   expect(screen.queryByDisplayValue("Check labels")).toBeNull();
+  expect(client.getQueriesData({ queryKey: taskDraftsKey })).toEqual([
+    [
+      taskDraftsKey,
+      { "owner:first": { add: "Pack boxes", "step:label": "Check labels" } },
+    ],
+  ]);
   rerender(checklist("first"));
   expect(screen.getByDisplayValue("Pack boxes")).toBeTruthy();
   expect(screen.getByDisplayValue("Check labels")).toBeTruthy();

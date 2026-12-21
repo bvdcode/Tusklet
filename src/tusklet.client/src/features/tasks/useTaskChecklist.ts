@@ -16,8 +16,6 @@ type StepChange =
   | { type: "rename"; stepId: string; title: string }
   | { type: "remove"; stepId: string };
 
-type UpdateTask = (task: TaskItem) => TaskItem;
-
 type ChecklistMutation = { change: StepChange; onApplied?: () => void };
 type PendingChange = { change: StepChange; showProgress: boolean };
 
@@ -53,16 +51,18 @@ export default function useTaskChecklist(
         }, progressDelayMs);
       }
     },
-    mutationFn: async ({ change }: ChecklistMutation): Promise<UpdateTask> => {
+    mutationFn: async ({ change }: ChecklistMutation) => {
       const request = taskRequest();
       switch (change.type) {
         case "add": {
           const step = await createTaskStep(taskId, change.title, request);
           setAddedStepId(step.id);
-          return (task) =>
+          updateCachedTask(queryClient, ownerId, taskId, (task) =>
             task.steps.some(({ id }) => id === step.id)
               ? task
-              : { ...task, steps: [...task.steps, step] };
+              : { ...task, steps: [...task.steps, step] },
+          );
+          break;
         }
         case "complete": {
           const { taskCompleted, taskReopened } = await setTaskStepCompletion(
@@ -71,16 +71,7 @@ export default function useTaskChecklist(
             change.isCompleted,
             request,
           );
-          if (taskCompleted || taskReopened) {
-            applyCompletion(
-              queryClient,
-              ownerId,
-              taskId,
-              taskCompleted,
-              isRecurring,
-            );
-          }
-          return (task) => ({
+          const update = (task: TaskItem) => ({
             ...task,
             steps: task.steps.map((step) =>
               step.id === change.stepId
@@ -88,29 +79,41 @@ export default function useTaskChecklist(
                 : step,
             ),
           });
+          if (taskCompleted || taskReopened) {
+            applyCompletion(
+              queryClient,
+              ownerId,
+              taskId,
+              taskCompleted,
+              isRecurring,
+              update,
+            );
+          } else {
+            updateCachedTask(queryClient, ownerId, taskId, update);
+          }
+          break;
         }
         case "rename":
           await renameTaskStep(taskId, change.stepId, change.title, request);
-          return (task) => ({
+          updateCachedTask(queryClient, ownerId, taskId, (task) => ({
             ...task,
             steps: task.steps.map((step) =>
               step.id === change.stepId
                 ? { ...step, title: change.title }
                 : step,
             ),
-          });
+          }));
+          break;
         case "remove":
           await deleteTaskStep(taskId, change.stepId, request);
-          return (task) => ({
+          updateCachedTask(queryClient, ownerId, taskId, (task) => ({
             ...task,
             steps: task.steps.filter(({ id }) => id !== change.stepId),
-          });
+          }));
+          break;
       }
     },
-    onSuccess: (update, { onApplied }) => {
-      updateCachedTask(queryClient, ownerId, taskId, update);
-      onApplied?.();
-    },
+    onSuccess: (_, { onApplied }) => onApplied?.(),
     onSettled: (_update, _error, { change }, progressTimer) => {
       window.clearTimeout(progressTimer);
       if (change.type === "add") {

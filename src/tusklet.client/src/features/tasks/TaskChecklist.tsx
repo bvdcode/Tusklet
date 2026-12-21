@@ -53,14 +53,18 @@ export default function TaskChecklist({
     isRecurring,
   );
   const { adding, addedStepId, stepPending } = checklist;
-  const { drafts, discard, remember, stepInput, cancellingRef } = useStepDrafts(
-    `${ownerId}:${taskId}`,
-    checklist,
-  );
-  const title = input ?? drafts?.add ?? "";
+  const {
+    addDraft,
+    discardNewStep,
+    rememberNewStep,
+    discardStep,
+    stepInput,
+    cancellingRef,
+  } = useStepDrafts(`${ownerId}:${taskId}`, checklist);
+  const title = input ?? addDraft ?? "";
   const reducedMotion = useMediaQuery("(prefers-reduced-motion: reduce)");
   const hasSteps = steps.length > 0;
-  const showAddForm = hasSteps || enteringFirstStep || !!drafts?.add;
+  const showAddForm = hasSteps || enteringFirstStep || !!addDraft;
 
   return (
     <Stack
@@ -98,7 +102,7 @@ export default function TaskChecklist({
             if (showAddForm && title.trim()) {
               addInput.current?.form?.requestSubmit();
             } else {
-              discard("add");
+              discardNewStep();
               setEnteringFirstStep(!showAddForm);
             }
           }}
@@ -151,7 +155,7 @@ export default function TaskChecklist({
                       onClick={() =>
                         checklist.mutate(
                           { type: "remove", stepId: step.id },
-                          () => discard(step.id),
+                          () => discardStep(step.id),
                         )
                       }
                     >
@@ -226,7 +230,7 @@ export default function TaskChecklist({
               event.preventDefault();
               event.stopPropagation();
               setTitle(null);
-              discard("add");
+              discardNewStep();
               setEnteringFirstStep(false);
               cancellingRef.current = true;
               addInput.current?.blur();
@@ -242,13 +246,13 @@ export default function TaskChecklist({
             }
             setTitle(null);
             if (next) {
-              const clear = remember("add", next);
+              const clear = rememberNewStep(next);
               checklist.mutate({ type: "add", title: next }, () => {
                 setEnteringFirstStep(false);
                 clear();
               });
             } else {
-              discard("add");
+              discardNewStep();
             }
           }}
         >

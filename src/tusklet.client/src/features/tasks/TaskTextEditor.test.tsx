@@ -10,7 +10,7 @@ import { useState } from "react";
 import { afterEach, expect, test, vi } from "vitest";
 import "../../shared/i18n";
 import TaskTextEditor from "./TaskTextEditor";
-import { taskDraftsKey } from "./tasksApi";
+import { taskDraftsKey } from "./useTaskDrafts";
 
 afterEach(cleanup);
 
@@ -123,6 +123,6 @@ test("recovers a failed save after switching tasks until it succeeds", async () 
   await waitFor(() => expect(save).toHaveBeenCalledTimes(2));
   await waitFor(() => expect(note()).toHaveProperty("value", "Original"));
   expect(client.getQueriesData({ queryKey: taskDraftsKey })).toEqual([
-    [[...taskDraftsKey, "note"], {}],
+    [taskDraftsKey, {}],
   ]);
 });

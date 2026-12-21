@@ -25,7 +25,8 @@ import { Link, useNavigate } from "react-router-dom";
 import Brand from "../../shared/Brand";
 import { pageMaxWidth, pagePadding } from "../../shared/pageLayout";
 import { tasksPath } from "../tasks/taskRoutes";
-import { taskDraftsKey, taskItemsKey, taskListsKey } from "../tasks/tasksApi";
+import { taskItemsKey, taskListsKey } from "../tasks/tasksApi";
+import { taskDraftsKey } from "../tasks/useTaskDrafts";
 import {
   changeAccount,
   sessionKey,

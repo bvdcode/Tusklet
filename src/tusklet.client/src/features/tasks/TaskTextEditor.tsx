@@ -1,17 +1,11 @@
 import { Box, IconButton, InputBase, Link, Typography } from "@mui/material";
 import EditOutlined from "@mui/icons-material/EditOutlined";
-import {
-  skipToken,
-  useMutation,
-  useQuery,
-  useQueryClient,
-} from "@tanstack/react-query";
+import { useMutation } from "@tanstack/react-query";
 import { useMemo, useRef, useState, type KeyboardEvent } from "react";
 import { useTranslation } from "react-i18next";
 import SaveStatusIndicator from "../../shared/SaveStatusIndicator";
-import { withoutDraft, type TaskDrafts } from "./taskCache";
-import { taskDraftsKey } from "./tasksApi";
 import { taskNoteParts } from "./taskNoteLinks";
+import useTaskDrafts from "./useTaskDrafts";
 
 export default function TaskTextEditor({
   draftId,
@@ -29,19 +23,12 @@ export default function TaskTextEditor({
   const inputRef = useRef<HTMLTextAreaElement>(null);
   const noteLabelRef = useRef<HTMLButtonElement>(null);
   const cancelling = useRef(false);
-  const client = useQueryClient();
-  const queryKey = [...taskDraftsKey, field];
-  const { data: unsaved } = useQuery({
-    queryKey,
-    queryFn: skipToken,
-    select: (drafts: TaskDrafts) => drafts[draftId],
-    gcTime: Infinity,
-  });
+  const { drafts, discard: discardDraft, remember } = useTaskDrafts(draftId);
   const [inputValue, setDraft] = useState<string | null>(null);
-  const draft = inputValue ?? unsaved ?? null;
+  const draft = inputValue ?? drafts?.[field] ?? null;
   function discard() {
     setDraft(null);
-    client.setQueryData(queryKey, withoutDraft(draftId));
+    discardDraft(field);
   }
   const parts = useMemo(
     () => (isTitle ? [] : taskNoteParts(value)),
@@ -54,8 +41,8 @@ export default function TaskTextEditor({
     scope: { id: `${draftId}:${field}` },
     mutationFn: onSave,
     onSuccess: (_, submitted) => {
-      if (client.getQueryData<TaskDrafts>(queryKey)?.[draftId] === submitted) {
-        discard();
+      if (discardDraft(field, submitted)) {
+        setDraft(null);
       }
     },
   });
@@ -69,10 +56,7 @@ export default function TaskTextEditor({
       discard();
       return;
     }
-    client.setQueryData<TaskDrafts>(queryKey, (drafts) => ({
-      ...drafts,
-      [draftId]: next,
-    }));
+    remember(field, next);
     save.mutate(next);
   }
 
