@@ -6,8 +6,7 @@ import {
 } from "@microsoft/signalr";
 import { useQueryClient } from "@tanstack/react-query";
 import { useEffect, useRef, type ReactNode } from "react";
-import { refreshTask } from "./taskCache";
-import { taskItemsKey, taskListsKey } from "./tasksApi";
+import { refreshTask, refreshTaskWorkspace } from "./taskCache";
 import { TaskConnectionContext } from "./useTaskRequest";
 
 const restartDelay = 30_000;
@@ -36,19 +35,8 @@ export default function TaskRealtimeProvider({
     let restartTimer: number | undefined;
 
     function refresh(listsChanged: boolean) {
-      if (disposed) {
-        return;
-      }
-      const keys = listsChanged ? [taskItemsKey, taskListsKey] : [taskItemsKey];
-      for (const key of keys) {
-        const queryKey = [...key, ownerId];
-        void queryClient.cancelQueries({
-          queryKey,
-          type: "active",
-          fetchStatus: "fetching",
-          predicate: (query) => query.state.status === "pending",
-        });
-        void queryClient.invalidateQueries({ queryKey });
+      if (!disposed) {
+        void refreshTaskWorkspace(queryClient, ownerId, listsChanged);
       }
     }
 

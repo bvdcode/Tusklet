@@ -1,4 +1,4 @@
-import { QueryClient } from "@tanstack/react-query";
+import { QueryClient, QueryObserver } from "@tanstack/react-query";
 import { afterEach, expect, test, vi } from "vitest";
 import { createTaskItem } from "../../test/taskWorkspace";
 import {
@@ -16,14 +16,14 @@ afterEach(() => {
   vi.unstubAllGlobals();
 });
 
-test.each([false, true])(
-  "an older list response cannot restore a cleared due date (cached: %s)",
-  async (cached) => {
+test.each(["initial", "background", "local edit"] as const)(
+  "replaces an older list read after a task change (%s)",
+  async (source) => {
     const client = new QueryClient();
     const listKey = taskCollectionKey("owner", task.listId);
     const allKey = taskCollectionKey("owner");
     const dated = { ...task, dueDate: "2027-04-05" };
-    if (cached) {
+    if (source !== "initial") {
       client.setQueryData(listKey, [dated]);
     }
     client.setQueryData(allKey, [dated]);
@@ -31,20 +31,35 @@ test.each([false, true])(
     const list = new Promise<TaskItem[]>((resolve) => {
       finishList = resolve;
     });
-    const loading = client.fetchQuery({
+    const readList = vi
+      .fn()
+      .mockReturnValueOnce(list)
+      .mockResolvedValue([task]);
+    const observer = new QueryObserver(client, {
       queryKey: listKey,
-      queryFn: () => list,
+      queryFn: readList,
     });
+    const unsubscribe = observer.subscribe(() => {});
     const fetch = vi.fn().mockResolvedValue(Response.json([task]));
     vi.stubGlobal("fetch", fetch);
-    const refresh = refreshTask(client, "owner", task.id);
-    await vi.waitFor(() => expect(fetch).toHaveBeenCalledOnce());
-    finishList([dated]);
-    await Promise.all([loading, refresh]);
-    for (const queryKey of [listKey, allKey, [...key, "detail", task.id]]) {
-      expect(client.getQueryData(queryKey)).toEqual([task]);
+    if (source === "local edit") {
+      updateCachedTask(client, "owner", task.id, (item) => ({
+        ...item,
+        dueDate: null,
+      }));
+      expect(fetch).not.toHaveBeenCalled();
+    } else {
+      await refreshTask(client, "owner", task.id);
+      expect(fetch).toHaveBeenCalledOnce();
+      expect(client.getQueryData([...key, "detail", task.id])).toEqual([task]);
     }
-    expect(fetch).toHaveBeenCalledOnce();
+    expect(readList).toHaveBeenCalledTimes(2);
+    finishList([dated]);
+    await vi.waitFor(() =>
+      expect(client.getQueryData(listKey)).toEqual([task]),
+    );
+    expect(client.getQueryData(allKey)).toEqual([task]);
+    unsubscribe();
     client.clear();
   },
 );

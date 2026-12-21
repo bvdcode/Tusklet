@@ -1,13 +1,7 @@
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { useTranslation } from "react-i18next";
-import {
-  taskItemsKey,
-  taskListsKey,
-  updateTask,
-  type TaskList,
-  type UpdateTaskInput,
-} from "./tasksApi";
-import { updateCachedTask } from "./taskCache";
+import { updateTask, type TaskList, type UpdateTaskInput } from "./tasksApi";
+import { refreshTaskWorkspace, updateCachedTask } from "./taskCache";
 import type { TaskRow } from "./taskView";
 import useTaskRequest from "./useTaskRequest";
 import useTaskUndoNotice from "./useTaskUndoNotice";
@@ -26,11 +20,7 @@ export default function useWorkspaceTaskUpdates(
   const notice = useTaskUndoNotice();
 
   function refreshMove() {
-    return Promise.all(
-      [taskItemsKey, taskListsKey].map((key) =>
-        client.invalidateQueries({ queryKey: [...key, ownerId] }),
-      ),
-    );
+    return refreshTaskWorkspace(client, ownerId, true);
   }
 
   const undoMove = useMutation({
@@ -78,7 +68,7 @@ export default function useWorkspaceTaskUpdates(
     const { isArchived, reminder, listId, expectedListId, ...fields } = input;
     if (isArchived !== undefined || listId || expectedListId) {
       closeDetails(id);
-      await client.invalidateQueries({ queryKey: [...taskItemsKey, ownerId] });
+      await refreshTaskWorkspace(client, ownerId, false);
       return;
     }
     updateCachedTask(client, ownerId, id, (item) => ({
