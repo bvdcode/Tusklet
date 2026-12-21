@@ -1,4 +1,9 @@
 import { fetchApi } from "../../shared/apiRequest";
+import {
+  mutationJson,
+  mutationRequest,
+  type TaskRequest,
+} from "./taskApiRequest";
 import type { TaskListIcon } from "./taskListIcons";
 
 export type TaskImportReport = {
@@ -104,24 +109,12 @@ export type UpdateTaskInput = Partial<Omit<CreateTaskInput, "listId">> & {
   reminder?: { at: string | null; timeZone: string };
 };
 
-export type TaskRequest = {
-  requestToken: string;
-  connectionId: string | null;
-};
+export { mutationHeaders } from "./taskApiRequest";
+export type { TaskRequest } from "./taskApiRequest";
 
 export const taskListsKey = ["task-lists"];
 export const taskItemsKey = ["task-items"];
 export const maxTaskListNameLength = 40;
-
-export function mutationHeaders(request: TaskRequest, json = false) {
-  return {
-    "X-CSRF-Token": request.requestToken,
-    ...(request.connectionId && {
-      "X-Tusklet-Connection-Id": request.connectionId,
-    }),
-    ...(json && { "Content-Type": "application/json" }),
-  };
-}
 
 export async function readTaskLists(signal: AbortSignal): Promise<TaskList[]> {
   const response = await fetchApi("/api/tasks/lists", { signal });
@@ -132,12 +125,7 @@ export async function createTaskList(
   name: string,
   request: TaskRequest,
 ): Promise<TaskList> {
-  const response = await fetchApi("/api/tasks/lists", {
-    method: "POST",
-    headers: mutationHeaders(request, true),
-    body: JSON.stringify({ name }),
-  });
-  return response.json();
+  return mutationJson<TaskList>("/api/tasks/lists", "POST", request, { name });
 }
 
 export async function reorderTaskList(
@@ -146,10 +134,9 @@ export async function reorderTaskList(
   before: boolean,
   request: TaskRequest,
 ): Promise<void> {
-  await fetchApi(`/api/tasks/lists/${id}/position`, {
-    method: "PUT",
-    headers: mutationHeaders(request, true),
-    body: JSON.stringify({ targetId, before }),
+  await mutationRequest(`/api/tasks/lists/${id}/position`, "PUT", request, {
+    targetId,
+    before,
   });
 }
 
@@ -158,11 +145,7 @@ export async function renameTaskList(
   name: string,
   request: TaskRequest,
 ): Promise<void> {
-  await fetchApi(`/api/tasks/lists/${id}`, {
-    method: "PUT",
-    headers: mutationHeaders(request, true),
-    body: JSON.stringify({ name }),
-  });
+  await mutationRequest(`/api/tasks/lists/${id}`, "PUT", request, { name });
 }
 
 export async function deleteTaskList(
@@ -175,10 +158,11 @@ export async function deleteTaskList(
     params.set("moveToListId", destination);
   }
   const path = `/api/tasks/lists/${id}`;
-  await fetchApi(params.size ? `${path}?${params}` : path, {
-    method: "DELETE",
-    headers: mutationHeaders(request),
-  });
+  await mutationRequest(
+    params.size ? `${path}?${params}` : path,
+    "DELETE",
+    request,
+  );
 }
 
 export async function readTaskItems(
@@ -208,12 +192,7 @@ export async function createTask(
   input: CreateTaskInput,
   request: TaskRequest,
 ): Promise<{ listId: string }> {
-  const response = await fetchApi("/api/tasks", {
-    method: "POST",
-    headers: mutationHeaders(request, true),
-    body: JSON.stringify(input),
-  });
-  return response.json();
+  return mutationJson<{ listId: string }>("/api/tasks", "POST", request, input);
 }
 
 export async function setTaskCompletion(
@@ -221,10 +200,8 @@ export async function setTaskCompletion(
   isCompleted: boolean,
   request: TaskRequest,
 ): Promise<void> {
-  await fetchApi(`/api/tasks/${id}/completion`, {
-    method: "PUT",
-    headers: mutationHeaders(request, true),
-    body: JSON.stringify({ isCompleted }),
+  await mutationRequest(`/api/tasks/${id}/completion`, "PUT", request, {
+    isCompleted,
   });
 }
 
@@ -233,12 +210,9 @@ export async function createTaskStep(
   title: string,
   request: TaskRequest,
 ): Promise<TaskStep> {
-  const response = await fetchApi(`/api/tasks/${taskId}/steps`, {
-    method: "POST",
-    headers: mutationHeaders(request, true),
-    body: JSON.stringify({ title }),
+  return mutationJson<TaskStep>(`/api/tasks/${taskId}/steps`, "POST", request, {
+    title,
   });
-  return response.json();
 }
 
 export async function setTaskStepCompletion(
@@ -247,15 +221,12 @@ export async function setTaskStepCompletion(
   isCompleted: boolean,
   request: TaskRequest,
 ): Promise<{ taskCompleted: boolean; taskReopened: boolean }> {
-  const response = await fetchApi(
+  return mutationJson<{ taskCompleted: boolean; taskReopened: boolean }>(
     `/api/tasks/${taskId}/steps/${stepId}/completion`,
-    {
-      method: "PUT",
-      headers: mutationHeaders(request, true),
-      body: JSON.stringify({ isCompleted }),
-    },
+    "PUT",
+    request,
+    { isCompleted },
   );
-  return response.json();
 }
 
 export async function renameTaskStep(
@@ -264,11 +235,14 @@ export async function renameTaskStep(
   title: string,
   request: TaskRequest,
 ): Promise<void> {
-  await fetchApi(`/api/tasks/${taskId}/steps/${stepId}`, {
-    method: "PATCH",
-    headers: mutationHeaders(request, true),
-    body: JSON.stringify({ title }),
-  });
+  await mutationRequest(
+    `/api/tasks/${taskId}/steps/${stepId}`,
+    "PATCH",
+    request,
+    {
+      title,
+    },
+  );
 }
 
 export async function deleteTaskStep(
@@ -276,10 +250,11 @@ export async function deleteTaskStep(
   stepId: string,
   request: TaskRequest,
 ): Promise<void> {
-  await fetchApi(`/api/tasks/${taskId}/steps/${stepId}`, {
-    method: "DELETE",
-    headers: mutationHeaders(request),
-  });
+  await mutationRequest(
+    `/api/tasks/${taskId}/steps/${stepId}`,
+    "DELETE",
+    request,
+  );
 }
 
 export async function updateTask(
@@ -287,21 +262,14 @@ export async function updateTask(
   input: UpdateTaskInput,
   request: TaskRequest,
 ): Promise<void> {
-  await fetchApi(`/api/tasks/${id}`, {
-    method: "PATCH",
-    headers: mutationHeaders(request, true),
-    body: JSON.stringify(input),
-  });
+  await mutationRequest(`/api/tasks/${id}`, "PATCH", request, input);
 }
 
 export async function deleteTask(
   id: string,
   request: TaskRequest,
 ): Promise<void> {
-  await fetchApi(`/api/tasks/${id}`, {
-    method: "DELETE",
-    headers: mutationHeaders(request),
-  });
+  await mutationRequest(`/api/tasks/${id}`, "DELETE", request);
 }
 
 export async function importTasks(
@@ -311,10 +279,11 @@ export async function importTasks(
 ): Promise<TaskImportReport> {
   const body = new FormData();
   body.set("file", file);
-  const response = await fetchApi(`/api/tasks/import?preview=${preview}`, {
-    method: "POST",
-    headers: mutationHeaders(request),
+  const response = await mutationRequest(
+    `/api/tasks/import?preview=${preview}`,
+    "POST",
+    request,
     body,
-  });
+  );
   return response.json();
 }
