@@ -2,10 +2,21 @@ import { getToday } from "./taskCalendar";
 
 export const dueDateShortcuts = ["today", "tomorrow", "week", "month"] as const;
 export const longDueDateShortcuts = ["twoMonths", "halfYear", "year"] as const;
+const shortcuts = [
+  "none",
+  ...dueDateShortcuts,
+  ...longDueDateShortcuts,
+] as const;
 export type TaskDueDateShortcut =
   | (typeof dueDateShortcuts)[number]
   | (typeof longDueDateShortcuts)[number]
   | "none";
+
+export function resolveDueDateChoice(choice: string, timeZone: string) {
+  const shortcut = shortcuts.find((item) => item === choice);
+  const value = shortcut ? getShortcutDate(shortcut, timeZone) : choice;
+  return { shortcut, value: value || null };
+}
 
 export function getShortcutDate(
   shortcut: TaskDueDateShortcut,

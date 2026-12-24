@@ -404,6 +404,7 @@
       "nextWeek": "अगले हफ़्ते"
     },
     "dueDateShortcuts": {
+      "none": "कोई नियत तारीख नहीं",
       "today": "आज",
       "tomorrow": "कल",
       "week": "हफ़्ता",
@@ -449,7 +450,6 @@
     "createError": "कार्य नहीं बनाया जा सका।",
     "complete": "“{{title}}” पूरा करें",
     "reopen": "“{{title}}” फिर खोलें",
-    "clearDueDate": "तारीख हटाएँ",
     "calendar": {
       "previousMonth": "पिछला महीना",
       "nextMonth": "अगला महीना",

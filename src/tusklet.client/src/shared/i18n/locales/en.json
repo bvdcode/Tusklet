@@ -404,6 +404,7 @@
       "nextWeek": "Next week"
     },
     "dueDateShortcuts": {
+      "none": "No due date",
       "today": "Today",
       "tomorrow": "Tomorrow",
       "week": "Week",
@@ -449,7 +450,6 @@
     "createError": "Could not create the task.",
     "complete": "Complete {{title}}",
     "reopen": "Reopen {{title}}",
-    "clearDueDate": "Clear date",
     "calendar": {
       "previousMonth": "Previous month",
       "nextMonth": "Next month",

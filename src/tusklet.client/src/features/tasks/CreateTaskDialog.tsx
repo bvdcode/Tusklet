@@ -13,15 +13,16 @@ import { useId, useState, type FormEvent } from "react";
 import { useTranslation } from "react-i18next";
 import { useUserPreferences } from "../accounts/userPreferences";
 import DueDateShortcutButtons from "./DueDateShortcutButtons";
-import { getShortcutDate, type TaskDueDateShortcut } from "./taskDueDate";
+import { resolveDueDateChoice } from "./taskDueDate";
 import { isPersonalTaskList } from "./taskLists";
 import type { CreateTaskInput, TaskList } from "./tasksApi";
+import useTaskDueDatePreferences from "./useTaskDueDatePreferences";
 
 type Props = {
   listId: string | null;
   lists: TaskList[];
   saving: boolean;
-  onSave: (input: CreateTaskInput) => void;
+  onSave: (input: CreateTaskInput, autoListDueDateChoice?: string) => void;
   onClose: () => void;
 };
 
@@ -33,22 +34,29 @@ export default function CreateTaskDialog({
   onClose,
 }: Props) {
   const { t } = useTranslation();
-  const { preferences, changePreference } = useUserPreferences();
-  const { taskDueDateShortcut, defaultTaskListId, timeZone } = preferences;
+  const {
+    preferences: { defaultTaskListId, timeZone },
+  } = useUserPreferences();
+  const { dueDateChoiceFor, rememberDueDateChoice } =
+    useTaskDueDatePreferences();
   const personal = lists.filter(isPersonalTaskList);
   const preferred =
     personal.find((list) => list.id === defaultTaskListId) ?? personal[0];
   const titleId = useId();
-  const [dueDate, setDueDate] = useState(() => ({
-    value: getShortcutDate(taskDueDateShortcut, timeZone),
-    shortcut: taskDueDateShortcut,
-  }));
+  const [selectedListId, setSelectedListId] = useState(
+    listId ?? preferred?.id ?? "",
+  );
+  const [choices, setChoices] = useState<Partial<Record<string, string>>>({});
+  const choice = choices[selectedListId];
+  const dueDate = resolveDueDateChoice(
+    choice ?? dueDateChoiceFor(selectedListId),
+    timeZone,
+  );
 
-  function selectShortcut(shortcut: TaskDueDateShortcut) {
-    const next = dueDate.shortcut === shortcut ? "none" : shortcut;
-    setDueDate({ value: getShortcutDate(next, timeZone), shortcut: next });
-    if (next !== taskDueDateShortcut) {
-      changePreference({ key: "taskDueDateShortcut", value: next });
+  function selectDueDate(value: string) {
+    setChoices((current) => ({ ...current, [selectedListId]: value }));
+    if (selectedListId) {
+      rememberDueDateChoice(selectedListId, value);
     }
   }
 
@@ -59,13 +67,16 @@ export default function CreateTaskDialog({
     if (!title || saving) {
       return;
     }
-    onSave({
-      listId: String(form.get("listId") ?? "").trim() || listId,
-      title,
-      note: String(form.get("note") ?? "").trim() || null,
-      dueDate: String(form.get("dueDate") ?? "").trim() || null,
-      isImportant: form.has("important"),
-    });
+    onSave(
+      {
+        listId: selectedListId || null,
+        title,
+        note: String(form.get("note") ?? "").trim() || null,
+        dueDate: dueDate.value,
+        isImportant: form.has("important"),
+      },
+      selectedListId ? undefined : choice,
+    );
   }
 
   return (
@@ -93,7 +104,8 @@ export default function CreateTaskDialog({
                 select
                 name="listId"
                 label={t("tasks.list")}
-                defaultValue={preferred?.id ?? ""}
+                value={selectedListId}
+                onChange={(event) => setSelectedListId(event.target.value)}
                 disabled={saving}
                 slotProps={{
                   select: {
@@ -124,9 +136,9 @@ export default function CreateTaskDialog({
                 name="dueDate"
                 label={t("tasks.dueDate")}
                 type="date"
-                value={dueDate.value}
+                value={dueDate.value ?? ""}
                 onChange={(event) =>
-                  setDueDate({ value: event.target.value, shortcut: "none" })
+                  selectDueDate(event.target.value || "none")
                 }
                 disabled={saving}
                 slotProps={{ inputLabel: { shrink: true } }}
@@ -134,7 +146,7 @@ export default function CreateTaskDialog({
               <DueDateShortcutButtons
                 selected={dueDate.shortcut}
                 disabled={saving}
-                onSelect={selectShortcut}
+                onSelect={selectDueDate}
               />
             </Stack>
             <FormControlLabel

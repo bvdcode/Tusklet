@@ -404,6 +404,7 @@
       "nextWeek": "اگلے ہفتے"
     },
     "dueDateShortcuts": {
+      "none": "کوئی آخری تاریخ نہیں",
       "today": "آج",
       "tomorrow": "کل",
       "week": "ہفتہ",
@@ -449,7 +450,6 @@
     "createError": "کام نہیں بن سکا۔",
     "complete": "”{{title}}“ مکمل کریں",
     "reopen": "”{{title}}“ دوبارہ کھولیں",
-    "clearDueDate": "تاریخ ہٹائیں",
     "calendar": {
       "previousMonth": "پچھلا مہینہ",
       "nextMonth": "اگلا مہینہ",

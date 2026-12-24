@@ -1,5 +1,5 @@
 import { Box, Stack, Typography } from "@mui/material";
-import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { useQuery } from "@tanstack/react-query";
 import { useId, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import type { VirtuosoHandle } from "react-virtuoso";
@@ -21,7 +21,6 @@ import TaskListSurface from "./TaskListSurface";
 import TaskSearchField from "./TaskSearchField";
 import TaskVirtualList from "./TaskVirtualList";
 import WorkspaceControls from "./WorkspaceControls";
-import { createTask, taskItemsKey, type CreateTaskInput } from "./tasksApi";
 import {
   taskListColumn,
   taskWorkspaceHeading,
@@ -29,20 +28,19 @@ import {
 } from "./taskWorkspaceStyles";
 import { taskListsQuery } from "./taskLists";
 import useTaskCompletion from "./useTaskCompletion";
+import useTaskCreation from "./useTaskCreation";
 import { scrollToFirstTask } from "./taskScroll";
 import useSelectedTask from "./useSelectedTask";
 import useTaskDeletion from "./useTaskDeletion";
 import useTaskDetailRoute from "./useTaskDetailRoute";
 import useTaskFilters from "./useTaskFilters";
 import useTaskListPanel from "./useTaskListPanel";
-import useTaskRequest from "./useTaskRequest";
 import useTaskWorkspaceRows from "./useTaskWorkspaceRows";
 import useTaskWorkspaceShortcuts from "./useTaskWorkspaceShortcuts";
 import useWorkspaceTaskUpdates from "./useWorkspaceTaskUpdates";
 
 export default function Workspace(account: AccountPage) {
   const { t } = useTranslation();
-  const queryClient = useQueryClient();
   const { preferences, changePreference } = useUserPreferences();
   const { taskSorting } = preferences;
   const filters = useTaskFilters();
@@ -60,9 +58,7 @@ export default function Workspace(account: AccountPage) {
     useTaskDetailRoute();
   const ownerId = account.user.id;
   const requestToken = account.session.requestToken;
-  const taskRequest = useTaskRequest(requestToken);
-  const listQuery = taskListsQuery(ownerId);
-  const lists = useQuery(listQuery);
+  const lists = useQuery(taskListsQuery(ownerId));
   const taskLists = lists.data ?? [];
   const taskGrouping =
     taskLists.length === 0 && preferences.taskGrouping === "list"
@@ -91,20 +87,12 @@ export default function Workspace(account: AccountPage) {
     listPanel,
   };
 
-  const create = useMutation({
-    meta: { errorTitle: "tasks.createError" },
-    mutationFn: (input: CreateTaskInput) => createTask(input, taskRequest()),
-    onSuccess: async () => {
-      setCreating(false);
-      await Promise.all([
-        queryClient.invalidateQueries({ queryKey: listQuery.queryKey }),
-        queryClient.invalidateQueries({ queryKey: [...taskItemsKey, ownerId] }),
-      ]);
-    },
-  });
+  const create = useTaskCreation(ownerId, requestToken, () =>
+    setCreating(false),
+  );
   const completion = useTaskCompletion(ownerId, requestToken);
   const deletion = useTaskDeletion(ownerId, requestToken, closeDetails);
-  const canCreate = !!lists.data && !filters.archived && !create.isPending;
+  const canCreate = !!lists.data && !filters.archived && !create.saving;
   const showEmpty = !loading && !loadError && !hasEntries;
   const filtered = (searchOpen && !!search.trim()) || filters.filter !== null;
   const showEmptyCreate = showEmpty && !filtered && !filters.archived;
@@ -294,8 +282,8 @@ export default function Workspace(account: AccountPage) {
         <CreateTaskDialog
           listId={active?.id ?? null}
           lists={active ? [] : taskLists}
-          saving={create.isPending}
-          onSave={create.mutate}
+          saving={create.saving}
+          onSave={create.save}
           onClose={() => setCreating(false)}
         />
       )}
