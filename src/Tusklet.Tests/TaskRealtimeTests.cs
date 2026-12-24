@@ -75,7 +75,17 @@ namespace Tusklet.Tests
             using HttpResponseMessage completed = await SendAsync(owner, HttpMethod.Put, $"/api/tasks/{taskId}/completion",
                 ownerToken, new { isCompleted = true }, "owner-origin");
             Assert.That(completed.StatusCode, Is.EqualTo(HttpStatusCode.NoContent));
-            Assert.That(await peerEvents.Reader.ReadAsync(timeout.Token), Is.EqualTo((false, "owner-origin", (Guid?)taskId)));
+            Assert.That(await peerEvents.Reader.ReadAsync(timeout.Token), Is.EqualTo((true, "owner-origin", (Guid?)taskId)));
+
+            using HttpResponseMessage reopened = await SendAsync(owner, HttpMethod.Put, $"/api/tasks/{taskId}/completion",
+                ownerToken, new { isCompleted = false }, "owner-origin");
+            reopened.EnsureSuccessStatusCode();
+            Assert.That(await peerEvents.Reader.ReadAsync(timeout.Token), Is.EqualTo((true, "owner-origin", (Guid?)taskId)));
+
+            using HttpResponseMessage archived = await SendAsync(owner, HttpMethod.Patch, $"/api/tasks/{taskId}",
+                ownerToken, new { isArchived = true }, "owner-origin");
+            archived.EnsureSuccessStatusCode();
+            Assert.That(await peerEvents.Reader.ReadAsync(timeout.Token), Is.EqualTo((true, "owner-origin", (Guid?)null)));
 
             using HttpResponseMessage deleted = await SendAsync(owner, HttpMethod.Delete, $"/api/tasks/{taskId}",
                 ownerToken, origin: "owner-origin");
