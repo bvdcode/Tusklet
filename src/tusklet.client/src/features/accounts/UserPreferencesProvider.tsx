@@ -43,7 +43,6 @@ export default function UserPreferencesProvider({
     taskSorting: "listOrder",
     taskListId: "",
     defaultTaskListId: "",
-    taskDueDateShortcut: "none",
     lastTaskListColor: "",
     dueTodayReminders: "off",
     overdueReminders: "off",
@@ -52,7 +51,9 @@ export default function UserPreferencesProvider({
     ...(session?.user?.id === user.id ? session.user.preferences : undefined),
   };
   for (const change of Object.values(pending)) {
-    Object.assign(preferences, { [change.key]: change.value });
+    if (change) {
+      Object.assign(preferences, { [change.key]: change.value });
+    }
   }
   const language = preferences.language;
   const today = useToday(preferences.timeZone);

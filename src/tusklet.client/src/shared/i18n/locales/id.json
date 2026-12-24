@@ -404,6 +404,7 @@
       "nextWeek": "Minggu depan"
     },
     "dueDateShortcuts": {
+      "none": "Tanpa tenggat",
       "today": "Hari ini",
       "tomorrow": "Besok",
       "week": "Minggu",
@@ -449,7 +450,6 @@
     "createError": "Tugas tidak dapat dibuat.",
     "complete": "Selesaikan “{{title}}”",
     "reopen": "Buka kembali “{{title}}”",
-    "clearDueDate": "Hapus tanggal",
     "calendar": {
       "previousMonth": "Bulan sebelumnya",
       "nextMonth": "Bulan berikutnya",

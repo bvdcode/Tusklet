@@ -408,6 +408,7 @@
       "nextWeek": "На неделю вперёд"
     },
     "dueDateShortcuts": {
+      "none": "Без срока",
       "today": "Сегодня",
       "tomorrow": "Завтра",
       "week": "Неделя",
@@ -453,7 +454,6 @@
     "createError": "Не удалось создать задачу.",
     "complete": "Выполнить «{{title}}»",
     "reopen": "Вернуть «{{title}}» в работу",
-    "clearDueDate": "Убрать срок",
     "calendar": {
       "previousMonth": "Предыдущий месяц",
       "nextMonth": "Следующий месяц",

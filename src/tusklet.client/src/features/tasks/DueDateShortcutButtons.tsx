@@ -6,6 +6,8 @@ import {
   type TaskDueDateShortcut,
 } from "./taskDueDate";
 
+const extendedShortcuts = [...longDueDateShortcuts, "none"] as const;
+
 export default function DueDateShortcutButtons({
   selected,
   disabled,
@@ -19,7 +21,7 @@ export default function DueDateShortcutButtons({
 
   return (
     <Stack spacing={0.5} useFlexGap sx={{ containerType: "inline-size" }}>
-      {[dueDateShortcuts, longDueDateShortcuts].map((shortcuts) => (
+      {[dueDateShortcuts, extendedShortcuts].map((shortcuts) => (
         <Stack
           key={shortcuts[0]}
           direction="row"

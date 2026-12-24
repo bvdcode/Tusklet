@@ -406,6 +406,7 @@
       "nextWeek": "Próxima semana"
     },
     "dueDateShortcuts": {
+      "none": "Sin fecha límite",
       "today": "Hoy",
       "tomorrow": "Mañana",
       "week": "Semana",
@@ -451,7 +452,6 @@
     "createError": "No se pudo crear la tarea.",
     "complete": "Completar «{{title}}»",
     "reopen": "Reabrir «{{title}}»",
-    "clearDueDate": "Quitar fecha",
     "calendar": {
       "previousMonth": "Mes anterior",
       "nextMonth": "Mes siguiente",

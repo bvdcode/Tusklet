@@ -27,7 +27,6 @@ import "dayjs/locale/zh-cn";
 import { useId } from "react";
 import { useTranslation } from "react-i18next";
 import DueDateShortcutButtons from "./DueDateShortcutButtons";
-import { getShortcutDate } from "./taskDueDate";
 
 const pickerPaper = {
   width: 320,
@@ -46,7 +45,7 @@ export default function TaskDueDatePicker({
   anchor: HTMLElement;
   value: string | null;
   saving: boolean;
-  onSave: (date: string | null) => void;
+  onSave: (choice: string) => void;
   onClose: () => void;
 }) {
   const { t, i18n } = useTranslation();
@@ -106,30 +105,14 @@ export default function TaskDueDatePicker({
               }}
             />
           </LocalizationProvider>
-          <DueDateShortcutButtons
-            disabled={saving}
-            onSelect={(shortcut) => onSave(getShortcutDate(shortcut, timeZone))}
-          />
+          <DueDateShortcutButtons disabled={saving} onSelect={onSave} />
         </Stack>
       </DialogContent>
-      {(value || phone) && (
-        <DialogActions
-          sx={{
-            px: { xs: 1.5, sm: 2 },
-            pt: 0,
-            justifyContent: value ? "space-between" : undefined,
-          }}
-        >
-          {value && (
-            <Button size="small" disabled={saving} onClick={() => onSave(null)}>
-              {t("tasks.clearDueDate")}
-            </Button>
-          )}
-          {phone && (
-            <Button size="small" disabled={saving} onClick={onClose}>
-              {t("common.cancel")}
-            </Button>
-          )}
+      {phone && (
+        <DialogActions sx={{ px: 1.5, pt: 0 }}>
+          <Button size="small" disabled={saving} onClick={onClose}>
+            {t("common.cancel")}
+          </Button>
         </DialogActions>
       )}
     </>

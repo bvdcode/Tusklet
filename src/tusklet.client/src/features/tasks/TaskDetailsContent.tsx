@@ -26,7 +26,8 @@ import TaskReminder from "./TaskReminder";
 import TaskStatus from "./TaskStatus";
 import TaskTextEditor from "./TaskTextEditor";
 import { useUserPreferences } from "../accounts/userPreferences";
-import { dueDateColor } from "./taskDueDate";
+import { dueDateColor, resolveDueDateChoice } from "./taskDueDate";
+import useTaskDueDatePreferences from "./useTaskDueDatePreferences";
 import type { TaskList, UpdateTaskInput } from "./tasksApi";
 import type { TaskRow } from "./taskView";
 import type { ChangeTaskCompletion } from "./useTaskCompletion";
@@ -55,7 +56,11 @@ export default function TaskDetailsContent({
   compact: boolean;
 }) {
   const { t, i18n } = useTranslation();
-  const { today } = useUserPreferences();
+  const {
+    today,
+    preferences: { timeZone },
+  } = useUserPreferences();
+  const { rememberDueDateChoice } = useTaskDueDatePreferences();
   const completionId = useId();
   const edge = useTheme().direction === "rtl" ? "left" : "right";
   const draftId = `${ownerId}:${task.id}`;
@@ -81,8 +86,14 @@ export default function TaskDetailsContent({
   });
   const dueDate = useMutation({
     meta: { errorTitle: "tasks.dueDateError" },
-    mutationFn: (value: string | null) => onUpdate(task.id, { dueDate: value }),
-    onSuccess: () => setDueDateAnchor(null),
+    mutationFn: ({ choice }: { choice: string; listId: string }) =>
+      onUpdate(task.id, {
+        dueDate: resolveDueDateChoice(choice, timeZone).value,
+      }),
+    onSuccess: (_, { choice, listId }) => {
+      rememberDueDateChoice(listId, choice);
+      setDueDateAnchor(null);
+    },
   });
   const date = new Intl.DateTimeFormat(i18n.resolvedLanguage, {
     dateStyle: "medium",
@@ -282,7 +293,7 @@ export default function TaskDetailsContent({
           anchor={dueDateAnchor}
           value={task.dueDate}
           saving={dueDate.isPending}
-          onSave={dueDate.mutate}
+          onSave={(choice) => dueDate.mutate({ choice, listId: task.listId })}
           onClose={() => editDueDate(null)}
         />
       )}

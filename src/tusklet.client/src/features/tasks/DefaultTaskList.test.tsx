@@ -7,6 +7,7 @@ import {
 } from "@testing-library/react";
 import { afterEach, expect, test, vi } from "vitest";
 import { renderApp } from "../../test/renderApp";
+import { getShortcutDate } from "./taskDueDate";
 import type { CreateTaskInput } from "./tasksApi";
 
 afterEach(() => {
@@ -40,10 +41,13 @@ function serveWorkspace(defaultTaskListId: string, sharedOnly = false) {
       case "/api/tasks?listId=owner":
       case "/api/tasks?listId=work":
         return options?.method === "POST"
-          ? Response.json({}, { status: 201 })
+          ? Response.json({ listId: "owner" }, { status: 201 })
           : Response.json([]);
       case "/api/tasks/lists/owner?moveToListId=main":
       case "/api/auth/preferences/defaultTaskListId":
+      case "/api/auth/preferences/taskDueDate.main":
+      case "/api/auth/preferences/taskDueDate.work":
+      case "/api/auth/preferences/taskDueDate.owner":
         return new Response(null, { status: 204 });
       case "/api/auth/mcp":
         return Response.json({ enabled: false });
@@ -81,6 +85,84 @@ test("sets and clears the default in the profile using only private lists", asyn
     ],
     ["/api/auth/preferences/defaultTaskListId", JSON.stringify({ value: "" })],
   ]);
+});
+
+test("remembers a week and no due date independently for each list", async () => {
+  const request = serveWorkspace("main");
+  renderApp("/tasks");
+  await screen.findByText("No tasks yet.");
+  function open() {
+    fireEvent.click(screen.getAllByRole("button", { name: "New task" })[0]);
+    return within(screen.getByRole("dialog", { name: "New task" }));
+  }
+  const first = open();
+  const dueDate = first.getByLabelText<HTMLInputElement>("Due date");
+  const list = first.getByRole("combobox", { name: "Task list" });
+  const week = first.getByRole("button", { name: "Week" });
+  const none = first.getByRole("button", { name: "No due date" });
+  fireEvent.click(week);
+  const nextWeek = getShortcutDate(
+    "week",
+    Intl.DateTimeFormat().resolvedOptions().timeZone,
+  );
+  expect(dueDate.value).toBe(nextWeek);
+  fireEvent.change(list, { target: { value: "work" } });
+  expect(dueDate.value).toBe("");
+  fireEvent.click(week);
+  fireEvent.click(none);
+  expect(dueDate.value).toBe("");
+  fireEvent.click(first.getByRole("button", { name: "Cancel" }));
+  await waitFor(() =>
+    expect(screen.queryByRole("dialog", { name: "New task" })).toBeNull(),
+  );
+
+  const reopened = open();
+  const reopenedDate = reopened.getByLabelText<HTMLInputElement>("Due date");
+  expect(reopenedDate.value).toBe(nextWeek);
+  fireEvent.change(reopened.getByRole("combobox", { name: "Task list" }), {
+    target: { value: "work" },
+  });
+  expect(reopenedDate.value).toBe("");
+  expect(
+    reopened
+      .getByRole("button", { name: "No due date" })
+      .getAttribute("aria-pressed"),
+  ).toBe("true");
+  const writes = request.mock.calls.filter(([path]) =>
+    path.includes("/preferences/taskDueDate."),
+  );
+  expect(
+    writes.map(([path, init]) => [path.split(".").at(-1), init?.body]),
+  ).toEqual([
+    ["main", JSON.stringify({ value: "week" })],
+    ["work", JSON.stringify({ value: "week" })],
+    ["work", JSON.stringify({ value: "none" })],
+  ]);
+});
+
+test("stores an explicit choice against the list returned for automatic creation", async () => {
+  const request = serveWorkspace("", true);
+  renderApp("/tasks");
+  await screen.findByText("No tasks yet.");
+  fireEvent.click(screen.getAllByRole("button", { name: "New task" })[0]);
+  const dialog = within(
+    await screen.findByRole("dialog", { name: "New task" }),
+  );
+  fireEvent.change(dialog.getByRole("textbox", { name: "Title" }), {
+    target: { value: "First task" },
+  });
+  fireEvent.change(dialog.getByLabelText("Due date"), {
+    target: { value: "2027-01-15" },
+  });
+  fireEvent.click(dialog.getByRole("button", { name: "Create" }));
+  await waitFor(() => {
+    expect(request).toHaveBeenCalledWith(
+      "/api/auth/preferences/taskDueDate.owner",
+      expect.objectContaining({
+        body: JSON.stringify({ value: "2027-01-15" }),
+      }),
+    );
+  });
 });
 
 test("offers the existing Inbox for management and moves its tasks to a real list on deletion", async () => {

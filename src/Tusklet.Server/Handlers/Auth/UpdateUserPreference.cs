@@ -40,6 +40,12 @@ namespace Tusklet.Server.Handlers.Auth
                     value = listId.ToString();
                 }
 
+                if (UserPreferences.TryGetDueDateListId(request.Key, out Guid dueDateListId)
+                    && !await db.ListsFor(request.UserId).AnyAsync(list => list.Id == dueDateListId, cancellationToken))
+                {
+                    return PreferenceUpdateResult.Invalid;
+                }
+
                 Dictionary<string, string> preferences = user.Preferences ?? [];
                 if (preferences.TryGetValue(request.Key, out string? savedValue) && (request.OnlyIfMissing || savedValue == value))
                 {

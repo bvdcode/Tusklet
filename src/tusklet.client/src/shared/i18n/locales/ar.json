@@ -412,6 +412,7 @@
       "nextWeek": "الأسبوع المقبل"
     },
     "dueDateShortcuts": {
+      "none": "بلا موعد",
       "today": "اليوم",
       "tomorrow": "غدًا",
       "week": "أسبوع",
@@ -457,7 +458,6 @@
     "createError": "تعذّر إنشاء المهمة.",
     "complete": "إكمال «{{title}}»",
     "reopen": "إعادة فتح «{{title}}»",
-    "clearDueDate": "إزالة التاريخ",
     "calendar": {
       "previousMonth": "الشهر السابق",
       "nextMonth": "الشهر التالي",

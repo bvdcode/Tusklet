@@ -404,6 +404,7 @@
       "nextWeek": "下周"
     },
     "dueDateShortcuts": {
+      "none": "无截止日期",
       "today": "今天",
       "tomorrow": "明天",
       "week": "一周",
@@ -449,7 +450,6 @@
     "createError": "无法创建任务。",
     "complete": "完成「{{title}}」",
     "reopen": "重新打开「{{title}}」",
-    "clearDueDate": "清除日期",
     "calendar": {
       "previousMonth": "上个月",
       "nextMonth": "下个月",

@@ -1,16 +1,14 @@
 import { createContext, useContext } from "react";
 import type { LanguagePreference } from "../../shared/i18n/languagePreference";
-import type { TaskDueDateShortcut } from "../tasks/taskDueDate";
 import type { TaskGrouping, TaskSorting } from "../tasks/taskView";
 
-export type UserPreferences = {
+type AccountPreferences = {
   language: LanguagePreference;
   timeZone: string;
   taskGrouping: TaskGrouping;
   taskSorting: TaskSorting;
   taskListId: string;
   defaultTaskListId: string;
-  taskDueDateShortcut: TaskDueDateShortcut;
   lastTaskListColor: string;
   dueTodayReminders: "on" | "off";
   overdueReminders: "on" | "off";
@@ -18,11 +16,17 @@ export type UserPreferences = {
   taskCompletedNotifications: "on" | "off";
 };
 
-type PreferenceKey = keyof UserPreferences;
+export type TaskDueDatePreferenceKey = `taskDueDate.${string}`;
+export type UserPreferences = AccountPreferences &
+  Partial<Record<TaskDueDatePreferenceKey, string>>;
 
-export type PreferenceChange = {
-  [Key in PreferenceKey]: { key: Key; value: UserPreferences[Key] };
-}[PreferenceKey];
+type PreferenceKey = keyof AccountPreferences;
+
+export type PreferenceChange =
+  | {
+      [Key in PreferenceKey]: { key: Key; value: AccountPreferences[Key] };
+    }[PreferenceKey]
+  | { key: TaskDueDatePreferenceKey; value: string };
 
 export const UserPreferencesContext = createContext<{
   preferences: UserPreferences;
