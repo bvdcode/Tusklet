@@ -75,6 +75,12 @@ function writeTask(
   }
 }
 
+function refreshQueries(client: QueryClient, queryKey: string[]) {
+  const filter = { queryKey };
+  void client.cancelQueries(filter);
+  return client.invalidateQueries(filter);
+}
+
 export function refreshTaskWorkspace(
   client: QueryClient,
   ownerId: string,
@@ -82,11 +88,7 @@ export function refreshTaskWorkspace(
 ) {
   const keys = listsChanged ? [taskItemsKey, taskListsKey] : [taskItemsKey];
   return Promise.all(
-    keys.map((key) => {
-      const filter = { queryKey: [...key, ownerId] };
-      void client.cancelQueries(filter);
-      return client.invalidateQueries(filter);
-    }),
+    keys.map((key) => refreshQueries(client, [...key, ownerId])),
   );
 }
 
@@ -114,7 +116,7 @@ export function applyCompletion(
     recurring,
   );
   if (!recurring) {
-    void refreshTask(client, ownerId, id);
+    void refreshTask(client, ownerId, id, true);
   }
 }
 
@@ -122,7 +124,11 @@ export async function refreshTask(
   client: QueryClient,
   ownerId: string,
   id: string,
+  listsChanged = false,
 ) {
+  if (listsChanged) {
+    void refreshQueries(client, [...taskListsKey, ownerId]);
+  }
   const queryKey = [...taskItemsKey, ownerId, "detail", id];
   await client.cancelQueries({ queryKey });
   try {

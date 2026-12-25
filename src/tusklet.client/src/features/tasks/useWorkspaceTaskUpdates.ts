@@ -68,7 +68,7 @@ export default function useWorkspaceTaskUpdates(
     const { isArchived, reminder, listId, expectedListId, ...fields } = input;
     if (isArchived !== undefined || listId || expectedListId) {
       closeDetails(id);
-      await refreshTaskWorkspace(client, ownerId, false);
+      await refreshTaskWorkspace(client, ownerId, true);
       return;
     }
     updateCachedTask(client, ownerId, id, (item) => ({

@@ -26,6 +26,7 @@ export type TaskList = {
   icon: TaskListIcon | null;
   color: number | null;
   taskCount?: number;
+  openTaskCount: number;
   isMember?: boolean;
   isShared?: boolean;
 };
