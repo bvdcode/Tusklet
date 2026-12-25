@@ -344,6 +344,7 @@
   },
   "tasks": {
     "movedToList": "“{{title}}” को “{{list}}” में ले जाया गया।",
+    "openTasksFirst": "अधूरे काम पहले",
     "showArchived": "संग्रहित कार्य दिखाएँ",
     "archiveAction": "काम संग्रहित करें",
     "restoreFromArchive": "संग्रह से वापस लाएँ",

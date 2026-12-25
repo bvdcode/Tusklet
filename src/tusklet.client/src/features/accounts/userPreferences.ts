@@ -7,6 +7,7 @@ type AccountPreferences = {
   timeZone: string;
   taskGrouping: TaskGrouping;
   taskSorting: TaskSorting;
+  openTasksFirst: "on" | "off";
   taskListId: string;
   defaultTaskListId: string;
   lastTaskListColor: string;

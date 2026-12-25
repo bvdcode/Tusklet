@@ -346,6 +346,7 @@
   },
   "tasks": {
     "movedToList": "« {{title}} » a été déplacée dans « {{list}} ».",
+    "openTasksFirst": "À faire en premier",
     "showArchived": "Afficher les tâches archivées",
     "archiveAction": "Archiver la tâche",
     "restoreFromArchive": "Sortir des archives",

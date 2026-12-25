@@ -72,7 +72,11 @@ export default function Workspace(account: AccountPage) {
     lists.data,
     active,
     taskGrouping,
-    taskSorting,
+    {
+      sorting: taskSorting,
+      openTasksFirst:
+        taskGrouping !== "status" && preferences.openTasksFirst === "on",
+    },
     searchOpen ? search : "",
     lists.isPending,
     { ...filters, inlineGroups: listPanel.compact },

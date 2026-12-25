@@ -346,6 +346,7 @@
   },
   "tasks": {
     "movedToList": "Se movió «{{title}}» a «{{list}}».",
+    "openTasksFirst": "Pendientes primero",
     "showArchived": "Mostrar archivadas",
     "archiveAction": "Archivar tarea",
     "restoreFromArchive": "Restaurar del archivo",
