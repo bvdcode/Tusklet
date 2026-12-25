@@ -20,7 +20,11 @@ import useRowTransitions from "../../shared/useRowTransitions";
 import type { AccountPage } from "../accounts/AccountPageLayout";
 import TaskListEntryButton from "./TaskListEntryButton";
 import TaskListManagement from "./TaskListManagement";
-import { taskListDropRow, taskSidebarActionRow } from "./taskListActionStyles";
+import {
+  taskListCount,
+  taskListDropRow,
+  taskSidebarActionRow,
+} from "./taskListActionStyles";
 import useTaskListDrag from "./useTaskListDrag";
 import type useTaskListPanel from "./useTaskListPanel";
 import type { TaskList, UpdateTaskInput } from "./tasksApi";
@@ -151,6 +155,7 @@ export default function TaskListNavigation({
                     component="span"
                     variant="caption"
                     color="textSecondary"
+                    sx={taskListCount}
                   >
                     {openTaskCount.toLocaleString(i18n.resolvedLanguage)}
                   </Typography>

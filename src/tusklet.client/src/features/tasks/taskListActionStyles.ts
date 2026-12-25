@@ -1,51 +1,58 @@
 import type { Theme } from "@mui/material/styles";
 
-const menuButton = " .MuiListItemSecondaryAction-root button";
-const rowButton = " > .MuiListItemButton-root";
-const actionFocus = ":has(button:focus-visible, [role='button']:focus-visible)";
-const visible = { opacity: 1, pointerEvents: "auto" } as const;
+const actionWidth = "3.25rem";
+const rowGutter = 2;
+const rowButton = "& > .MuiListItemButton-root";
+const menu = "& > .MuiListItemSecondaryAction-root";
+const count = ".MuiTypography-caption";
+const buttonWithoutCount = `${rowButton}:not(:has(${count}))`;
 
-const taskListActionRow = {
-  [`&${menuButton}:not([aria-expanded="true"])`]: {
-    opacity: 0,
-    pointerEvents: "none",
-  },
-  [`&${actionFocus}${menuButton}`]: visible,
-  "@media (hover: hover)": {
-    [`&:hover${menuButton}`]: visible,
-  },
-  "@media (pointer: coarse)": {
-    userSelect: "none",
-    WebkitTouchCallout: "none",
-  },
+export const taskListCount = {
+  flexShrink: 0,
+  width: actionWidth,
+  textAlign: "center",
+  marginInlineStart: "auto",
+  marginInlineEnd: -rowGutter,
+} as const;
+
+const showActions = {
+  [`& ${count}`]: { opacity: 0 },
+  [`${menu} button`]: { opacity: 1, pointerEvents: "auto" },
+  [buttonWithoutCount]: { paddingInlineEnd: actionWidth },
 } as const;
 
 export function taskSidebarActionRow(theme: Theme) {
-  const actionPadding = { paddingInlineEnd: theme.spacing(6) };
   const duration = theme.transitions.duration.shorter;
 
   return {
-    ...taskListActionRow,
-    [`&${rowButton}`]: {
-      paddingInlineEnd: theme.spacing(2),
-      transition: theme.transitions.create(
-        ["background-color", "padding-inline-end"],
-        { duration },
-      ),
+    [rowButton]: { paddingInlineEnd: theme.spacing(rowGutter) },
+    [menu]: {
+      insetInlineEnd: 0,
+      width: actionWidth,
+      display: "grid",
+      placeItems: "center",
+      pointerEvents: "none",
     },
-    [`&${menuButton}`]: {
-      transition: theme.transitions.create(["background-color", "opacity"], {
-        duration,
-      }),
-    },
-    [`&${actionFocus}${rowButton}, &:has(button[aria-expanded="true"])${rowButton}`]:
-      actionPadding,
+    [`${menu} button`]: { opacity: 0 },
+    '&:has([role="button"]:focus-visible, button:focus-visible, button[aria-expanded="true"])':
+      showActions,
     "@media (hover: hover)": {
-      ...taskListActionRow["@media (hover: hover)"],
-      [`&:hover${rowButton}`]: actionPadding,
+      "&:hover": showActions,
     },
-    "@media (prefers-reduced-motion: reduce)": {
-      [`&${rowButton}, &${menuButton}`]: { transition: "none" },
+    "@media (pointer: coarse)": {
+      userSelect: "none",
+      WebkitTouchCallout: "none",
+    },
+    "@media (prefers-reduced-motion: no-preference)": {
+      [`${menu} button, & ${count}`]: {
+        transition: theme.transitions.create("opacity", { duration }),
+      },
+      [buttonWithoutCount]: {
+        transition: theme.transitions.create(
+          ["background-color", "padding-inline-end"],
+          { duration },
+        ),
+      },
     },
   };
 }
