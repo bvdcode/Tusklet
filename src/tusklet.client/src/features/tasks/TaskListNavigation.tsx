@@ -126,6 +126,7 @@ export default function TaskListNavigation({
         saving,
         actionsRoot,
         editingId,
+        share,
         rename,
         cancelRename,
         saveName,
@@ -186,6 +187,7 @@ export default function TaskListNavigation({
                         editing={editing}
                         saving={saving}
                         onSelect={(event) => selectNamedList(event, list)}
+                        onShare={() => share(list)}
                         onRename={() => {
                           cancelDismissal();
                           rename(list);

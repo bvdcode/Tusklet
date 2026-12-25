@@ -2,10 +2,10 @@ import type { Theme } from "@mui/material/styles";
 
 const actionWidth = "3.25rem";
 const rowGutter = 2;
-const rowButton = "& > .MuiListItemButton-root";
+const rowContent = "& > .MuiStack-root";
 const menu = "& > .MuiListItemSecondaryAction-root";
 const count = ".MuiTypography-caption";
-const buttonWithoutCount = `${rowButton}:not(:has(${count}))`;
+const rowWithoutCount = `${rowContent}:not(:has(${count}))`;
 
 export const taskListCount = {
   flexShrink: 0,
@@ -18,14 +18,14 @@ export const taskListCount = {
 const showActions = {
   [`& ${count}`]: { opacity: 0 },
   [`${menu} button`]: { opacity: 1, pointerEvents: "auto" },
-  [buttonWithoutCount]: { paddingInlineEnd: actionWidth },
+  [rowWithoutCount]: { paddingInlineEnd: actionWidth },
 } as const;
 
 export function taskSidebarActionRow(theme: Theme) {
   const duration = theme.transitions.duration.shorter;
 
   return {
-    [rowButton]: { paddingInlineEnd: theme.spacing(rowGutter) },
+    [rowContent]: { px: rowGutter, py: 0.5 },
     [menu]: {
       insetInlineEnd: 0,
       width: actionWidth,
@@ -47,11 +47,10 @@ export function taskSidebarActionRow(theme: Theme) {
       [`${menu} button, & ${count}`]: {
         transition: theme.transitions.create("opacity", { duration }),
       },
-      [buttonWithoutCount]: {
-        transition: theme.transitions.create(
-          ["background-color", "padding-inline-end"],
-          { duration },
-        ),
+      [rowWithoutCount]: {
+        transition: theme.transitions.create("padding-inline-end", {
+          duration,
+        }),
       },
     },
   };
