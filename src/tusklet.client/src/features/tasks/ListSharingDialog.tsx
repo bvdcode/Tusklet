@@ -32,11 +32,15 @@ export default function ListSharingDialog({
   list,
   userId,
   requestToken,
+  leaving,
+  onLeave,
   onClose,
 }: {
   list: TaskList;
   userId: string;
   requestToken: string;
+  leaving: boolean;
+  onLeave: () => void;
   onClose: () => void;
 }) {
   const { t } = useTranslation();
@@ -47,6 +51,7 @@ export default function ListSharingDialog({
   const sharing = useQuery({
     queryKey: [...listsKey, list.id, "sharing"],
     queryFn: ({ signal }) => readSharing(list.id, signal),
+    enabled: !list.isMember,
   });
   const refresh = () => client.invalidateQueries({ queryKey: listsKey });
   const meta = { errorTitle: "sharing.title" };
@@ -78,15 +83,9 @@ export default function ListSharingDialog({
     }
   }
   return (
-    <Dialog
-      open
-      onClose={onClose}
-      fullWidth
-      maxWidth="xs"
-      aria-labelledby="list-sharing-title"
-    >
+    <Dialog open onClose={onClose} fullWidth maxWidth="xs">
       <DialogTitle
-        id="list-sharing-title"
+        aria-label={list.name}
         sx={{
           display: "flex",
           alignItems: "center",
@@ -106,15 +105,20 @@ export default function ListSharingDialog({
         </IconButton>
       </DialogTitle>
       <DialogContent>
-        {sharing.isLoadingError && (
+        {list.isMember && (
+          <Button fullWidth color="error" loading={leaving} onClick={onLeave}>
+            {t("sharing.leave")}
+          </Button>
+        )}
+        {!list.isMember && sharing.isLoadingError && (
           <TaskLoadError
             error={sharing.error}
             title={t("sharing.title")}
             retry={() => void sharing.refetch()}
           />
         )}
-        {sharing.isPending && <PageProgress />}
-        {sharing.data && (
+        {sharing.isLoading && <PageProgress />}
+        {!list.isMember && sharing.data && (
           <Stack spacing={1.5}>
             {sharing.data.members.length > 0 && (
               <List dense disablePadding aria-label={t("sharing.title")}>
