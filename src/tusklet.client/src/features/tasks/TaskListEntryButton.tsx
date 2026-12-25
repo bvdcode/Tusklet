@@ -4,6 +4,7 @@ import { useLayoutEffect, useRef, type MouseEventHandler } from "react";
 import { useTranslation } from "react-i18next";
 import TaskListGlyph from "./TaskListGlyph";
 import TaskListNameEditor from "./TaskListNameEditor";
+import { taskListCount } from "./taskListActionStyles";
 import type { TaskList } from "./tasksApi";
 
 export default function TaskListEntryButton({
@@ -67,13 +68,17 @@ export default function TaskListEntryButton({
           )
         }
         slotProps={{ primary: { noWrap: true } }}
-        sx={{ minWidth: 0 }}
+        sx={{ flexGrow: 0 }}
       />
       {list.isShared && (
         <PeopleOutlineRounded
-          fontSize="small"
           titleAccess={t("sharing.shared")}
-          sx={{ marginInlineStart: 1, flexShrink: 0 }}
+          sx={{
+            color: "text.secondary",
+            fontSize: 16,
+            marginInlineStart: 0.75,
+            flexShrink: 0,
+          }}
         />
       )}
       {list.openTaskCount > 0 && (
@@ -81,7 +86,7 @@ export default function TaskListEntryButton({
           component="span"
           variant="caption"
           color="textSecondary"
-          sx={{ marginInlineStart: 1 }}
+          sx={taskListCount}
         >
           {list.openTaskCount.toLocaleString(i18n.resolvedLanguage)}
         </Typography>
