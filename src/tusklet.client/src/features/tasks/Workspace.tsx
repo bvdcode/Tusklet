@@ -1,4 +1,5 @@
-import { Box, Stack, Typography } from "@mui/material";
+import SearchRounded from "@mui/icons-material/SearchRounded";
+import { Box, IconButton, Stack, Typography } from "@mui/material";
 import { useQuery } from "@tanstack/react-query";
 import { useId, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
@@ -41,7 +42,7 @@ import useWorkspaceTaskUpdates from "./useWorkspaceTaskUpdates";
 
 export default function Workspace(account: AccountPage) {
   const { t } = useTranslation();
-  const { preferences, changePreference } = useUserPreferences();
+  const { preferences } = useUserPreferences();
   const { taskSorting } = preferences;
   const filters = useTaskFilters();
   const titleId = useId();
@@ -65,6 +66,7 @@ export default function Workspace(account: AccountPage) {
       ? "none"
       : preferences.taskGrouping;
   const active = taskLists.find((list) => list.id === filters.listId);
+  const listPanel = useTaskListPanel(taskLists);
   const taskRows = useTaskWorkspaceRows(
     ownerId,
     lists.data,
@@ -73,13 +75,12 @@ export default function Workspace(account: AccountPage) {
     taskSorting,
     searchOpen ? search : "",
     lists.isPending,
-    filters,
+    { ...filters, inlineGroups: listPanel.compact },
   );
   const { rows, entries, headings, loading, retryItems } = taskRows;
   const loadError = lists.isLoadingError ? lists.error : taskRows.loadError;
   const hasEntries = entries.length > 0;
   const currentTask = useSelectedTask(ownerId, taskId, taskRows);
-  const listPanel = useTaskListPanel(taskLists.length > 0);
   const listFilter = {
     lists: taskLists,
     activeId: active?.id ?? "",
@@ -151,13 +152,28 @@ export default function Workspace(account: AccountPage) {
     closeDetails,
   );
 
+  const controls = (
+    <WorkspaceControls
+      {...listFilter}
+      archived={filters.archived}
+      onArchiveChange={filters.setArchived}
+      grouping={taskGrouping}
+      sorting={taskSorting}
+      canCreate={canCreate}
+      onCreate={openCreateTask}
+    />
+  );
+
   return (
     <AccountPageLayout
       {...account}
       expanded
+      startActions={listPanel.compact && controls}
       center={
         <TaskHeaderCenter
           searching={searchOpen}
+          active={active}
+          listPanel={listPanel}
           group={
             headings.length > 0 && (
               <TaskGroupNavigation
@@ -181,25 +197,22 @@ export default function Workspace(account: AccountPage) {
         />
       }
       actions={
-        <WorkspaceControls
-          {...listFilter}
-          archived={filters.archived}
-          onArchiveChange={filters.setArchived}
-          grouping={taskGrouping}
-          sorting={taskSorting}
-          canCreate={canCreate}
-          searchOpen={searchOpen}
-          searchId={searchId}
-          searchButtonRef={searchButtonRef}
-          onSearchToggle={searchOpen ? closeSearch : openSearch}
-          onGroupingChange={(value) =>
-            changePreference({ key: "taskGrouping", value })
-          }
-          onSortingChange={(value) =>
-            changePreference({ key: "taskSorting", value })
-          }
-          onCreate={openCreateTask}
-        />
+        <>
+          <IconButton
+            ref={searchButtonRef}
+            aria-label={t("tasks.search")}
+            title={t("tasks.search")}
+            aria-keyshortcuts="Control+F"
+            aria-expanded={searchOpen}
+            aria-controls={searchOpen ? searchId : undefined}
+            color="primary"
+            size={listPanel.compact ? "medium" : "small"}
+            onClick={searchOpen ? closeSearch : openSearch}
+          >
+            <SearchRounded />
+          </IconButton>
+          {!listPanel.compact && controls}
+        </>
       }
     >
       <Typography
@@ -240,6 +253,7 @@ export default function Workspace(account: AccountPage) {
             {scroller && hasEntries && (
               <TaskVirtualList
                 entries={entries}
+                inlineGroups={listPanel.compact ? headings : undefined}
                 rowTransitionDuration={taskRows.rowTransitionDuration}
                 listRef={listRef}
                 scroller={scroller}

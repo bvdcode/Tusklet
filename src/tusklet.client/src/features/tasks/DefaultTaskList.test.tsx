@@ -35,7 +35,9 @@ function serveWorkspace(defaultTaskListId: string, sharedOnly = false) {
             { id: "work", name: "Work" },
             { id: "shared", name: "Family", isShared: true },
             { id: "joined", name: "Team", isMember: true },
-          ].filter((list) => !sharedOnly || list.isShared || list.isMember),
+          ]
+            .filter((list) => !sharedOnly || list.isShared || list.isMember)
+            .map((list) => ({ openTaskCount: 0, ...list })),
         );
       case "/api/tasks":
       case "/api/tasks?listId=owner":
@@ -172,7 +174,7 @@ test("offers the existing Inbox for management and moves its tasks to a real lis
   const panel = within(
     await screen.findByRole("dialog", { name: "Task lists" }),
   );
-  const inbox = panel.getByRole("button", { name: "Inbox (2)", pressed: true });
+  const inbox = panel.getByRole("button", { name: "Inbox", pressed: true });
   expect(
     panel.getByRole("button", { name: "All tasks", pressed: false }),
   ).toBeTruthy();

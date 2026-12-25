@@ -17,6 +17,7 @@ export type TaskRow = TaskItem & { listName: string; canMove: boolean };
 export type TaskListEntry = {
   id: string;
   groupId: string;
+  navigationTitle?: string;
   transition?: RowTransition;
 } & (
   | { kind: "heading"; title: string }
@@ -25,7 +26,6 @@ export type TaskListEntry = {
       task: TaskRow;
       itemId: string;
       last: boolean;
-      groupTitle?: string;
     }
 );
 
@@ -65,15 +65,17 @@ function taskOrderKey(task: TaskRow, sorting: TaskSorting) {
 export function flattenTaskGroups(
   groups: { id: string; title?: string; tasks: TaskRow[] }[],
   sorting: TaskSorting,
+  inlineGroups: boolean,
 ) {
   const entries: TaskListEntry[] = [];
   groups.forEach(({ id: groupId, title, tasks }, groupIndex) => {
-    if (title && groupIndex > 0) {
+    if (title && (inlineGroups || groupIndex > 0)) {
       entries.push({
         id: `heading:${groupId}`,
         kind: "heading",
         groupId,
         title,
+        navigationTitle: inlineGroups ? title : undefined,
       });
     }
     tasks.forEach((task, index) => {
@@ -82,7 +84,7 @@ export function flattenTaskGroups(
         kind: "task",
         itemId: task.id,
         groupId,
-        groupTitle: index === 0 ? title : undefined,
+        navigationTitle: !inlineGroups && index === 0 ? title : undefined,
         task,
         last: index === tasks.length - 1,
       });
@@ -98,8 +100,8 @@ export function presentTaskRows(
   const headings: TaskGroupHeading[] = [];
   const entries = rows.map((row, index) => {
     const transition = transitions.get(row.id);
-    if (transition !== "exit" && row.kind === "task" && row.groupTitle) {
-      headings.push({ id: row.groupId, title: row.groupTitle, index });
+    if (transition !== "exit" && row.navigationTitle) {
+      headings.push({ id: row.groupId, title: row.navigationTitle, index });
     }
     return transition ? { ...row, transition } : row;
   });

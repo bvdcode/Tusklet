@@ -17,6 +17,7 @@ export default function useActiveTaskGroup(
   scroller: HTMLElement | null,
   listRef: RefObject<VirtuosoHandle | null>,
   groups: TaskGroupHeading[],
+  inline: boolean,
 ) {
   const [activeGroup, setActiveGroup] = useState<{
     id: string;
@@ -32,7 +33,7 @@ export default function useActiveTaskGroup(
   }, []);
 
   useEffect(() => {
-    if (!scroller) {
+    if (!scroller || inline) {
       return;
     }
 
@@ -94,7 +95,7 @@ export default function useActiveTaskGroup(
         window.cancelAnimationFrame(frame);
       }
     };
-  }, [activate, groups, scroller]);
+  }, [activate, groups, inline, scroller]);
 
   function scrollToGroup(id: string, reducedMotion: boolean) {
     const group = groups.find((heading) => heading.id === id);

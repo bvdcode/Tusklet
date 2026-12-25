@@ -1,5 +1,5 @@
 import PeopleOutlineRounded from "@mui/icons-material/PeopleOutlineRounded";
-import { ListItemButton, ListItemText } from "@mui/material";
+import { ListItemButton, ListItemText, Typography } from "@mui/material";
 import { useLayoutEffect, useRef, type MouseEventHandler } from "react";
 import { useTranslation } from "react-i18next";
 import TaskListGlyph from "./TaskListGlyph";
@@ -25,13 +25,9 @@ export default function TaskListEntryButton({
   onSave: (name: string) => void;
   onCancel: () => void;
 }) {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   const row = useRef<HTMLDivElement>(null);
   const returnFocus = useRef(false);
-  const count = list.taskCount
-    ? t("tasks.statusGroupTitle", { status: "", taskCount: list.taskCount })
-    : "";
-  const label = list.name + count;
 
   useLayoutEffect(() => {
     if (!editing && returnFocus.current) {
@@ -49,7 +45,7 @@ export default function TaskListEntryButton({
       disableRipple={editing}
       selected={selected}
       aria-pressed={editing ? undefined : selected}
-      title={editing ? undefined : label}
+      title={editing ? undefined : list.name}
       onClick={editing ? undefined : onSelect}
       onDoubleClick={editing || list.isMember ? undefined : onRename}
     >
@@ -59,7 +55,6 @@ export default function TaskListEntryButton({
           editing ? (
             <TaskListNameEditor
               name={list.name}
-              count={count}
               saving={saving}
               onSave={onSave}
               onCancel={onCancel}
@@ -68,7 +63,7 @@ export default function TaskListEntryButton({
               }}
             />
           ) : (
-            label
+            list.name
           )
         }
         slotProps={{ primary: { noWrap: true } }}
@@ -80,6 +75,16 @@ export default function TaskListEntryButton({
           titleAccess={t("sharing.shared")}
           sx={{ marginInlineStart: 1, flexShrink: 0 }}
         />
+      )}
+      {list.openTaskCount > 0 && (
+        <Typography
+          component="span"
+          variant="caption"
+          color="textSecondary"
+          sx={{ marginInlineStart: 1 }}
+        >
+          {list.openTaskCount.toLocaleString(i18n.resolvedLanguage)}
+        </Typography>
       )}
     </ListItemButton>
   );
