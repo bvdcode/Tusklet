@@ -11,6 +11,7 @@ export const sortingOptions = [
 
 export type TaskGrouping = (typeof groupingOptions)[number];
 export type TaskSorting = (typeof sortingOptions)[number];
+export type TaskOrder = { sorting: TaskSorting; openTasksFirst: boolean };
 
 export type TaskRow = TaskItem & { listName: string; canMove: boolean };
 
@@ -64,7 +65,7 @@ function taskOrderKey(task: TaskRow, sorting: TaskSorting) {
 
 export function flattenTaskGroups(
   groups: { id: string; title?: string; tasks: TaskRow[] }[],
-  sorting: TaskSorting,
+  { sorting, openTasksFirst }: TaskOrder,
   inlineGroups: boolean,
 ) {
   const entries: TaskListEntry[] = [];
@@ -80,7 +81,7 @@ export function flattenTaskGroups(
     }
     tasks.forEach((task, index) => {
       entries.push({
-        id: `${task.id}:${groupId}:${task.listId}:${taskOrderKey(task, sorting)}`,
+        id: `${task.id}:${groupId}:${task.listId}:${openTasksFirst && task.isCompleted}:${taskOrderKey(task, sorting)}`,
         kind: "task",
         itemId: task.id,
         groupId,
@@ -111,11 +112,11 @@ export function presentTaskRows(
 export function arrangeTasks(
   rows: TaskRow[],
   grouping: TaskGrouping,
-  sorting: TaskSorting,
+  order: TaskOrder,
   language: string | undefined,
   labels: { open: string; completed: string },
 ) {
-  const tasks = sortTasks(rows, sorting, language);
+  const tasks = sortTasks(rows, order, language);
   switch (grouping) {
     case "none":
       return [{ id: "all", title: undefined, tasks }];
@@ -156,18 +157,22 @@ export function arrangeTasks(
 
 function sortTasks(
   tasks: TaskRow[],
-  sorting: TaskSorting,
+  { sorting, openTasksFirst }: TaskOrder,
   language: string | undefined,
 ) {
-  switch (sorting) {
-    case "listOrder":
-      return tasks;
-    case "title":
-      return [...tasks].sort((first, second) =>
-        first.title.localeCompare(second.title, language),
-      );
-    case "dueDate":
-      return [...tasks].sort((first, second) => {
+  if (!openTasksFirst && sorting === "listOrder") {
+    return tasks;
+  }
+  return [...tasks].sort((first, second) => {
+    if (openTasksFirst && first.isCompleted !== second.isCompleted) {
+      return Number(first.isCompleted) - Number(second.isCompleted);
+    }
+    switch (sorting) {
+      case "listOrder":
+        return 0;
+      case "title":
+        return first.title.localeCompare(second.title, language);
+      case "dueDate":
         if (first.dueDate === second.dueDate) {
           return 0;
         }
@@ -178,11 +183,8 @@ function sortTasks(
           return -1;
         }
         return first.dueDate.localeCompare(second.dueDate);
-      });
-    case "importance":
-      return [...tasks].sort(
-        (first, second) =>
-          Number(second.isImportant) - Number(first.isImportant),
-      );
-  }
+      case "importance":
+        return Number(second.isImportant) - Number(first.isImportant);
+    }
+  });
 }

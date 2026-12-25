@@ -344,6 +344,7 @@
   },
   "tasks": {
     "movedToList": "«{{title}}» کو «{{list}}» میں منتقل کر دیا گیا۔",
+    "openTasksFirst": "نامکمل کام پہلے",
     "showArchived": "محفوظ شدہ کام دکھائیں",
     "archiveAction": "کام آرکائیو کریں",
     "restoreFromArchive": "آرکائیو سے واپس لائیں",

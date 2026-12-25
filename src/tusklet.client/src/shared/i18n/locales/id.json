@@ -344,6 +344,7 @@
   },
   "tasks": {
     "movedToList": "“{{title}}” dipindahkan ke “{{list}}”.",
+    "openTasksFirst": "Belum selesai di atas",
     "showArchived": "Tampilkan tugas yang diarsipkan",
     "archiveAction": "Arsipkan tugas",
     "restoreFromArchive": "Pulihkan dari arsip",

@@ -141,6 +141,37 @@ test("groups open tasks above completed tasks by default without writing a prefe
   );
 });
 
+test("remembers open tasks first independently of grouping and sorting", async () => {
+  const { filters, fetchTasks, scroller, allTaskReads } =
+    await openWorkspace("/tasks");
+  fireEvent.click(filters);
+  const grouping = screen.getByRole("combobox", { name: "Group by" });
+  const toggle = { name: "Open tasks first" };
+  expect(screen.queryByRole("switch", toggle)).toBeNull();
+  fireEvent.change(grouping, { target: { value: "none" } });
+  fireEvent.change(screen.getByRole("combobox", { name: "Sort by" }), {
+    target: { value: "title" },
+  });
+  fireEvent.click(screen.getByRole("switch", { ...toggle, checked: false }));
+  await waitFor(() =>
+    expect(fetchTasks).toHaveBeenCalledWith(
+      "/api/auth/preferences/openTasksFirst",
+      expect.objectContaining({ method: "PUT", body: '{"value":"on"}' }),
+    ),
+  );
+  fireEvent.change(grouping, { target: { value: "status" } });
+  expect(screen.queryByRole("switch", toggle)).toBeNull();
+  fireEvent.change(grouping, { target: { value: "none" } });
+  expect(screen.getByRole("switch", { ...toggle, checked: true })).toBeTruthy();
+  fireEvent.keyDown(grouping, { key: "Escape" });
+  await waitFor(() =>
+    expect(within(scroller).getAllByRole("listitem")[0].textContent).toContain(
+      "Yak",
+    ),
+  );
+  expect(allTaskReads()).toBe(1);
+});
+
 test("honors an ungrouped view and supports sorting, regrouping and filtering by list", async () => {
   const {
     scroller,

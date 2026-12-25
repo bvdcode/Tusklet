@@ -100,6 +100,7 @@ export async function openWorkspace(path: string, taskGrouping?: TaskGrouping) {
     "/api/tasks?taskId=first": [task],
     [groupingEndpoint]: null,
     "/api/auth/preferences/taskSorting": null,
+    "/api/auth/preferences/openTasksFirst": null,
     "/api/auth/preferences/taskListId": null,
   };
   const completionEndpoint = "/api/tasks/first/completion";

@@ -344,6 +344,7 @@
   },
   "tasks": {
     "movedToList": "Moved “{{title}}” to “{{list}}”.",
+    "openTasksFirst": "Open tasks first",
     "showArchived": "Show archived",
     "archiveAction": "Archive task",
     "restoreFromArchive": "Restore from archive",

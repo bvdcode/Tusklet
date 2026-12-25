@@ -1,10 +1,10 @@
 const chime = [
-  { frequency: 523.25, offset: 0 },
-  { frequency: 659.25, offset: 0.085 },
+  { frequency: 523.25, offset: 0, duration: 0.48 },
+  { frequency: 659.25, offset: 0.085, duration: 0.72 },
 ];
-const noteDuration = 0.16;
-const attackDuration = 0.012;
+const attackDuration = 0.018;
 const peakGain = 0.055;
+const fadeFloor = peakGain * 0.001;
 
 export default class TaskCompletionSound {
   private context?: AudioContext;
@@ -32,15 +32,15 @@ export default class TaskCompletionSound {
     }
 
     const onset = context.currentTime;
-    for (const { frequency, offset } of chime) {
+    for (const { frequency, offset, duration } of chime) {
       const start = onset + offset;
-      const end = start + noteDuration;
+      const end = start + duration;
       const oscillator = context.createOscillator();
       const envelope = context.createGain();
       oscillator.frequency.setValueAtTime(frequency, start);
       envelope.gain.setValueAtTime(0, start);
       envelope.gain.linearRampToValueAtTime(peakGain, start + attackDuration);
-      envelope.gain.linearRampToValueAtTime(0, end);
+      envelope.gain.exponentialRampToValueAtTime(fadeFloor, end);
       oscillator.connect(envelope).connect(context.destination);
       oscillator.onended = () => {
         oscillator.disconnect();

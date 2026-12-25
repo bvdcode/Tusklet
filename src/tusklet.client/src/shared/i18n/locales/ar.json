@@ -352,6 +352,7 @@
   },
   "tasks": {
     "movedToList": "نُقلت «{{title}}» إلى «{{list}}».",
+    "openTasksFirst": "غير المكتملة أولًا",
     "showArchived": "إظهار المهام المؤرشفة",
     "archiveAction": "أرشفة المهمة",
     "restoreFromArchive": "استعادة من الأرشيف",

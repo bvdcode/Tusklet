@@ -41,6 +41,7 @@ export default function UserPreferencesProvider({
     timeZone: Intl.DateTimeFormat().resolvedOptions().timeZone,
     taskGrouping: "status",
     taskSorting: "listOrder",
+    openTasksFirst: "off",
     taskListId: "",
     defaultTaskListId: "",
     lastTaskListColor: "",

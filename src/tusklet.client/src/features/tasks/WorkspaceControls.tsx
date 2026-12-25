@@ -58,7 +58,7 @@ export default function WorkspaceControls({
   onCreate,
 }: Props) {
   const { t } = useTranslation();
-  const { changePreference } = useUserPreferences();
+  const { preferences, changePreference } = useUserPreferences();
   const id = useId();
   const theme = useTheme();
   const { compact } = listPanel;
@@ -118,7 +118,7 @@ export default function WorkspaceControls({
             "aria-label": t("tasks.filters"),
             sx: {
               mt: 0.75,
-              width: { xs: `calc(100% - ${theme.spacing(4)})`, sm: 272 },
+              width: { xs: `calc(100% - ${theme.spacing(4)})`, sm: 344 },
               ...(compact && { border: 1, borderColor: "divider" }),
             },
           },
@@ -216,17 +216,42 @@ export default function WorkspaceControls({
               </option>
             ))}
           </TextField>
-          <FormControlLabel
-            label={t("tasks.showArchived")}
-            labelPlacement="start"
-            sx={{ m: 0, justifyContent: "space-between" }}
-            control={
-              <Switch
-                checked={archived}
-                onChange={(_, checked) => onArchiveChange(checked)}
+          <Stack
+            sx={{
+              "& .MuiFormControlLabel-root": {
+                m: 0,
+                justifyContent: "space-between",
+              },
+            }}
+          >
+            {grouping !== "status" && (
+              <FormControlLabel
+                label={t("tasks.openTasksFirst")}
+                labelPlacement="start"
+                control={
+                  <Switch
+                    checked={preferences.openTasksFirst === "on"}
+                    onChange={(_, checked) =>
+                      changePreference({
+                        key: "openTasksFirst",
+                        value: checked ? "on" : "off",
+                      })
+                    }
+                  />
+                }
               />
-            }
-          />
+            )}
+            <FormControlLabel
+              label={t("tasks.showArchived")}
+              labelPlacement="start"
+              control={
+                <Switch
+                  checked={archived}
+                  onChange={(_, checked) => onArchiveChange(checked)}
+                />
+              }
+            />
+          </Stack>
           {!compact && lists.length === 0 && (
             <Button
               startIcon={<AddRounded />}

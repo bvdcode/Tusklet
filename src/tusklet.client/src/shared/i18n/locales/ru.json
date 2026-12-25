@@ -348,6 +348,7 @@
   },
   "tasks": {
     "movedToList": "«{{title}}» перемещена в список «{{list}}».",
+    "openTasksFirst": "Невыполненные сверху",
     "showArchived": "Показать архивированные",
     "archiveAction": "В архив",
     "restoreFromArchive": "Вернуть из архива",

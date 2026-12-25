@@ -12,8 +12,8 @@ import {
   presentTaskRows,
   searchTasks,
   type TaskGrouping,
+  type TaskOrder,
   type TaskRow,
-  type TaskSorting,
 } from "./taskView";
 
 export default function useTaskWorkspaceRows(
@@ -21,7 +21,7 @@ export default function useTaskWorkspaceRows(
   lists: TaskList[] | undefined,
   active: TaskList | undefined,
   grouping: TaskGrouping,
-  sorting: TaskSorting,
+  { sorting, openTasksFirst }: TaskOrder,
   search: string,
   listsPending: boolean,
   {
@@ -85,7 +85,7 @@ export default function useTaskWorkspaceRows(
           language,
         ),
         grouping,
-        sorting,
+        { sorting, openTasksFirst },
         language,
         {
           open: t("tasks.open"),
@@ -103,11 +103,21 @@ export default function useTaskWorkspaceRows(
                 })
               : group.title,
         })),
-    [dueFilter, grouping, language, rows, search, sorting, t, today],
+    [
+      dueFilter,
+      grouping,
+      language,
+      openTasksFirst,
+      rows,
+      search,
+      sorting,
+      t,
+      today,
+    ],
   );
   const visible = useMemo(
-    () => flattenTaskGroups(groups, sorting, inlineGroups),
-    [groups, sorting, inlineGroups],
+    () => flattenTaskGroups(groups, { sorting, openTasksFirst }, inlineGroups),
+    [groups, sorting, openTasksFirst, inlineGroups],
   );
   const reducedMotion = useMediaQuery("(prefers-reduced-motion: reduce)");
   const { duration } = useTheme().transitions;
@@ -121,6 +131,7 @@ export default function useTaskWorkspaceRows(
       grouping,
       inlineGroups,
       sorting,
+      openTasksFirst,
       language,
       search,
     ].join(":"),

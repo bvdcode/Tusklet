@@ -344,6 +344,7 @@
   },
   "tasks": {
     "movedToList": "已将“{{title}}”移至“{{list}}”。",
+    "openTasksFirst": "未完成的任务优先",
     "showArchived": "显示已归档任务",
     "archiveAction": "归档任务",
     "restoreFromArchive": "从归档中恢复",
