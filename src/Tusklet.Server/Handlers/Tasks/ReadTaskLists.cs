@@ -25,6 +25,8 @@ namespace Tusklet.Server.Handlers.Tasks
                     IsMember = list.OwnerId != request.OwnerId,
                     IsShared = list.Members.Any(),
                     TaskCount = db.TaskItems.Count(task => task.TaskListId == list.Id),
+                    OpenTaskCount = db.TaskItems.Count(task => task.TaskListId == list.Id
+                        && task.CompletedAt == null && task.ArchivedAt == null),
                 })
                 .ToListAsync(ct);
         }

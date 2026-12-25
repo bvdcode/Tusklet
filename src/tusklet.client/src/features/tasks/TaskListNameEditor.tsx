@@ -5,14 +5,12 @@ import { maxTaskListNameLength } from "./tasksApi";
 
 export default function TaskListNameEditor({
   name,
-  count,
   saving,
   onSave,
   onCancel,
   onReturnFocus,
 }: {
   name: string;
-  count: string;
   saving: boolean;
   onSave: (name: string) => void;
   onCancel: () => void;
@@ -87,11 +85,6 @@ export default function TaskListNameEditor({
           }}
         />
       </Box>
-      {count && (
-        <Box component="span" sx={{ whiteSpace: "pre" }}>
-          {count}
-        </Box>
-      )}
     </Box>
   );
 }

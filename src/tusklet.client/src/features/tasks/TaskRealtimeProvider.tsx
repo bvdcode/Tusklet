@@ -77,7 +77,7 @@ export default function TaskRealtimeProvider({
           return;
         }
         if (taskId) {
-          return refreshTask(queryClient, ownerId, taskId);
+          return refreshTask(queryClient, ownerId, taskId, listsChanged);
         }
         refresh(listsChanged);
       },

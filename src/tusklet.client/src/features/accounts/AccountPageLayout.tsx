@@ -16,11 +16,13 @@ export default function AccountPageLayout({
   user,
   onLogout,
   notice,
+  startActions,
   actions,
   center,
   expanded,
   children,
 }: AccountPage & {
+  startActions?: ReactNode;
   actions?: ReactNode;
   center?: ReactNode;
   expanded?: boolean;
@@ -32,6 +34,7 @@ export default function AccountPageLayout({
         session={session}
         user={user}
         onLogout={onLogout}
+        startActions={startActions}
         actions={actions}
         center={center}
       />

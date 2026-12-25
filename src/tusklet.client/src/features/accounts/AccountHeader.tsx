@@ -40,6 +40,7 @@ type Props = {
   session: SessionStatus;
   user: SessionUser;
   onLogout: () => void;
+  startActions?: ReactNode;
   actions?: ReactNode;
   center?: ReactNode;
 };
@@ -48,6 +49,7 @@ export default function AccountHeader({
   session,
   user,
   onLogout,
+  startActions,
   actions,
   center,
 }: Props) {
@@ -100,12 +102,15 @@ export default function AccountHeader({
         borderColor: "divider",
       }}
     >
-      <Container maxWidth={pageMaxWidth} sx={{ px: pagePadding }}>
+      <Container
+        maxWidth={pageMaxWidth}
+        sx={{ px: startActions ? 1 : pagePadding }}
+      >
         <Toolbar
           disableGutters
           sx={{
             justifyContent: "space-between",
-            gap: { xs: 0.5, sm: 1 },
+            gap: { xs: 0, sm: 1 },
             ...(center && {
               display: "grid",
               gridTemplateColumns: {
@@ -119,26 +124,34 @@ export default function AccountHeader({
             },
           }}
         >
-          <Box
-            component={Link}
-            to={tasksPath}
-            aria-label={t("appName")}
-            sx={{
-              color: "inherit",
-              textDecoration: "none",
-              WebkitTapHighlightColor: "transparent",
-              borderRadius: 1,
-              flexShrink: 0,
-              justifySelf: "start",
-              ...(center && {
-                "& .MuiTypography-root": {
-                  display: { xs: "none", sm: "block" },
-                },
-              }),
-            }}
+          <Stack
+            direction="row"
+            sx={{ alignItems: "center", justifySelf: "start" }}
           >
-            <Brand />
-          </Box>
+            <Box
+              component={Link}
+              to={tasksPath}
+              aria-label={t("appName")}
+              sx={{
+                color: "inherit",
+                textDecoration: "none",
+                WebkitTapHighlightColor: "transparent",
+                borderRadius: 1,
+                flexShrink: 0,
+                display: "grid",
+                justifyContent: "center",
+                ...(startActions && { width: 44 }),
+                ...(center && {
+                  "& .MuiTypography-root": {
+                    display: { xs: "none", sm: "block" },
+                  },
+                }),
+              }}
+            >
+              <Brand />
+            </Box>
+            {startActions}
+          </Stack>
           {center && (
             <Box sx={{ minWidth: 0, textAlign: "center" }}>{center}</Box>
           )}

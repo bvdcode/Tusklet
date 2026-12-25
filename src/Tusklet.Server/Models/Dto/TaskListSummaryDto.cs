@@ -13,5 +13,6 @@ namespace Tusklet.Server.Models.Dto
         public bool IsMember { get; init; }
         public bool IsShared { get; init; }
         public int TaskCount { get; init; }
+        public int OpenTaskCount { get; init; }
     }
 }

@@ -15,6 +15,7 @@ import useActiveTaskGroup from "./useActiveTaskGroup";
 
 type Props = {
   groups: TaskGroupHeading[];
+  inlineId?: string;
   scroller: HTMLElement | null;
   listRef: RefObject<VirtuosoHandle | null>;
 };
@@ -41,6 +42,7 @@ const rollTiming = "160ms ease-out both";
 
 export default function TaskGroupNavigation({
   groups,
+  inlineId,
   scroller,
   listRef,
 }: Props) {
@@ -48,6 +50,7 @@ export default function TaskGroupNavigation({
     scroller,
     listRef,
     groups,
+    inlineId !== undefined,
   );
   const reducedMotion = useMediaQuery("(prefers-reduced-motion: reduce)");
   const [anchor, setAnchor] = useState<HTMLElement | null>(null);
@@ -55,7 +58,7 @@ export default function TaskGroupNavigation({
   const menuId = useId();
   const activeIndex = Math.max(
     0,
-    groups.findIndex(({ id }) => id === trackedGroup?.id),
+    groups.findIndex(({ id }) => id === (inlineId ?? trackedGroup?.id)),
   );
   const activeGroup = groups[activeIndex];
   const previousIndex = groups.findIndex(
@@ -77,6 +80,7 @@ export default function TaskGroupNavigation({
         minWidth: 0,
         position: "relative",
         overflow: "hidden",
+        ...(inlineId && groups.length === 1 && { py: 1.25 }),
         "--tusklet-group-angle":
           previousIndex < activeIndex ? "90deg" : "-90deg",
       }}
@@ -130,6 +134,7 @@ export default function TaskGroupNavigation({
         sx={{
           minWidth: 0,
           maxWidth: "100%",
+          ...(inlineId && { width: "100%", minHeight: 44, borderRadius: 0 }),
           px: { xs: 0.5, sm: 1 },
           "& .MuiButton-endIcon": { ml: 0.25, mr: 0 },
         }}
@@ -156,7 +161,9 @@ export default function TaskGroupNavigation({
             onClick={() => {
               setAnchor(null);
               if (id !== activeGroup.id) {
-                scrollToGroup(id, reducedMotion);
+                window.requestAnimationFrame(() =>
+                  scrollToGroup(id, reducedMotion),
+                );
               }
             }}
             sx={{ whiteSpace: "normal" }}

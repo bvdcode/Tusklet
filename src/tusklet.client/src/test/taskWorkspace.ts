@@ -88,8 +88,8 @@ export async function openWorkspace(path: string, taskGrouping?: TaskGrouping) {
       requestToken: "test-csrf",
     },
     "/api/tasks/lists": [
-      { id: "inbox", name: "Inbox" },
-      { id: "personal", name: "Personal" },
+      { id: "inbox", name: "Inbox", openTaskCount: 2 },
+      { id: "personal", name: "Personal", openTaskCount: 0 },
     ],
     "/api/tasks": [
       task,

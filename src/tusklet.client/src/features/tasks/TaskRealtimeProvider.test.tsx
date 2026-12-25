@@ -73,6 +73,31 @@ test("applies due date removals without a browser origin to the open list", asyn
   );
 });
 
+test("refreshes counts and only the affected task after a peer completes it", async () => {
+  const client = new QueryClient();
+  const lists = [...taskListsKey, "owner"];
+  const key = taskCollectionKey("owner", "market");
+  const task = { id: "one", listId: "market", isCompleted: true };
+  client.setQueryData(lists, [{ id: "market", openTaskCount: 1 }]);
+  client.setQueryData(key, [{ ...task, isCompleted: false }]);
+  const fetch = vi.fn().mockResolvedValue(Response.json([task]));
+  vi.stubGlobal("fetch", fetch);
+  render(
+    <QueryClientProvider client={client}>
+      <TaskRealtimeProvider ownerId="owner">{null}</TaskRealtimeProvider>
+    </QueryClientProvider>,
+  );
+  const [, changed] = connection.on.mock.calls[0];
+  await act(() => changed(true, "peer", task.id));
+  expect(client.getQueryState(lists)?.isInvalidated).toBe(true);
+  expect(client.getQueryState(key)?.isInvalidated).toBe(false);
+  expect(client.getQueryData(key)).toEqual([task]);
+  expect(fetch).toHaveBeenCalledExactlyOnceWith(
+    "/api/tasks?taskId=one",
+    expect.anything(),
+  );
+});
+
 test("replaces an initial read that started before reconnecting", async () => {
   const client = new QueryClient();
   const load = vi

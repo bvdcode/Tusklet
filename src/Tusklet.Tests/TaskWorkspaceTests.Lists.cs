@@ -157,11 +157,23 @@ namespace Tusklet.Tests
                 Assert.That(staleMove.StatusCode, Is.EqualTo(HttpStatusCode.Conflict));
                 Assert.That(undo.StatusCode, Is.EqualTo(HttpStatusCode.NoContent));
             }
+            using HttpResponseMessage completed = await SendAsync(browser, HttpMethod.Put, $"{taskPath}/completion", token, new { isCompleted = true });
+            completed.EnsureSuccessStatusCode();
+            TaskListSummaryDto[]? counts = await browser.GetFromJsonAsync<TaskListSummaryDto[]>("/api/tasks/lists");
+            Assert.That(counts!.Single(list => list.Id == created.Id).TaskCount, Is.EqualTo(1));
+            Assert.That(counts!.Single(list => list.Id == created.Id).OpenTaskCount, Is.Zero);
+            Assert.That(counts!.Single(list => list.Id == inboxId).OpenTaskCount, Is.EqualTo(1));
+            using HttpResponseMessage reopened = await SendAsync(browser, HttpMethod.Put, $"{taskPath}/completion", token, new { isCompleted = false });
+            reopened.EnsureSuccessStatusCode();
+            counts = await browser.GetFromJsonAsync<TaskListSummaryDto[]>("/api/tasks/lists");
+            Assert.That(counts!.Single(list => list.Id == created.Id).OpenTaskCount, Is.EqualTo(1));
+
             using HttpResponseMessage archived = await SendAsync(browser, HttpMethod.Patch, $"/api/tasks/{task.Id}", token, new { isArchived = true });
             using HttpResponseMessage noDestination = await SendAsync(browser, HttpMethod.Delete, listPath, token);
             TaskListSummaryDto[]? before = await browser.GetFromJsonAsync<TaskListSummaryDto[]>("/api/tasks/lists");
             Assert.That(before!.Single(list => list.Id == created.Id).Name, Is.EqualTo("Work"));
             Assert.That(before!.Single(list => list.Id == created.Id).TaskCount, Is.EqualTo(1));
+            Assert.That(before!.Single(list => list.Id == created.Id).OpenTaskCount, Is.Zero);
 
             using HttpResponseMessage deleted = await SendAsync(browser, HttpMethod.Delete, $"{listPath}?moveToListId={inboxId}", token);
             TaskListSummaryDto[]? after = await browser.GetFromJsonAsync<TaskListSummaryDto[]>("/api/tasks/lists");
@@ -174,6 +186,7 @@ namespace Tusklet.Tests
                 Assert.That(noDestination.StatusCode, Is.EqualTo(HttpStatusCode.Conflict));
                 Assert.That(deleted.StatusCode, Is.EqualTo(HttpStatusCode.NoContent));
                 Assert.That(after!.Single().TaskCount, Is.EqualTo(2));
+                Assert.That(after!.Single().OpenTaskCount, Is.EqualTo(1));
                 Assert.That(moved!.Single().Id, Is.EqualTo(task.Id));
             }
         }

@@ -2,7 +2,6 @@ import AddRounded from "@mui/icons-material/AddRounded";
 import FilterAltOutlined from "@mui/icons-material/FilterAltOutlined";
 import FormatListBulletedRounded from "@mui/icons-material/FormatListBulletedRounded";
 import PeopleOutlineRounded from "@mui/icons-material/PeopleOutlineRounded";
-import SearchRounded from "@mui/icons-material/SearchRounded";
 import {
   Button,
   FormControlLabel,
@@ -13,10 +12,10 @@ import {
   Switch,
   TextField,
   Typography,
-  useMediaQuery,
   useTheme,
 } from "@mui/material";
-import { useId, useState, type Ref } from "react";
+import { useId, useState } from "react";
+import { useUserPreferences } from "../accounts/userPreferences";
 import TaskListGlyph from "./TaskListGlyph";
 import { useTranslation } from "react-i18next";
 import type { TaskList } from "./tasksApi";
@@ -36,14 +35,8 @@ type Props = {
   grouping: TaskGrouping;
   sorting: TaskSorting;
   canCreate: boolean;
-  searchOpen: boolean;
-  searchId: string;
-  searchButtonRef: Ref<HTMLButtonElement>;
-  onSearchToggle: () => void;
   onListChange: (id: string) => void;
   onArchiveChange: (archived: boolean) => void;
-  onGroupingChange: (value: TaskGrouping) => void;
-  onSortingChange: (value: TaskSorting) => void;
   onCreate: () => void;
 };
 
@@ -60,47 +53,21 @@ export default function WorkspaceControls({
   grouping,
   sorting,
   canCreate,
-  searchOpen,
-  searchId,
-  searchButtonRef,
-  onSearchToggle,
   onListChange,
   onArchiveChange,
-  onGroupingChange,
-  onSortingChange,
   onCreate,
 }: Props) {
   const { t } = useTranslation();
+  const { changePreference } = useUserPreferences();
   const id = useId();
   const theme = useTheme();
-  const compact = useMediaQuery(theme.breakpoints.down("sm"));
+  const { compact } = listPanel;
   const edge = theme.direction === "rtl" ? "left" : "right";
   const menuAlignment = compact ? "center" : edge;
   const [anchor, setAnchor] = useState<HTMLElement | null>(null);
 
   return (
-    <Stack
-      direction="row"
-      sx={{
-        flex: 1,
-        minWidth: 0,
-        justifyContent: "flex-end",
-        alignItems: "center",
-      }}
-    >
-      <IconButton
-        ref={searchButtonRef}
-        aria-label={t("tasks.search")}
-        title={t("tasks.search")}
-        aria-keyshortcuts="Control+F"
-        aria-expanded={searchOpen}
-        aria-controls={searchOpen ? searchId : undefined}
-        color="primary"
-        size="small"
-        onClick={onSearchToggle}
-      >
-        <SearchRounded />
-      </IconButton>
+    <>
       <IconButton
         aria-label={t("tasks.filters")}
         title={t("tasks.filters")}
@@ -108,21 +75,18 @@ export default function WorkspaceControls({
         aria-haspopup="dialog"
         aria-controls={anchor ? id : undefined}
         color="primary"
-        size="small"
+        size={compact ? "medium" : "small"}
         onClick={(event) => setAnchor(event.currentTarget)}
       >
         <FilterAltOutlined />
       </IconButton>
-      {lists.length > 0 && !listPanel.sidebar && (
+      {!compact && lists.length > 0 && !listPanel.sidebar && (
         <IconButton
           aria-label={t("taskLists.title")}
           title={t("taskLists.title")}
-          aria-haspopup="dialog"
-          aria-expanded={listPanel.anchor !== null}
-          aria-controls={listPanel.anchor ? listPanel.id : undefined}
+          {...listPanel.trigger}
           color="primary"
           size="small"
-          onClick={(event) => listPanel.setAnchor(event.currentTarget)}
         >
           <FormatListBulletedRounded />
         </IconButton>
@@ -161,7 +125,7 @@ export default function WorkspaceControls({
         }}
       >
         <Stack spacing={2} sx={{ p: 2 }}>
-          {lists.length > 0 && (
+          {!compact && lists.length > 0 && (
             <TextField
               select
               size="small"
@@ -219,7 +183,7 @@ export default function WorkspaceControls({
                 (option) => option === event.target.value,
               );
               if (value !== undefined) {
-                onGroupingChange(value);
+                changePreference({ key: "taskGrouping", value });
               }
             }}
           >
@@ -242,7 +206,7 @@ export default function WorkspaceControls({
                 (option) => option === event.target.value,
               );
               if (value !== undefined) {
-                onSortingChange(value);
+                changePreference({ key: "taskSorting", value });
               }
             }}
           >
@@ -263,7 +227,7 @@ export default function WorkspaceControls({
               />
             }
           />
-          {lists.length === 0 && (
+          {!compact && lists.length === 0 && (
             <Button
               startIcon={<AddRounded />}
               onClick={() => {
@@ -276,6 +240,6 @@ export default function WorkspaceControls({
           )}
         </Stack>
       </Popover>
-    </Stack>
+    </>
   );
 }

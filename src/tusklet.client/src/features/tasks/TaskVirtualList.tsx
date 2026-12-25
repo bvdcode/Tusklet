@@ -1,7 +1,7 @@
 import { Collapse, List, Typography, useMediaQuery } from "@mui/material";
 import { OverlayScrollbars } from "overlayscrollbars";
 import "overlayscrollbars/overlayscrollbars.css";
-import { memo, useLayoutEffect, useMemo, type Ref } from "react";
+import { memo, useLayoutEffect, useMemo, type RefObject } from "react";
 import { useTranslation } from "react-i18next";
 import {
   Virtuoso,
@@ -11,10 +11,11 @@ import {
   type VirtuosoHandle,
 } from "react-virtuoso";
 import TaskActionsMenu from "./TaskActionsMenu";
+import TaskGroupNavigation from "./TaskGroupNavigation";
 import TaskListRow from "./TaskListRow";
 import { useUserPreferences } from "../accounts/userPreferences";
 import type { UpdateTaskInput } from "./tasksApi";
-import type { TaskListEntry, TaskRow } from "./taskView";
+import type { TaskGroupHeading, TaskListEntry, TaskRow } from "./taskView";
 import {
   taskListRowHeight,
   taskRowMotion,
@@ -64,6 +65,7 @@ const components: Components<TaskListEntry, ListContext, HTMLUListElement> = {
 
 export default memo(function TaskVirtualList({
   entries,
+  inlineGroups,
   rowTransitionDuration,
   listRef,
   scroller,
@@ -76,8 +78,9 @@ export default memo(function TaskVirtualList({
   onDelete,
 }: {
   entries: TaskListEntry[];
+  inlineGroups?: TaskGroupHeading[];
   rowTransitionDuration: number;
-  listRef: Ref<VirtuosoHandle>;
+  listRef: RefObject<VirtuosoHandle | null>;
   scroller: HTMLElement;
   showListName: boolean;
   pendingIds: string[];
@@ -146,14 +149,23 @@ export default memo(function TaskVirtualList({
                 variant="subtitle1"
                 align="center"
                 sx={{
-                  py: 1.25,
+                  py: inlineGroups ? 0 : 1.25,
                   bgcolor: "background.default",
                   borderBlockStyle: "solid",
                   borderBlockWidth: 1,
                   borderColor: "divider",
                 }}
               >
-                {entry.title}
+                {inlineGroups && entry.transition !== "exit" ? (
+                  <TaskGroupNavigation
+                    inlineId={entry.groupId}
+                    groups={inlineGroups}
+                    scroller={scroller}
+                    listRef={listRef}
+                  />
+                ) : (
+                  entry.title
+                )}
               </Typography>
             ) : (
               <TaskListRow

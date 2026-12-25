@@ -9,7 +9,7 @@ using Npgsql.EntityFrameworkCore.PostgreSQL;
 using System.Data;
 using Tusklet.Server.Notifications;
 using Tusklet.Server.Realtime;
-using TaskCompletionChange = (System.Guid ListId, bool Changed, bool ListsChanged, System.DateTime? CompletedAt, bool Reopened);
+using TaskCompletionChange = (System.Guid ListId, bool Changed, bool OccurrencesChanged, System.DateTime? CompletedAt, bool Reopened);
 
 namespace Tusklet.Server.Handlers.Tasks
 {
@@ -40,7 +40,8 @@ namespace Tusklet.Server.Handlers.Tasks
                 {
                     await notifications.TaskCompletedAsync(taskId, change.ListId, userId, completedAt, ct);
                 }
-                await publisher.PublishListsAsync([change.ListId], change.ListsChanged, ct, change.ListsChanged ? null : taskId);
+                bool taskChanged = change.CompletedAt.HasValue || change.Reopened;
+                await publisher.PublishListsAsync([change.ListId], taskChanged, ct, change.OccurrencesChanged ? null : taskId);
             }
             return result;
         }
@@ -88,11 +89,11 @@ namespace Tusklet.Server.Handlers.Tasks
             }
 
             await db.SaveChangesAsync(ct);
-            bool listsChanged = taskChanged && (completed
+            bool occurrencesChanged = taskChanged && (completed
                 ? await TaskRecurrenceOccurrences.CreateNextAsync(db, task, ct)
                 : await TaskRecurrenceOccurrences.RemoveUnchangedNextAsync(db, task, ct));
             await transaction.CommitAsync(ct);
-            return (task.TaskListId, true, listsChanged, taskChanged ? completedAt : null, taskChanged && !completed);
+            return (task.TaskListId, true, occurrencesChanged, taskChanged ? completedAt : null, taskChanged && !completed);
         }
     }
 }

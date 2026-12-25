@@ -114,8 +114,8 @@ test("keeps task details open while another list loads and revalidates the selec
         });
       case "/api/tasks/lists":
         return Response.json([
-          { id: "personal", name: "Personal", taskCount: 1 },
-          { id: "work", name: "Work", taskCount: 1 },
+          { id: "personal", name: "Personal", taskCount: 1, openTaskCount: 1 },
+          { id: "work", name: "Work", taskCount: 1, openTaskCount: 1 },
         ]);
       case "/api/auth/preferences/taskListId":
         return new Response(null, { status: 204 });
@@ -153,7 +153,7 @@ test("keeps task details open while another list loads and revalidates the selec
   );
   fireEvent.click(screen.getByRole("button", { name: "Task lists" }));
   const lists = await screen.findByRole("dialog", { name: "Task lists" });
-  fireEvent.click(within(lists).getByRole("button", { name: "Work (1)" }));
+  fireEvent.click(within(lists).getByRole("button", { name: "Work 1" }));
   await waitFor(() =>
     expect(request.mock.calls.flat()).toContain("/api/tasks?listId=work"),
   );
@@ -195,9 +195,10 @@ test("manages and selects lists in the workspace popover", async () => {
             {
               id: "personal",
               name,
-              taskCount: 3,
+              taskCount: 7,
+              openTaskCount: 3,
             },
-            { id: "empty", name: "Empty list", taskCount: 0 },
+            { id: "empty", name: "Empty list", taskCount: 0, openTaskCount: 0 },
           ]),
         );
       case "/api/tasks/lists/personal": {
@@ -221,7 +222,7 @@ test("manages and selects lists in the workspace popover", async () => {
   fireEvent.click(trigger);
   const panel = await screen.findByRole("dialog", { name: "Task lists" });
   const personal = await within(panel).findByRole("button", {
-    name: "Personal (3)",
+    name: "Personal 3",
   });
   expect(personal.getAttribute("aria-pressed")).toBe("true");
   fireEvent.doubleClick(personal);
@@ -229,7 +230,7 @@ test("manages and selects lists in the workspace popover", async () => {
   expect(document.activeElement).toBe(editor);
   fireEvent.change(editor, { target: { value: "Discard" } });
   fireEvent.keyDown(editor, { key: "Escape" });
-  const restored = within(panel).getByRole("button", { name: "Personal (3)" });
+  const restored = within(panel).getByRole("button", { name: "Personal 3" });
   expect(document.activeElement).toBe(restored);
   expect(name).toBe("Personal");
 
@@ -241,11 +242,13 @@ test("manages and selects lists in the workspace popover", async () => {
   expect(screen.queryByRole("dialog", { name: "Rename" })).toBeNull();
   fireEvent.change(rename, { target: { value: "  Home  " } });
   fireEvent.keyDown(rename, { key: "Enter" });
-  await within(panel).findByRole("button", { name: "Home (3)" });
+  await within(panel).findByRole("button", { name: "Home 3" });
   expect(name).toBe("Home");
 
   const empty = within(panel).getByRole("button", { name: "Empty list" });
-  expect(within(panel).getByRole("button", { name: "All tasks" })).toBeTruthy();
+  expect(
+    within(panel).getByRole("button", { name: "All tasks 3" }),
+  ).toBeTruthy();
   expect(
     fireEvent.keyDown(panel, {
       ctrlKey: true,

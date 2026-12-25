@@ -239,7 +239,9 @@ test("honors an ungrouped view and supports sorting, regrouping and filtering by
   fireEvent.click(
     within(groupMenu).getByRole("menuitem", { name: "Completed (1)" }),
   );
-  expect(scrollTo).toHaveBeenCalledWith({ top: 163, behavior: "smooth" });
+  await waitFor(() =>
+    expect(scrollTo).toHaveBeenCalledWith({ top: 163, behavior: "smooth" }),
+  );
   expect(
     await within(header).findByRole("button", { name: "Completed (1)" }),
   ).toBeTruthy();

@@ -8,6 +8,7 @@ import {
   ListItemText,
   Paper,
   Popover,
+  Typography,
   useMediaQuery,
   useTheme,
 } from "@mui/material";
@@ -42,10 +43,9 @@ export default function TaskListNavigation({
   onListChange: (id: string) => void;
   onUpdate: (id: string, input: UpdateTaskInput) => Promise<void>;
 }) {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   const theme = useTheme();
-  const compact = useMediaQuery(theme.breakpoints.down("sm"));
-  const { anchor, id, setAnchor, sidebar } = listPanel;
+  const { anchor, compact, id, openTaskCount, sidebar } = listPanel;
   const dismissTimer = useRef<number | undefined>(undefined);
   const header = anchor?.closest("header");
   const panelAnchor: PopoverProps["anchorEl"] =
@@ -80,7 +80,7 @@ export default function TaskListNavigation({
 
   function closePanel() {
     cancelDismissal();
-    setAnchor(null);
+    listPanel.close();
   }
 
   function selectList(id: string, close = true) {
@@ -126,7 +126,7 @@ export default function TaskListNavigation({
         cancelRename,
         saveName,
       }) => {
-        if (displayLists.rows.length === 0) {
+        if (!compact && displayLists.rows.length === 0) {
           return null;
         }
         const content = (
@@ -146,6 +146,15 @@ export default function TaskListNavigation({
                 onClick={() => selectList("")}
               >
                 <ListItemText primary={t("tasks.allTasks")} />
+                {openTaskCount > 0 && (
+                  <Typography
+                    component="span"
+                    variant="caption"
+                    color="textSecondary"
+                  >
+                    {openTaskCount.toLocaleString(i18n.resolvedLanguage)}
+                  </Typography>
+                )}
               </ListItemButton>
               {displayLists.rows.map((list) => {
                 const transition = displayLists.transitions.get(list.id);

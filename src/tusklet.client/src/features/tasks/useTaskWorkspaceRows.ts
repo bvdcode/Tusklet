@@ -29,11 +29,13 @@ export default function useTaskWorkspaceRows(
     archived,
     filter: dueFilter,
     today,
+    inlineGroups,
   }: {
     listId: string;
     archived: boolean;
     filter: TaskDueFilter | null;
     today: string;
+    inlineGroups: boolean;
   },
 ) {
   const { t, i18n } = useTranslation();
@@ -104,8 +106,8 @@ export default function useTaskWorkspaceRows(
     [dueFilter, grouping, language, rows, search, sorting, t, today],
   );
   const visible = useMemo(
-    () => flattenTaskGroups(groups, sorting),
-    [groups, sorting],
+    () => flattenTaskGroups(groups, sorting, inlineGroups),
+    [groups, sorting, inlineGroups],
   );
   const reducedMotion = useMediaQuery("(prefers-reduced-motion: reduce)");
   const { duration } = useTheme().transitions;
@@ -117,6 +119,7 @@ export default function useTaskWorkspaceRows(
       archived,
       dueFilter,
       grouping,
+      inlineGroups,
       sorting,
       language,
       search,
