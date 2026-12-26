@@ -1,7 +1,6 @@
 // SPDX-License-Identifier: MIT
 // Copyright (c) 2026 Vadim Belov <https://belov.us>
 
-using System.Globalization;
 using System.Text.Json;
 
 namespace Tusklet.Server.Handlers.Tasks
@@ -10,29 +9,31 @@ namespace Tusklet.Server.Handlers.Tasks
     {
         public static (DateOnly Current, DateOnly Next)? GetNext(JsonElement recurrence, DateOnly? dueDate)
         {
-            JsonElement pattern = Property(recurrence, "pattern");
-            JsonElement range = Property(recurrence, "range");
-            int interval = ReadInt(pattern, "interval");
-            if (ReadDate(range, "startDate") is not { } start || interval < 1)
+            TaskRecurrenceRule? rule = TaskRecurrenceRule.Parse(recurrence);
+            if (rule is null)
             {
                 return null;
             }
 
-            DateOnly current = dueDate ?? start;
+            DateOnly current = dueDate ?? rule.StartDate;
             if (current == DateOnly.MaxValue)
             {
                 return null;
             }
 
-            DateOnly earliest = current < start ? start : current.AddDays(1);
-            (DateOnly Date, long Number)? next = ReadString(pattern, "type") switch
+            DateOnly earliest = current < rule.StartDate ? rule.StartDate : current.AddDays(1);
+            (DateOnly Date, long Number)? next = rule.PatternType switch
             {
-                "daily" => NextDaily(start, earliest, interval),
-                "weekly" => NextWeekly(start, earliest, interval, pattern),
-                "absoluteMonthly" => NextCalendar(start, earliest, interval, start.Month, pattern, relative: false),
-                "relativeMonthly" => NextCalendar(start, earliest, interval, start.Month, pattern, relative: true),
-                "absoluteYearly" => NextCalendar(start, earliest, interval * 12L, ReadInt(pattern, "month"), pattern, relative: false),
-                "relativeYearly" => NextCalendar(start, earliest, interval * 12L, ReadInt(pattern, "month"), pattern, relative: true),
+                "daily" => NextDaily(rule.StartDate, earliest, rule.Interval),
+                "weekly" => NextWeekly(rule.StartDate, earliest, rule.Interval, rule.FirstDayOfWeek, rule.DaysOfWeek),
+                "absoluteMonthly" => NextCalendar(rule.StartDate, earliest, rule.Interval, rule.StartDate.Month,
+                    rule.DayOfMonth, [], 0, relative: false),
+                "relativeMonthly" => NextCalendar(rule.StartDate, earliest, rule.Interval, rule.StartDate.Month,
+                    rule.DayOfMonth, rule.DaysOfWeek, rule.WeekIndex, relative: true),
+                "absoluteYearly" => NextCalendar(rule.StartDate, earliest, rule.Interval * 12L, rule.Month,
+                    rule.DayOfMonth, [], 0, relative: false),
+                "relativeYearly" => NextCalendar(rule.StartDate, earliest, rule.Interval * 12L, rule.Month,
+                    rule.DayOfMonth, rule.DaysOfWeek, rule.WeekIndex, relative: true),
                 _ => null,
             };
 
@@ -41,11 +42,11 @@ namespace Tusklet.Server.Handlers.Tasks
                 return null;
             }
 
-            bool inRange = ReadString(range, "type") switch
+            bool inRange = rule.RangeType switch
             {
                 "noEnd" => true,
-                "endDate" => occurrence.Date <= ReadDate(range, "endDate"),
-                "numbered" => occurrence.Number <= ReadInt(range, "numberOfOccurrences"),
+                "endDate" => rule.EndDate is DateOnly endDate && occurrence.Date <= endDate,
+                "numbered" => occurrence.Number <= rule.NumberOfOccurrences,
                 _ => false,
             };
             return inRange ? (current, occurrence.Date) : null;
@@ -58,12 +59,12 @@ namespace Tusklet.Server.Handlers.Tasks
             return day <= DateOnly.MaxValue.DayNumber ? (DateOnly.FromDayNumber((int)day), periods + 1) : null;
         }
 
-        private static (DateOnly Date, long Number)? NextWeekly(DateOnly start, DateOnly earliest, int interval, JsonElement pattern)
+        private static (DateOnly Date, long Number)? NextWeekly(DateOnly start, DateOnly earliest, int interval,
+            DayOfWeek firstDayOfWeek, DayOfWeek[] daysOfWeek)
         {
-            DayOfWeek firstDayOfWeek = ReadWeekday(ReadString(pattern, "firstDayOfWeek")) ?? DayOfWeek.Sunday;
             int startOffset = WeekdayOffset(start.DayOfWeek, firstDayOfWeek);
             int firstWeek = start.DayNumber - startOffset;
-            int[] offsets = ReadWeekdays(pattern).Select(day => WeekdayOffset(day, firstDayOfWeek)).Order().ToArray();
+            int[] offsets = daysOfWeek.Select(day => WeekdayOffset(day, firstDayOfWeek)).Order().ToArray();
             long periodDays = interval * 7L;
             long period = (earliest.DayNumber - firstWeek) / periodDays;
             long week = firstWeek + period * periodDays;
@@ -85,7 +86,7 @@ namespace Tusklet.Server.Handlers.Tasks
         }
 
         private static (DateOnly Date, long Number)? NextCalendar(DateOnly start, DateOnly earliest,
-            long interval, int month, JsonElement pattern, bool relative)
+            long interval, int month, int dayOfMonth, DayOfWeek[] days, int index, bool relative)
         {
             if (month is < 1 or > 12)
             {
@@ -95,9 +96,6 @@ namespace Tusklet.Server.Handlers.Tasks
             int firstMonth = (start.Year - 1) * 12 + month - 1;
             int earliestMonth = (earliest.Year - 1) * 12 + earliest.Month - 1;
             long period = Math.Max(0, (earliestMonth - firstMonth) / interval);
-            int dayOfMonth = ReadInt(pattern, "dayOfMonth");
-            DayOfWeek[] days = relative ? ReadWeekdays(pattern) : [];
-            int index = relative ? ReadWeekIndex(ReadString(pattern, "index")) : 0;
             if (relative ? days.Length == 0 || index == 0 : dayOfMonth is < 1 or > 31)
             {
                 return null;
@@ -141,49 +139,5 @@ namespace Tusklet.Server.Handlers.Tasks
 
         private static int WeekdayOffset(DayOfWeek day, DayOfWeek firstDay) => ((int)day - (int)firstDay + 7) % 7;
 
-        private static DayOfWeek[] ReadWeekdays(JsonElement pattern)
-        {
-            JsonElement days = Property(pattern, "daysOfWeek");
-            if (days.ValueKind != JsonValueKind.Array)
-            {
-                return [];
-            }
-            return days.EnumerateArray().Where(day => day.ValueKind == JsonValueKind.String)
-                .Select(day => ReadWeekday(day.GetString())).OfType<DayOfWeek>().Distinct().ToArray();
-        }
-
-        private static DayOfWeek? ReadWeekday(string? value) => value switch
-        {
-            "sunday" => DayOfWeek.Sunday,
-            "monday" => DayOfWeek.Monday,
-            "tuesday" => DayOfWeek.Tuesday,
-            "wednesday" => DayOfWeek.Wednesday,
-            "thursday" => DayOfWeek.Thursday,
-            "friday" => DayOfWeek.Friday,
-            "saturday" => DayOfWeek.Saturday,
-            _ => null,
-        };
-
-        private static int ReadWeekIndex(string? value) => value switch
-        {
-            null or "first" => 1,
-            "second" => 2,
-            "third" => 3,
-            "fourth" => 4,
-            "last" => -1,
-            _ => 0,
-        };
-
-        private static DateOnly? ReadDate(JsonElement value, string name) => DateOnly.TryParseExact(ReadString(value, name),
-            "yyyy-MM-dd", CultureInfo.InvariantCulture, DateTimeStyles.None, out DateOnly date) ? date : null;
-
-        private static int ReadInt(JsonElement value, string name) => Property(value, name) is { ValueKind: JsonValueKind.Number } item
-            && item.TryGetInt32(out int number) ? number : 0;
-
-        private static string? ReadString(JsonElement value, string name) => Property(value, name) is { ValueKind: JsonValueKind.String } item
-            ? item.GetString() : null;
-
-        private static JsonElement Property(JsonElement value, string name) => value.ValueKind == JsonValueKind.Object
-            && value.TryGetProperty(name, out JsonElement property) ? property : default;
     }
 }
