@@ -20,6 +20,8 @@ namespace Tusklet.Server.Handlers.Tasks.Sharing
                 .Select(invite => new InvitedListDto
                 {
                     Id = invite.TaskListId,
+                    CreatedAt = invite.TaskList.CreatedAt,
+                    UpdatedAt = invite.TaskList.UpdatedAt,
                     Name = invite.TaskList.Name,
                     Owner = invite.TaskList.Owner.Username,
                     Joined = invite.TaskList.OwnerId == request.UserId || invite.TaskList.Members.Any(member => member.UserId == request.UserId),

@@ -25,6 +25,8 @@ namespace Tusklet.Server.Handlers.Auth
                     (user, link) => new SessionUserDto
                     {
                         Id = user.Id,
+                        CreatedAt = user.CreatedAt,
+                        UpdatedAt = user.UpdatedAt,
                         Username = user.Username,
                         IsAdmin = user.IsAdmin,
                         HasPassword = user.PasswordHash != null,

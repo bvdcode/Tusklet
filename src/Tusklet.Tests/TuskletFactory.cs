@@ -5,6 +5,7 @@ using Microsoft.AspNetCore.Authentication;
 using Microsoft.AspNetCore.Authentication.OpenIdConnect;
 using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.Mvc.Testing;
+using Microsoft.AspNetCore.Mvc.Testing.Handlers;
 using Microsoft.AspNetCore.TestHost;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
@@ -24,11 +25,8 @@ namespace Tusklet.Tests
 
         public HttpClient CreateBrowser(WebApplicationFactory<Program>? instance = null)
         {
-            return (instance ?? this).CreateClient(new WebApplicationFactoryClientOptions
-            {
-                BaseAddress = new Uri("https://tusklet.test"),
-                AllowAutoRedirect = false,
-            });
+            return (instance ?? this).CreateDefaultClient(new Uri("https://tusklet.test"),
+                new CookieContainerHandler(), new UnsetTimestampGuard());
         }
 
         public WebApplicationFactory<Program> ReplaceContainer()

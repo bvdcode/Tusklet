@@ -35,7 +35,13 @@ namespace Tusklet.Server.Handlers.Tasks.Sharing
             db.TaskListInvitations.Add(invitation);
             await db.SaveListAccessChangesAsync(logger, ct);
             await publisher.PublishAsync(request.UserId, true);
-            return new CreatedInvitationDto { Id = invitation.Id, Token = token };
+            return new CreatedInvitationDto
+            {
+                Id = invitation.Id,
+                CreatedAt = invitation.CreatedAt,
+                UpdatedAt = invitation.UpdatedAt,
+                Token = token,
+            };
         }
     }
 }

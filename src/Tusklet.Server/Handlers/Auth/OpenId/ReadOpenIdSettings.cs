@@ -19,6 +19,8 @@ namespace Tusklet.Server.Handlers.Auth.OpenId
                 .Select(provider => new OpenIdSettingsDto
                 {
                     Id = provider.Id,
+                    CreatedAt = provider.CreatedAt,
+                    UpdatedAt = provider.UpdatedAt,
                     Issuer = provider.Issuer,
                     ClientId = provider.ClientId,
                     CallbackUrl = provider.CallbackUrl,

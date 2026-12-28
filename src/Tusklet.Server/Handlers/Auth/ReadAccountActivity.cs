@@ -26,6 +26,8 @@ namespace Tusklet.Server.Handlers.Auth
             AccountSessionDto ToDto(AccountSession item) => new()
             {
                 Id = item.Id,
+                CreatedAt = item.CreatedAt,
+                UpdatedAt = item.UpdatedAt,
                 SignedInAt = item.CreatedAt,
                 Method = item.Method,
                 IpAddress = item.IpAddress?.ToString(),
