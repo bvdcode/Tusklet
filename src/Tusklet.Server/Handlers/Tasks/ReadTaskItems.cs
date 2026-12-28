@@ -47,6 +47,8 @@ namespace Tusklet.Server.Handlers.Tasks
                 .DefaultIfEmpty(), (task, reminder) => new TaskItemSummaryDto
                 {
                     Id = task.Id,
+                    CreatedAt = task.CreatedAt,
+                    UpdatedAt = task.UpdatedAt,
                     ListId = task.TaskListId,
                     Title = task.Title,
                     Note = task.Note,
@@ -66,6 +68,8 @@ namespace Tusklet.Server.Handlers.Tasks
                     Links = task.Links.OrderBy(link => link.Id).Select(link => new TaskLinkDto
                     {
                         Id = link.Id,
+                        CreatedAt = link.CreatedAt,
+                        UpdatedAt = link.UpdatedAt,
                         Url = link.Url,
                         DisplayName = link.DisplayName,
                         ApplicationName = link.ApplicationName,
@@ -76,6 +80,8 @@ namespace Tusklet.Server.Handlers.Tasks
                         .Select(file => new TaskAttachmentDto
                         {
                             Id = file.Id,
+                            CreatedAt = file.CreatedAt,
+                            UpdatedAt = file.UpdatedAt,
                             FileName = file.FileName,
                         }).ToList(),
                     Steps = db.TaskSteps.Where(step => step.TaskItemId == task.Id)
@@ -83,6 +89,8 @@ namespace Tusklet.Server.Handlers.Tasks
                         .Select(step => new TaskStepDto
                         {
                             Id = step.Id,
+                            CreatedAt = step.CreatedAt,
+                            UpdatedAt = step.UpdatedAt,
                             Title = step.Title,
                             IsCompleted = step.CompletedAt.HasValue,
                         }).ToList(),

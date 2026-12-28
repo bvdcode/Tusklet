@@ -178,22 +178,32 @@ namespace Tusklet.Tests
             }
             string csrf = await RequestTokenAsync(browser);
             using HttpResponseMessage list = await ChangeAsync(browser, HttpMethod.Post, "/api/tasks/lists", csrf, new { name = "Main" });
-            Guid listId = (await ReadAsync(list)).GetProperty("id").GetGuid();
+            JsonElement createdList = await ReadAsync(list);
+            Guid listId = createdList.GetProperty("id").GetGuid();
             using HttpResponseMessage preference = await ChangeAsync(browser, HttpMethod.Put, "/api/auth/preferences/defaultTaskListId",
                 csrf, new { value = listId.ToString() });
             preference.EnsureSuccessStatusCode();
             using HttpResponseMessage created = await RpcAsync(client, access, "tools/call",
                 new { name = "create_task", arguments = new { title = "Created through MCP" } });
             created.EnsureSuccessStatusCode();
+            JsonElement result = (await ReadRpcAsync(created)).GetProperty("result").GetProperty("structuredContent");
+            using HttpResponseMessage step = await ChangeAsync(browser, HttpMethod.Post,
+                $"/api/tasks/{result.GetProperty("id").GetGuid()}/steps", csrf, new { title = "Step" });
+            step.EnsureSuccessStatusCode();
+            JsonElement createdStep = await ReadAsync(step);
             using HttpResponseMessage find = await RpcAsync(client, access, "tools/call",
                 new { name = "find_tasks", arguments = new { search = "through MCP" } });
             find.EnsureSuccessStatusCode();
-            Assert.That(await find.Content.ReadAsStringAsync(), Does.Contain("Created through MCP"));
+            JsonElement found = await ReadToolItemAsync(find);
+            Assert.That(found.GetProperty("title").GetString(), Is.EqualTo("Created through MCP"));
+            using HttpResponseMessage lists = await RpcAsync(client, access, "tools/call", new { name = "list_task_lists" });
+            lists.EnsureSuccessStatusCode();
+            JsonElement foundList = await ReadToolItemAsync(lists);
             JsonElement tasks = await browser.GetFromJsonAsync<JsonElement>("/api/tasks");
             JsonElement task = tasks.EnumerateArray().Single();
             Assert.That(task.GetProperty("title").GetString(), Is.EqualTo("Created through MCP"));
             Guid id = task.GetProperty("id").GetGuid();
-            JsonElement result = (await ReadRpcAsync(created)).GetProperty("result").GetProperty("structuredContent");
+            JsonElement foundStep = found.GetProperty("steps").EnumerateArray().Single();
             using (Assert.EnterMultipleScope())
             {
                 Assert.That(task.GetProperty("listId").GetGuid(), Is.EqualTo(listId));
@@ -201,7 +211,26 @@ namespace Tusklet.Tests
                 Assert.That(result.GetProperty("listId").GetGuid(), Is.EqualTo(listId));
                 Assert.That(result.GetProperty("listName").GetString(), Is.EqualTo("Main"));
                 Assert.That(result.GetProperty("url").GetString(), Is.EqualTo($"https://tusklet.test/tasks/{id}"));
+                foreach (JsonElement item in new[] { result, found, foundStep, foundList, createdList, createdStep })
+                {
+                    AssertRecentUtc(item.GetProperty("createdAt"));
+                    AssertRecentUtc(item.GetProperty("updatedAt"));
+                }
             }
+        }
+
+        private static async Task<JsonElement> ReadToolItemAsync(HttpResponseMessage response)
+        {
+            JsonElement content = (await ReadRpcAsync(response)).GetProperty("result").GetProperty("content");
+            string text = content.EnumerateArray().Single().GetProperty("text").GetString()!;
+            return JsonSerializer.Deserialize<JsonElement>(text).EnumerateArray().Single();
+        }
+
+        private static void AssertRecentUtc(JsonElement value)
+        {
+            DateTime timestamp = value.GetDateTime();
+            Assert.That(timestamp.Kind, Is.EqualTo(DateTimeKind.Utc));
+            Assert.That(timestamp, Is.EqualTo(DateTime.UtcNow).Within(TimeSpan.FromMinutes(1)));
         }
 
         private static async Task<JsonElement> VerifyRenewalAsync(TuskletFactory factory, HttpClient client, string clientId, string refresh)
