@@ -60,7 +60,7 @@ namespace Tusklet.Server.Database
         [Column("reminder_delivered_at")]
         public DateTime? ReminderDeliveredAt { get; set; }
 
-        [Column("recurrence", TypeName = "jsonb")]
+        [Column("recurrence")]
         public JsonElement? Recurrence { get; set; }
 
         [Column("completed_at")]

@@ -16,6 +16,7 @@ namespace Tusklet.Server.Database
 
         internal TrustedProxySetting(Guid id) => Id = id;
 
+        [Column("network")]
         [MaxLength(64)]
         public string? Network { get; set; }
     }
