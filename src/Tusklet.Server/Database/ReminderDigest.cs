@@ -11,12 +11,16 @@ namespace Tusklet.Server.Database
     [Index(nameof(UserId), nameof(Date), IsUnique = true)]
     public class ReminderDigest : BaseEntity<Guid>
     {
+        [Column("user_id")]
         public Guid UserId { get; set; }
 
         [ForeignKey(nameof(UserId)), DeleteBehavior(DeleteBehavior.Restrict)]
         public User User { get; set; } = null!;
 
+        [Column("date")]
         public DateOnly Date { get; set; }
+
+        [Column("accepted_at")]
         public DateTime? AcceptedAt { get; set; }
     }
 }

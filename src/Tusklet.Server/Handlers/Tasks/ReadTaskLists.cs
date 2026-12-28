@@ -19,6 +19,8 @@ namespace Tusklet.Server.Handlers.Tasks
                 .Select(list => new TaskListSummaryDto
                 {
                     Id = list.Id,
+                    CreatedAt = list.CreatedAt,
+                    UpdatedAt = list.UpdatedAt,
                     Name = list.Name,
                     Icon = list.Icon,
                     Color = list.Color,

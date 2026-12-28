@@ -1,6 +1,5 @@
 AGENTS.md
 notes/
-src/Tusklet.Server/data/
 
 [Bb]in/
 [Oo]bj/
@@ -18,7 +17,3 @@ node_modules/
 dist/
 coverage/
 *.tsbuildinfo
-
-.env
-.env.*
-!.env.example

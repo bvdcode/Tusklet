@@ -22,7 +22,14 @@ namespace Tusklet.Server.Handlers.Tasks
             db.TaskLists.Add(list);
             await db.SaveChangesAsync(ct);
             await publisher.PublishAsync(request.OwnerId, listsChanged: true);
-            return new TaskListSummaryDto { Id = list.Id, Name = list.Name, TaskCount = 0 };
+            return new TaskListSummaryDto
+            {
+                Id = list.Id,
+                CreatedAt = list.CreatedAt,
+                UpdatedAt = list.UpdatedAt,
+                Name = list.Name,
+                TaskCount = 0,
+            };
         }
     }
 }

@@ -19,7 +19,7 @@ namespace Tusklet.Server.Data.Migrations
         // If you encounter a merge conflict in the line below, it means you need to
         // discard one of the migration branches and recreate its migrations on top of
         // the other branch. See https://aka.ms/efcore-docs-migrations-conflicts for more info.
-        public override string LastMigrationId => "20261218190218_PersonalTaskReminders";
+        public override string LastMigrationId => "20261228185740_NormalizeColumnNames";
 
         protected override void BuildModel(ModelBuilder modelBuilder)
         {
@@ -62,24 +62,30 @@ namespace Tusklet.Server.Data.Migrations
                         .HasColumnName("created_at");
 
                     b.Property<DateTime?>("EndedAt")
-                        .HasColumnType("timestamp with time zone");
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("ended_at");
 
                     b.Property<DateTime>("ExpiresAt")
-                        .HasColumnType("timestamp with time zone");
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("expires_at");
 
                     b.Property<IPAddress>("IpAddress")
-                        .HasColumnType("inet");
+                        .HasColumnType("inet")
+                        .HasColumnName("ip_address");
 
                     b.Property<string>("McpClientName")
                         .HasMaxLength(128)
-                        .HasColumnType("character varying(128)");
+                        .HasColumnType("character varying(128)")
+                        .HasColumnName("mcp_client_name");
 
                     b.Property<Guid?>("McpRefreshTokenId")
                         .IsConcurrencyToken()
-                        .HasColumnType("uuid");
+                        .HasColumnType("uuid")
+                        .HasColumnName("mcp_refresh_token_id");
 
                     b.Property<int>("Method")
-                        .HasColumnType("integer");
+                        .HasColumnType("integer")
+                        .HasColumnName("method");
 
                     b.Property<DateTime>("UpdatedAt")
                         .HasColumnType("timestamp with time zone")
@@ -87,10 +93,12 @@ namespace Tusklet.Server.Data.Migrations
 
                     b.Property<string>("UserAgent")
                         .HasMaxLength(512)
-                        .HasColumnType("character varying(512)");
+                        .HasColumnType("character varying(512)")
+                        .HasColumnName("user_agent");
 
                     b.Property<Guid>("UserId")
-                        .HasColumnType("uuid");
+                        .HasColumnType("uuid")
+                        .HasColumnName("user_id");
 
                     b.HasKey("Id");
 
@@ -290,21 +298,24 @@ namespace Tusklet.Server.Data.Migrations
                         .HasColumnName("id");
 
                     b.Property<DateTime?>("AcceptedAt")
-                        .HasColumnType("timestamp with time zone");
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("accepted_at");
 
                     b.Property<DateTime>("CreatedAt")
                         .HasColumnType("timestamp with time zone")
                         .HasColumnName("created_at");
 
                     b.Property<DateOnly>("Date")
-                        .HasColumnType("date");
+                        .HasColumnType("date")
+                        .HasColumnName("date");
 
                     b.Property<DateTime>("UpdatedAt")
                         .HasColumnType("timestamp with time zone")
                         .HasColumnName("updated_at");
 
                     b.Property<Guid>("UserId")
-                        .HasColumnType("uuid");
+                        .HasColumnType("uuid")
+                        .HasColumnName("user_id");
 
                     b.HasKey("Id");
 
@@ -721,7 +732,8 @@ namespace Tusklet.Server.Data.Migrations
 
                     b.Property<string>("Network")
                         .HasMaxLength(64)
-                        .HasColumnType("character varying(64)");
+                        .HasColumnType("character varying(64)")
+                        .HasColumnName("network");
 
                     b.Property<DateTime>("UpdatedAt")
                         .HasColumnType("timestamp with time zone")
@@ -749,7 +761,8 @@ namespace Tusklet.Server.Data.Migrations
 
                     b.Property<Guid?>("McpRevision")
                         .IsConcurrencyToken()
-                        .HasColumnType("uuid");
+                        .HasColumnType("uuid")
+                        .HasColumnName("mcp_revision");
 
                     b.Property<string>("NormalizedUsername")
                         .IsRequired()
@@ -763,7 +776,8 @@ namespace Tusklet.Server.Data.Migrations
 
                     b.Property<Dictionary<string, string>>("Preferences")
                         .IsConcurrencyToken()
-                        .HasColumnType("hstore");
+                        .HasColumnType("hstore")
+                        .HasColumnName("preferences");
 
                     b.Property<DateTime>("UpdatedAt")
                         .HasColumnType("timestamp with time zone")

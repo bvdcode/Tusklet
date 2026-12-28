@@ -62,6 +62,8 @@ namespace Tusklet.Server.Mcp
             return new CreatedTaskDto
             {
                 Id = task.Id,
+                CreatedAt = task.CreatedAt,
+                UpdatedAt = task.UpdatedAt,
                 Title = task.Title,
                 ListId = task.TaskListId,
                 ListName = task.TaskList.Name,

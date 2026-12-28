@@ -17,7 +17,13 @@ namespace Tusklet.Server.Handlers.Tasks.Sharing
             DateTime now = clock.GetUtcNow().UtcDateTime;
             return db.TaskLists.AsSplitQuery().Where(list => list.Id == request.ListId && list.OwnerId == request.UserId)
                 .Select(list => new ListSharingDto(list.Members.OrderBy(member => member.User.Username)
-                    .Select(member => new ListMemberDto { Id = member.UserId, Username = member.User.Username }).ToList(),
+                    .Select(member => new ListMemberDto
+                    {
+                        Id = member.UserId,
+                        CreatedAt = member.CreatedAt,
+                        UpdatedAt = member.UpdatedAt,
+                        Username = member.User.Username,
+                    }).ToList(),
                     db.TaskListInvitations.Where(invite => invite.TaskListId == list.Id && invite.ExpiresAt > now)
                         .Select(invite => invite.Id).ToList()))
                 .SingleOrDefaultAsync(ct);

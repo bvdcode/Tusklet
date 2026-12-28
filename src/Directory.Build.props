@@ -8,6 +8,6 @@
     <RepositoryUrl>https://github.com/bvdcode/Tusklet</RepositoryUrl>
   </PropertyGroup>
   <ItemGroup Condition="'$(MSBuildProjectExtension)' == '.csproj'">
-    <PackageReference Include="EasyExtensions.Analyzers" Version="4.0.1" PrivateAssets="all" />
+    <PackageReference Include="EasyExtensions.Analyzers" Version="4.0.4" PrivateAssets="all" />
   </ItemGroup>
 </Project>
